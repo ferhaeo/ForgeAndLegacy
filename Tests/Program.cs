@@ -22,3 +22,58 @@ Check(wallet.TrySpend(10) && wallet.Gold == 0 && wallet.Silver == 90, "change");
 Check(!wallet.TrySpend(91) && wallet.Silver == 90, "insufficient funds");
 try { wallet.TrySpend(-1); throw new Exception(); }
 catch (ArgumentOutOfRangeException) { Check(wallet.Silver == 90, "negative spend"); }
+
+var bag = new OreBag();
+Check(!bag.TryDrop() && bag.Weight == 0, "empty drop");
+Check(bag.TryTake() && bag.Weight == 3000 && bag.SpeedFactor < 1, "weight and slowdown");
+float partialSpeed = bag.SpeedFactor;
+Check(bag.TryTake() && bag.TryTake() && bag.TryTake() && bag.Weight == bag.Capacity, "exact capacity");
+Check(!bag.TryTake() && bag.Count == 4 && bag.SpeedFactor < partialSpeed, "refuse overweight");
+Check(bag.TryDrop() && bag.Weight == 9000 && bag.TryTake(), "drop and recover");
+while (bag.TryDrop()) {}
+Check(bag.Weight == 0 && bag.SpeedFactor == 1, "restore speed");
+Check(!new OreBag(2999).TryTake(), "one gram short");
+
+var furnace = new Furnace();
+Check(!furnace.Start(bag) && !furnace.Collect(bag), "empty furnace");
+bag.TryTake();
+bag.TryTake();
+Check(furnace.Start(bag) && bag.Count == 1 && !furnace.Start(bag) && bag.Count == 1, "single charge");
+furnace.Advance(5.99);
+Check(!furnace.Collect(bag) && furnace.State == HeatState.Smelting, "not ready");
+furnace.Advance(1);
+Check(furnace.State == HeatState.Ready && !furnace.Start(bag), "output blocks next charge");
+while (bag.TryTake()) {}
+Check(!furnace.Collect(bag) && furnace.State == HeatState.Ready, "full bag holds output");
+bag.TryDrop();
+Check(furnace.Collect(bag) && bag.Ingots == 1 && bag.Weight == 11000, "mixed weight");
+Check(!furnace.Collect(bag) && !bag.TryAddIngot() && !bag.TryTake(), "no duplicates or overflow");
+Check(furnace.Start(bag), "second charge");
+furnace.Advance(Furnace.Seconds);
+Check(furnace.Collect(bag) && bag.Ingots == 2 && bag.Count == 2, "repeat production");
+Check(bag.TryDropIngot() && bag.TryDropIngot() && !bag.TryDropIngot(), "ingot removal");
+
+foreach(int accurate in new[]{0,2,5})
+{
+    var load = new OreBag();
+    var job = new Craft();
+    var money = new Wallet();
+    Check(!job.Heat(load) && !job.Strike() && job.Sell(load,money)==0,"no free craft "+accurate);
+    load.TryAddIngot();
+    Check(job.Heat(load) && load.Weight==2000 && !job.Lift(),"heat reserves mass "+accurate);
+    job.Tick(3);
+    Check(job.Lift() && job.Place(),"lift and place "+accurate);
+    job.Tick(36);
+    Check(!job.Strike() && job.Heat(load) && load.Weight==2000,"cold reheat "+accurate);
+    job.Tick(3);
+    job.Lift(); job.Place();
+    for(int hit=0;hit<5;hit++)
+    {
+        job.beat=hit<accurate?.5f:0f;
+        job.Strike();
+    }
+    Check(!job.Strike() && !job.Sharpen() && job.Quench() && job.Sharpen(),"finish sequence "+accurate);
+    int expected=accurate==0?45:accurate==2?75:105;
+    Check(job.Sell(load,money)==expected && money.Balance==expected && load.Weight==0,"quality price "+accurate);
+    Check(job.Sell(load,money)==0 && money.Balance==expected && job.sold==1,"one sale "+accurate);
+}

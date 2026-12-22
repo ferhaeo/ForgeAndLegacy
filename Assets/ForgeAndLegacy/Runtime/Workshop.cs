@@ -1,0 +1,148 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace ForgeAndLegacy
+{
+    public sealed partial class Workshop : MonoBehaviour
+    {
+        Camera view;
+        CharacterController player;
+        GameObject marker;
+        WorkshopArt room;
+        public OreField Ores { get; private set; }
+        public bool TakeOre() => !Isometric && Ores.Take(Position);
+        public bool DropOre() => !Isometric && Ores.Drop(Position,player.transform.forward);
+        public bool UseForge()
+        {
+            bool used=!Isometric && Journey.stage!=Stage.Heating && Ores.UseForge(Position);
+            if(used && Ores.Forge.State==HeatState.Smelting)BreathSound();
+            if(used){room.Reach();Sound(Ores.Forge.State==HeatState.Smelting?"Stone":"Ring",.25f);}
+            return used;
+        }
+        public bool DropIngot() => !Isometric && Ores.Drop(Position,player.transform.forward,true);
+        float yaw, pitch = 10;
+        bool captured;
+        public bool Isometric { get; private set; }
+        public Vector3 Position => player.transform.position;
+
+        void Awake()
+        {
+            view = Camera.main;
+            room = new WorkshopArt(transform);
+            room.Build();
+            Ores = new OreField(room);
+            var body = new GameObject("Blacksmith");
+            body.transform.SetParent(transform);
+            body.transform.position = new Vector3(0,0.02f,-2.65f);
+            player = body.AddComponent<CharacterController>();
+            player.height = 1.8f;
+            player.center = Vector3.up * .9f;
+            player.radius = .32f;
+            player.stepOffset = .18f;
+            marker = room.Smith(body.transform);
+            view.clearFlags = CameraClearFlags.SolidColor;
+            view.backgroundColor = new Color(.09f,.125f,.16f);
+            view.nearClipPlane = .035f;
+            view.fieldOfView = 67;
+            room.BuildJourney(view);
+            room.Detail(view);
+            SetupJourney();
+            SteadyCamera=PlayerPrefs.GetInt("Cadia.SteadyCamera",0)==1;
+            SetMode(false);
+        }
+
+        void Capture(bool value)
+        {
+            captured = value;
+            if (Testing) return;
+            Cursor.lockState = value ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !value;
+        }
+
+        public void SetMode(bool overview)
+        {
+            if (Outside && overview) return;
+            ResetMotion();
+            Isometric = overview;
+            view.orthographic = overview;
+            marker.SetActive(overview);
+            room.NearWalls.SetActive(!overview);
+            Capture(!overview && !intro);
+            Aim();
+        }
+
+        void Aim()
+        {
+            if (Isometric)
+            {
+                var rotation = Quaternion.Euler(35.264f,45,0);
+                view.orthographicSize = Mathf.Max(6.5f,8.7f/view.aspect);
+                view.transform.SetPositionAndRotation(Vector3.up * 1.1f - rotation * Vector3.forward * 22, rotation);
+            }
+            else view.transform.SetPositionAndRotation(Position + Vector3.up * 1.62f,Quaternion.Euler(pitch,yaw,0));
+        }
+
+        public void Step(Vector2 input, Vector2 look, float dt)
+        {
+            if (Isometric) { Aim(); return; }
+            yaw += look.x * .11f;
+            pitch = Mathf.Clamp(pitch - look.y * .11f,-80,80);
+            player.transform.rotation = Quaternion.Euler(0,yaw,0);
+            Vector3 dir = Vector3.ClampMagnitude(new Vector3(input.x,0,input.y),1);
+            var beforeMove=Position;
+            player.Move((player.transform.TransformDirection(dir)*3.3f*Ores.Bag.SpeedFactor*pace - Vector3.up*5)*dt);
+            if(Outside && (Position.x<79 || Position.x>121 || Position.z< -4 || Position.z>44 || Position.y< -1))
+                Warp(beforeMove,yaw,pitch);
+            Motion(Position-beforeMove,input,look,dt);
+            Aim();
+        }
+
+        void LateUpdate() { room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric);room.Flicker(Time.time); UpdateTools(); }
+        int lastAction = -5;
+        public void HandleOreKey(KeyCode key)
+        {
+            if (Resting || intro || menu || !captured || Isometric || Time.frameCount-lastAction <= 1) return;
+            lastAction = Time.frameCount;
+            if (key == KeyCode.E) { if(TakeOre()){Sound("Stone",.32f); room.Reach();} }
+            else if (key == KeyCode.Q) DropOre();
+            else if (key == KeyCode.F) UseForge();
+            else if (key == KeyCode.G) DropIngot();
+        }
+        int lastSwitch = -5;
+        public void Toggle()
+        {
+            if (Resting || intro || menu || Time.frameCount - lastSwitch <= 1) return;
+            lastSwitch = Time.frameCount;
+            SetMode(!Isometric);
+        }
+        void Update()
+        {
+            if(!intro) Ores.Tick(Time.deltaTime);
+            if (JourneyUpdate()) return;
+            var k = Keyboard.current;
+            var m = Mouse.current;
+            if ((k != null && k.tabKey.wasPressedThisFrame) || Input.GetKeyDown(KeyCode.Tab)) { Toggle(); return; }
+            if (Isometric) { Aim(); return; }
+            if (k != null && k.escapeKey.wasPressedThisFrame) Capture(false);
+            if (captured && Cursor.lockState != CursorLockMode.Locked) Capture(false);
+            if (!captured)
+            {
+                if (m != null && m.rightButton.wasPressedThisFrame) Capture(true);
+                return;
+            }
+            if (k == null) return;
+            if (k.eKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.E)) HandleOreKey(KeyCode.E);
+            else if (k.qKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.Q)) HandleOreKey(KeyCode.Q);
+            else if (k.fKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.F)) HandleOreKey(KeyCode.F);
+            else if (k.gKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.G)) HandleOreKey(KeyCode.G);
+            float dt=Mathf.Min(Time.deltaTime,.05f);
+            var intent=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
+            Step(EaseInput(intent,dt),m == null ? Vector2.zero : m.delta.ReadValue(),dt);
+            BodyCamera();
+        }
+        void OnApplicationFocus(bool focus) { if (!focus) Capture(false); }
+        void OnDisable() { Time.timeScale=1; Capture(false); }
+        void OnDestroy() => room?.Dispose();
+    }
+}
+

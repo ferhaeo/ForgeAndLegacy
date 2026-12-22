@@ -1,0 +1,20 @@
+# Forge & Legacy · 0.2.0 varlık kaynakları
+
+## Karakterler
+
+[MakeHuman](https://static.makehumancommunity.org/about/license.html) ve [MPFB2](https://github.com/makehumancommunity/mpfb2/blob/master/LICENSE.md) CC0 karakter verileri ile [MakeHuman sistem varlıkları](https://static.makehumancommunity.org/assets/assetpacks/) kullanıldı. Baş ve el geometrisi oyuna uyarlandı. Saç, kaş, göz ve cilt için short03, eyebrow001, low-poly, brown_eye ve middleage_lightskinned_male_diffuse verileri kullanıldı. Karakter kıyafetleri, aksesuarlar ve el pozları oyun için düzenlendi. MPFB2 uygulama kodu pakete dahil edilmedi.
+
+## Çevre ve aletler
+
+[Poly Haven CC0 lisansı](https://polyhaven.com/license) kapsamındaki modeller ve dokular Unity için dönüştürüldü. Liste pakette bulunan yedek kaynakları da kapsar.
+
+- Modeller — [cross_pein_hammer](https://polyhaven.com/a/cross_pein_hammer), [ornate_medieval_dagger](https://polyhaven.com/a/ornate_medieval_dagger), [stone_01](https://polyhaven.com/a/stone_01), [wooden_lantern_01](https://polyhaven.com/a/wooden_lantern_01), [wooden_bucket_01](https://polyhaven.com/a/wooden_bucket_01), [wooden_axe_02](https://polyhaven.com/a/wooden_axe_02), [wooden_stool_02](https://polyhaven.com/a/wooden_stool_02), [wooden_crate_01](https://polyhaven.com/a/wooden_crate_01), [fern_02](https://polyhaven.com/a/fern_02), [tree_stump_01](https://polyhaven.com/a/tree_stump_01).
+- Dokular — [rustic_stone_wall_02](https://polyhaven.com/a/rustic_stone_wall_02), [castle_brick_01](https://polyhaven.com/a/castle_brick_01), [wood_table_worn](https://polyhaven.com/a/wood_table_worn), [wood_planks_dirt](https://polyhaven.com/a/wood_planks_dirt), [brown_leather](https://polyhaven.com/a/brown_leather), [denim_fabric_05](https://polyhaven.com/a/denim_fabric_05), [rock_wall_04](https://polyhaven.com/a/rock_wall_04), [bark_brown_02](https://polyhaven.com/a/bark_brown_02), [cobblestone_01](https://polyhaven.com/a/cobblestone_01), [grass_ground](https://polyhaven.com/a/grass_ground), [brown_mud_rocks_01](https://polyhaven.com/a/brown_mud_rocks_01), [roof_slates_02](https://polyhaven.com/a/roof_slates_02), [rough_wood](https://polyhaven.com/a/rough_wood).
+
+## Yazı tipleri
+
+[Cinzel](https://github.com/google/fonts/tree/main/ofl/cinzel) ve [Alegreya Sans](https://github.com/google/fonts/tree/main/ofl/alegreyasans) SIL Open Font License 1.1 ile dağıtılıyor. Tam metinler cinzel-OFL.txt ve alegreyasans-OFL.txt dosyalarında.
+
+## Bu sürüm için üretilen içerik
+
+Atölyenin yerleşimi, örs ve el aletlerinin bir bölümü, işlenmiş çelik yüzeyi, kıvılcım ve alev efektleri, ot ve iğne yapraklı ağaç geometrileri, el animasyonları ile ses ve müzik oyun için kodla üretildi. Ön izleme videosunda Unity sahnesinden alınan görüntüler, kurgulanmış kamera hareketleri ve oyun sesleri kullanıldı.

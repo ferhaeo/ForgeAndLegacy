@@ -1,0 +1,211 @@
+using UnityEngine;
+
+namespace ForgeAndLegacy
+{
+    public sealed partial class Workshop
+    {
+        public Craft Journey = new Craft();
+        public bool Outside => Position.x>50;
+        public int[] hits = new int[6];
+        public double[] returns = new double[6];
+        PrototypeHud hud;
+        float pace=1, energy=100, swing, noticeTime, autoTime;
+        string notice="";
+        bool menu;
+        int target=-1;
+        bool Near(float x,float z,float distance=1.55f) =>
+            (new Vector2(Position.x-x,Position.z-z)).sqrMagnitude <= distance*distance;
+        bool Door => Outside ? Near(100,-1.8f,2.7f) : Near(0,-3.5f,1.35f);
+        bool Buyer => Near(BuyerPosition.x,BuyerPosition.z,1.53f);
+        bool Anvil => Near(-.68f,.22f,1.43f);
+        bool Water => Near(-3.7f,.21f,1.7f);
+        bool Wheel => Near(3.7f,.21f,1.7f);
+
+        void SetupJourney()
+        {
+            hud=GetComponent<PrototypeHud>();
+            intro=!Application.isEditor && !System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-cadiaCheck");
+            RenderSettings.fog=false;
+            SoundSetup();
+            UpdateTools();
+        }
+        public void Warp(Vector3 pos,float heading,float tilt)
+        {
+            ResetMotion();
+            player.enabled=false;
+            player.transform.position=pos;
+            player.transform.rotation=Quaternion.Euler(0,heading,0);
+            yaw=heading; pitch=tilt;
+            RenderSettings.fog=Outside;
+            room.Valley.SetActive(Outside);
+            view.clearFlags=Outside ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            view.farClipPlane=Outside?90:55;
+            player.enabled=true;
+            Physics.SyncTransforms();
+            Aim();
+        }
+        public void Tell(string info)
+        {
+            notice=info; noticeTime=Time.unscaledTime+2.1f;
+        }
+        public bool Travel()
+        {
+            if(Isometric || !Door) return false;
+            if(Journey.stage==Stage.Tongs) { Tell("Önce sıcak demiri örse bırak"); return false; }
+            if(Outside) Warp(new Vector3(0,.025f,-2.65f),0,16);
+            else Warp(new Vector3(100,.03f,0),0,5);
+            hud.Clock.Advance(10);
+            Journey.Tick(10); Ores.Tick(10);
+            return true;
+        }
+        public bool HeatIron()
+        {
+            if(Isometric || !Ores.AtForge(Position) || Ores.Forge.State!=HeatState.Idle) return false;
+            if(Journey.stage==Stage.Heating) return Journey.Lift();
+            bool ok=Journey.Heat(Ores.Bag);
+            if(ok){BreathSound();room.Blow();room.Reach();}
+            return ok;
+        }
+        public bool Interact()
+        {
+            if(Isometric) return false;
+            var c=Journey;
+            if(Buyer && c.stage==Stage.Finished)
+            {
+                int amount=c.Sell(Ores.Bag,hud.Purse);
+                room.Reach();room.Respond(true);
+                if(amount==0) return false;
+                Sound("Ring");Tell("Avcı  •  İşte ödemen!   +"+amount+" gümüş");
+                if(!Testing) Save("auto");
+                return true;
+            }
+            if(Buyer && Ores.Bag.SellCopper())
+            {
+                room.Respond(true);hud.Purse.Credit(12); Tell("Bakır satıldı   +12 gümüş"); return true;
+            }
+            if(Anvil && c.Place()){ room.Reach();Sound("Stone");return true; }
+            if(Water && c.Quench()) { room.Finish(true);Sound("Steam");Tell("Çelik soğudu"); return true; }
+            if(Wheel && c.Sharpen()) { room.Finish(false);Sound("Grind",.55f);Tell("Hançer hazır   •   "+Grade); return true; }
+            if(Door) return Travel();
+            if(Buyer){room.Respond(false);Tell("Avcı  •  Bana bir demir hançer yapar mısın?");}
+            return false;
+        }
+
+        public int AimVein()
+        {
+            if(!Outside) return -1;
+            if(!Physics.Raycast(view.transform.position,view.transform.forward,out var hit,3.6f)) return -1;
+            for(int i=0;i<hits.Length;i++)
+                if(hit.transform.IsChildOf(room.Veins[i].transform)) return i;
+            return -1;
+        }
+        public bool Hit()
+        {
+            if(Isometric || Resting || swing>0) return false;
+            Inspect=0;
+            if(!Outside)
+            {
+                if(!Anvil || !Journey.Strike()) return false;
+                swing=.29f; Impact(false);
+                Tell(Mathf.Abs(Journey.Needle-.5f)<=.16f ? "İsabet!" : "Ritmi kaçırdın");
+                return true;
+            }
+            int i=AimVein();
+            if(i<0 || hits[i]>=3) return false;
+            swing=.32f; Impact(true);
+            if(hits[i]==2 && !(i<3 ? Ores.Bag.TakeCopper() : Ores.MineIron()))
+            { Tell("Çanta dolu • Damar yerinde kaldı"); return false; }
+            hits[i]++;
+            if(hits[i]==3)
+            {
+                returns[i]=hud.Clock.Elapsed+120;
+                Tell(i<3 ? "+3 kg bakır" : "+3 kg demir cevheri");
+            }
+            RefreshVeins();
+            return true;
+        }
+        void RefreshVeins()
+        {
+            for(int i=0;i<6;i++)
+            {
+                if(hits[i]==3 && hud.Clock.Elapsed>=returns[i]) hits[i]=0;
+                var o=room.Veins[i];
+                o.SetActive(hits[i]<3);
+                o.transform.localScale=Vector3.one*(1-.09f*hits[i]);
+            }
+        }
+        void UpdateTools()
+        {
+            room.Forging(this,swing);
+            room.Pose(this,swing);
+        }
+        public void AdvanceSwing(float dt) => swing=Mathf.Max(0,swing-dt);
+        bool JourneyUpdate()
+        {
+            float dt=Time.deltaTime;
+            Effects(menu ? 0 : Time.unscaledDeltaTime);
+            if(intro)
+            {
+                AimTitle();
+                if(Input.GetKeyDown(KeyCode.Return) && !menu) Begin();
+                return true;
+            }
+            StepVisitor(dt);
+            Journey.Tick(dt);
+            AdvanceSwing(dt);
+            if(Outside) RefreshVeins();
+            target=AimVein();
+            bool run=captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
+                (Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D)) && energy>1;
+            pace=run?1.55f:1;
+            energy=Mathf.Clamp(energy+dt*(run?-12/Ores.Bag.SpeedFactor:7),0,100);
+            if(Testing) return true;
+            if(Resting){ RestStep(dt); return true; }
+            if(!menu && Input.GetKeyDown(KeyCode.F2)) HideHud=!HideHud;
+            if(!menu && captured && Input.GetKeyDown(KeyCode.T) && TakeBreak())return true;
+            InspectTool(captured && Input.GetKey(KeyCode.C),dt);
+            if(!menu && Input.GetKeyDown(KeyCode.F5)) Save("quick");
+            if(!menu && Input.GetKeyDown(KeyCode.F9)) { Load("quick"); return true; }
+            if(Input.GetKeyDown(KeyCode.F1)) SetMenu(!menu);
+            if(!Testing && !menu && !Isometric && Application.isFocused && (autoTime+=dt)>=90)
+            { autoTime=0; Save("auto"); }
+            if(menu) return true;
+            if(captured && !Isometric)
+            {
+                if(Input.GetKeyDown(KeyCode.R)) Interact();
+                if(Input.GetKeyDown(KeyCode.H) && !HeatIron()) Tell("Ocakta boş kalıp ve külçe gerekiyor");
+                if(Input.GetKeyDown(KeyCode.Space)||Input.GetMouseButtonDown(0)) Hit();
+            }
+            return false;
+        }
+        string Grade => new[]{"Düşük","Normal","Yüksek"}[Journey.Quality];
+        string Guide()
+        {
+            var c=Journey;
+            if(AtStool && c.stage==Stage.Empty && Ores.Forge.State==HeatState.Idle)return AfterDark?"T   Sabaha kadar dinlen":"T   Akşama kadar dinlen";
+            if(Isometric) return "TAB   Atölyeye dön   •   Satış: "+c.sold;
+            if(Outside)
+            {
+                if(target>=0) return (target<3?"Bakır":"Demir")+" damarı   •   Sol tık / Boşluk   "+hits[target]+"/3";
+                if(Door) return "R   Atölyeye gir     •     İleri: keşif yolları";
+                return "Dere: bakır    /    Sırt: demir    •    Dönüş: ortadaki ev";
+            }
+            if(Buyer && c.stage==Stage.Finished) return $"R   {Grade} hançeri sat   •   {c.Price} gümüş";
+            if(Buyer && Ores.Bag.Copper>0) return "R   Bakır sat   •   12 gümüş";
+            if(c.stage==Stage.Heating) return c.heat>=1 ? "H   Ocaktan maşayla al" : $"Isınıyor   {c.heat:P0}";
+            if(c.stage==Stage.Tongs) return $"Örse yaklaş   •   R   Yerleştir    {c.heat:P0}";
+            if(c.stage==Stage.Anvil) return $"Örs   •   Yeşilde sol tık / Boşluk    {c.strikes}/5   •   Isı {c.heat:P0}";
+            if(c.stage==Stage.Cold) return "Ocağa dön   •   H   Yeniden ısıt";
+            if(c.stage==Stage.Shaped) return "Sol tezgâh   •   R   Suda soğut";
+            if(c.stage==Stage.Quenched) return "Sağ tezgâh   •   R   Bile";
+            if(c.stage==Stage.Finished) return $"{Grade} hançer   •   Avcıya götür";
+            if(Ores.Forge.State==HeatState.Ready) return "F   Ocaktan külçeyi al";
+            if(Ores.Forge.State==HeatState.Smelting) return "Eritme sürüyor";
+            if(Ores.Bag.Ingots>0) return "Ocağa yaklaş   •   H   Külçeyi ısıt";
+            if(Ores.Bag.Count>0) return "Ocağa yaklaş   •   F   Cevheri erit";
+            if(Ores.Bag.Copper>0)return "Bakırı avcıya götür    •    R   Sat";
+            if(Ores.GroundCount==0)return "Kapıda R ile dışarı çık    •    Sırtta demir ara";
+            return Door ? "E   Cevher al     /     R   Dışarı çık" : "E   Cevher al     •     Kapıda R ile keşfe çık";
+        }
+    }
+}
