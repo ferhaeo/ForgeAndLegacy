@@ -101,6 +101,6 @@ namespace ForgeAndLegacy
                 }
             }
         }
-        public void Dispose() { if(grading) Object.Destroy(grading); foreach(var mesh in generated) Object.Destroy(mesh); foreach(var mat in paints.Values) Object.Destroy(mat); }
+        public void Dispose() { foreach(var avatar in avatars) Object.Destroy(avatar); if(grading) Object.Destroy(grading); foreach(var mesh in generated) Object.Destroy(mesh); foreach(var mat in paints.Values) Object.Destroy(mat); }
     }
 }

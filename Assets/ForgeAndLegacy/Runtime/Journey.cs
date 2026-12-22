@@ -146,6 +146,8 @@ namespace ForgeAndLegacy
             Effects(menu ? 0 : Time.unscaledDeltaTime);
             if(intro)
             {
+                if(portraitIndex>=0){PortraitInput();return true;}
+                if(!menu && Input.GetKeyDown(KeyCode.K)){ShowPortrait(0);return true;}
                 AimTitle();
                 if(Input.GetKeyDown(KeyCode.Return) && !menu) Begin();
                 return true;

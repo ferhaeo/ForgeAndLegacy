@@ -1,11 +1,20 @@
-# Forge & Legacy · 0.3.0
+# Forge & Legacy · 0.3.1
 ## Köz ve Şafak
 
 Windows’ta ForgeAndLegacy.exe dosyasını aç. Arşivden oynuyorsan önce klasörün tamamını çıkar. Ana ekranda **Atölyeye gir** seçeneği veya Enter yeni bir gün başlatır. Önceki oyuna dönmek için **Kayıtları yükle** seçeneğini kullan. Yeni oyunda otomatik kayıt zamanla yenilenir. Korumak istediğin oyunu önce elle kaydet.
 
 Gün 06.00’da 95 gümüşle başlar. İlk hançer için önündeki beş cevherden biri yeter. Ocağa doğru yürürken ortadaki örsün sağından geç. Üstteki işaret hedefin yönünü ve uzaklığını, alttaki şerit sıradaki işlemi gösterir.
 
-## Atölyede yeni
+## Karakterler
+
+Ana menüde **Karakterler** seçeneğine tıkla veya **K** tuşuna bas. Eren'i ve demirciyi atölyede inceleyebilirsin. Bu ekran oyun zamanını ilerletmez.
+
+- **Sol ve sağ oklar** iki karakter arasında geçiş yapar.
+- **Sol fare düğmesini** karakterin üzerinde basılı tutup yatay sürükleyerek görüş açısını değiştir.
+- **Fare tekerleği** ile yakınlaş. **Boşluk** portre ile tam boy arasında geçiş yapar.
+- **Esc** veya **K** ile ana menüye dön.
+
+## Atölyede
 
 - **C tuşuna basılı tut** ve elindeki çekici, kazmayı veya hançeri yakından incele. Maşa ve örs kullanırken bu hareket kapanır.
 - **F2** ile arayüzü gizle. Tekrar basarak geri getir.
@@ -37,9 +46,9 @@ Kapının yanında R ile dışarı çık. Sol yoldaki dere kıyısında bakır, 
 
 ## Sürümün kapsamı
 
-Bu bir ön alfa. Atölye, avcı ve birinci şahıs hareketleri üzerinde çalışıldı. Tek sipariş türü ve iki maden rotası korunuyor. İlk satıştan sonra yeni bir hançere başlayabilirsin. Masanın üzerindeki yedek külçeler dekor amaçlı. El ve karakter hareketleri kodla yönetiliyor. Bazı yakın açılarda parmaklar sapla kesişebilir, kol uzayabilir veya avcı dönerken ayakları kayabilir.
+Bu bir ön alfa. Avcı ve demirci için yeni karakter modelleri, kıyafetler ve karakter inceleme ekranı eklendi. Tek sipariş türü ve iki maden rotası korunuyor. İlk satıştan sonra yeni bir hançere başlayabilirsin. Masanın üzerindeki yedek külçeler dekor amaçlı. El ve karakter hareketleri kodla yönetiliyor. Bazı yakın açılarda parmaklar sapla kesişebilir, kol uzayabilir veya avcı dönerken ayakları kayabilir.
 
-0.2.0 ile aynı kayıt klasörü kullanılır. Bir yuvaya kaydettiğinde önceki dosya aynı klasörde .bak uzantısıyla saklanır. Eski bir otomatik kaydı korumak için onu yükleyip F1 üzerinden ayrı bir yuvaya kaydet.
+0.2.0 ve 0.3.0 ile aynı kayıt klasörü kullanılır. Bir yuvaya kaydettiğinde önceki dosya aynı klasörde .bak uzantısıyla saklanır. Eski bir otomatik kaydı korumak için onu yükleyip F1 üzerinden ayrı bir yuvaya kaydet.
 
 ## Unity projesi
 
@@ -51,4 +60,4 @@ Unity 6000.7.1f1 ile bu klasörü aç. Windows’ta uzun proje yolları URP pake
 - Windows derlemesi için `-batchmode -quit -projectPath "<proje>" -executeMethod CadiaBuild.Windows` kullan. CADIA_BUILD ayarlıysa çıktı dizinini belirler. Varsayılan dizin Builds/Windows.
 - Windows EXE’si `-cadiaCheck -logFile "<günlük yolu>"` ile açıldığında kayıt yuvalarını kullanmadan üretimi, satışı ve dışarı çıkmayı sınar.
 
-Tasarım hedeflerini [oyun tasarım belgesinde](Docs/GDD-v2.md), kullanılan varlıkları ve lisanslarını [kaynak listesinde](Docs/Kaynaklar-030.md) bulabilirsin.
+Tasarım hedeflerini [oyun tasarım belgesinde](Docs/GDD-v2.md), kullanılan varlıkları ve lisanslarını [kaynak listesinde](Docs/Kaynaklar-031.md) bulabilirsin.

@@ -26,6 +26,7 @@ namespace ForgeAndLegacy
         }
         public void Begin()
         {
+            if(portraitIndex>=0)ShowPortrait(-1);
             intro=false;SetMenu(false);Aim();Sound("Ring",.2f);
         }
         void SetMenu(bool active)
@@ -75,7 +76,7 @@ namespace ForgeAndLegacy
         void Title(float width,float height)
         {
             GUI.DrawTexture(new Rect(0,0,width,height),curtain);
-            float x=width*.074f,y=height*.5f-212;
+            float x=width*.074f,y=height*.5f-242;
             Panel(x,y+12,47,1,rule);Gem(x+56,y+12,6,gold);
             Label(x+75,y-2,320,"C A D I A     /     D E M İ R C İ",gold,15);
             Label(x-4,y+24,510,"Forge",linen,80,true);
@@ -84,8 +85,9 @@ namespace ForgeAndLegacy
             Label(x,y+255,450,"Köz ve Şafak    /    Avcının hançeri",linen,21);
             if(Btn(x,y+320,296,"Atölyeye gir",true)) Begin();
             if(Btn(x,y+369,296,"Kayıtları yükle")) SetMenu(true);
-            if(Btn(x,y+418,296,"Çıkış")) Application.Quit();
-            Label(x,height-51,420,"PRE-ALPHA     /     0.3.0",muted,14,true);
+            if(Btn(x,y+418,296,"Karakterler")) ShowPortrait(0);
+            if(Btn(x,y+467,296,"Çıkış")) Application.Quit();
+            Label(x,height-51,420,"PRE-ALPHA     /     0.3.1",muted,14,true);
         }
         void Destination(float width)
         {
@@ -212,6 +214,7 @@ namespace ForgeAndLegacy
             var old=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
             float width=Screen.width/scale,height=Screen.height/scale;
             if(menu) Records(width,height);
+            else if(intro && portraitIndex>=0) PortraitPage(width,height);
             else if(intro) Title(width,height);
             else PlayHud(width,height);
             GUI.matrix=old;

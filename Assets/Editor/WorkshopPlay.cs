@@ -63,7 +63,7 @@ public static class WorkshopPlay
             var palm=left.GetComponentInChildren<SkinnedMeshRenderer>(true);
             var smith=w.transform.Find("Blacksmith/Demirci");
             Check(camera.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==2 && palm.sharedMesh.blendShapeCount>0,"two animated hands");
-            Check(smith && !smith.gameObject.activeInHierarchy && smith.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==2,"first person hides smith");
+            Check(smith && !smith.gameObject.activeInHierarchy && smith.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length>=4,"first person hides smith");
             Check(right.Find("Mallet").gameObject.activeInHierarchy && !right.Find("Kazma").gameObject.activeInHierarchy,"hammer equipped");
             Check(Resources.Load<Font>("Cadia/Cinzel") && Resources.Load<Font>("Cadia/AlegreyaSans-Regular"),"interface typefaces");
             foreach(var id in new[]{"Ballad","Hearth","Wind","Steam","Strike","Ring","Step","Stone"})
@@ -72,10 +72,25 @@ public static class WorkshopPlay
                 Check(Resources.Load<AudioClip>("Cadia/"+id).length>.3f,"sound "+id);
             foreach(var id in new[]{"ValleyGlass","SunDust","IronHeat","Quench","Firelight"})
                 Check(Resources.Load<Shader>("Cadia/"+id).isSupported,"shader "+id);
-            var person=w.transform.Find("Avcı/Eren/Body/Head joint/Head");
+            var person=w.transform.Find("Avcı/Eren/Hips/Spine/Chest/Neck/Head/Portrait");
             Check(person && person.GetComponent<SkinnedMeshRenderer>().sharedMesh.blendShapeCount==3,"hunter expressions");
-            Check(w.transform.Find("Avcı/Eren/Body/Arm/Elbow/Grip") && smith.Find("Body/Arm/Elbow/Grip"),"elbow joints");
+            var hunter=w.transform.Find("Avcı/Eren");
+            foreach(var character in new[]{hunter,smith})
+            {
+                var animator=character.GetComponent<Animator>();
+                Check(animator && animator.avatar && animator.avatar.isValid && animator.avatar.isHuman,character.name+" humanoid avatar");
+                foreach(var garment in new[]{"FieldCoat","Breeches"})
+                {
+                    var skin=character.Find(garment).GetComponent<SkinnedMeshRenderer>();
+                    Check(skin.bones.Length==21 && skin.sharedMesh.bindposeCount==21 &&
+                        skin.sharedMesh.boneWeights.Length==skin.sharedMesh.vertexCount,character.name+" "+garment+" weights");
+                }
+                Check(character.Find("Hips/Spine/Chest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Palm") &&
+                    character.Find("Hips/Spine/Chest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/Palm"), character.name+" elbow joints");
+            }
             Check(w.transform.Find("Double bellows/Pleats") && w.transform.Find("Smith's stock/Foot lathe") && w.transform.Find("Flywheel"),"bellows and wheel ready");
+            var ankle=hunter.Find("Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot");
+            Check(ankle.position.y>.035f && ankle.position.y<.14f,"resting foot height");
             Shot("fps");
             w.AimForPreview();Shot("title");
             Check(!left.gameObject.activeInHierarchy && !right.gameObject.activeInHierarchy,"intro hides tools");
@@ -83,6 +98,28 @@ public static class WorkshopPlay
             Check(!w.Intro && right.gameObject.activeInHierarchy && left.gameObject.activeInHierarchy,"intro to workshop");
             w.Warp(new Vector3(0,.02f,-2.65f),0,10);
             w.Warp(new Vector3(1.16f,.02f,-1.42f),90,1);w.SendMessage("LateUpdate"); Shot("customer");
+            if(Application.isBatchMode)
+            {
+                var lens=Camera.main;
+                var fov=lens.fieldOfView;
+                var pos=camera.position;
+                var savedOrientation=camera.rotation;
+                left.gameObject.SetActive(false);right.gameObject.SetActive(false);
+                void Portrait(Transform subject,string file,Vector3 origin,float height,float zoom)
+                {
+                    camera.position=subject.TransformPoint(origin);
+                    camera.LookAt(subject.TransformPoint(new Vector3(0,height,0)));
+                    lens.fieldOfView=zoom;
+                    Shot(file);
+                }
+                Portrait(hunter,"tracker",new Vector3(.27f,1.63f,.94f),1.49f,38);
+                Portrait(hunter,"traveler",new Vector3(-.4f,1.3f,2.12f),.946f,53);
+                smith.gameObject.SetActive(true);
+                Portrait(smith,"artisan",new Vector3(-.32f,1.62f,.96f),1.47f,40);
+                smith.gameObject.SetActive(false);
+                camera.SetPositionAndRotation(pos,savedOrientation);lens.fieldOfView=fov;
+                w.SendMessage("LateUpdate");
+            }
             w.Warp(new Vector3(0,.02f,-2.65f),0,10);
             Physics.SyncTransforms();
             Check(w.Ores.GroundCount==5 && !w.DropOre(),"empty bag");
@@ -232,6 +269,7 @@ public static class WorkshopPlay
             w.Warp(new Vector3(-1.15f,.03f,-2.09f),55,10);
             Vector3 guest=w.BuyerPosition;
             for(int j=0;j<310;j++)w.StepVisitor(.04f);
+            Check(ankle.position.y>.02f && ankle.position.y<.15f,"foot height after walking");
             Check(w.BuyerPosition.z>guest.z+1.84f,"visitor walks to shelf");
             var pause=w.BuyerPosition;
             w.Warp(new Vector3(1.22f,.03f,pause.z),90,2);

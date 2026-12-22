@@ -1,5 +1,5 @@
 using UnityEngine;
-using System.Collections.Generic;
+
 
 namespace ForgeAndLegacy
 {
@@ -20,56 +20,6 @@ namespace ForgeAndLegacy
             spokeAt=Time.time;
             paid=sale;
         }
-        void Clothes(Transform chest,Transform neck)
-        {
-            var wool=Surface("P7","5F734E",.11f,0,2);
-            var lining=Surface("P7","374732",.08f,0,2);
-            // Open hood, trailing to the nape, with a doubled leather hem.
-            var points=new List<Vector3>();
-            var coords=new List<Vector2>();
-            var faces=new List<int>();
-            var rows=new[]{
-                U(.145f,-.02f,.16f),U(.12f,.061f,.161f),U(.113f,.108f,.151f),
-                U(.103f,.18f,.146f),U(.102f,.231f,.134f),U(.091f,.26f,.119f),
-                U(.07f,.279f,.088f),U(.052f,.291f,.058f),U(.025f,.3f,.03f),U(.002f,.307f,.003f)};
-            const int strips=40;
-            Vector3 HoodPoint(int k,int j)
-            {
-                var ring=rows[k];
-                float f=j/(float)strips;
-                float theta=(f-.5f)*(k<4?4.34f:k==4?4.76f:k==5?5.49f:6.2831853f);
-                float folds=1+.025f*Mathf.Sin(theta*12+k*.67f)+.027f*Mathf.Sin(theta*7-k*.6f);
-                float hoodTip=k>4?.046f:0;
-                return U(Mathf.Sin(theta)*ring.x*folds,ring.y-.009f*Mathf.Cos(theta*4),
-                    (k>6?.042f:.066f)+(-Mathf.Cos(theta)*ring.z*folds)+hoodTip*Mathf.Pow(Mathf.Abs(f-.5f)*2,6));
-            }
-            for(int k=0;k<rows.Length;k++)for(int j=0;j<=strips;j++)
-            {
-                int id=points.Count;
-                points.Add(HoodPoint(k,j));coords.Add(new Vector2(j/(float)strips,k*.085f));
-                if(k>0&&j>0)faces.AddRange(new[]{id-strips-2,id-1,id,id-strips-2,id,id-strips-1});
-            }
-            var hood=new Mesh{name="Hunter hood"};
-            hood.SetVertices(points);hood.SetUVs(0,coords);hood.SetTriangles(faces,0);
-            hood.RecalculateNormals();hood.RecalculateTangents();generated.Add(hood);
-            Shape(neck,"Hood",hood,wool,Vector3.zero);
-            foreach(int j in new[]{0,strips})
-                for(int i=0;i<6;i++)
-                    Rod(neck,HoodPoint(i,j),HoodPoint(i+1,j),.007f,hide);
-            Form(chest,wool,Vector3.zero,new[]{
-                R(.289f,.325f,.202f),R(.324f,.326f,.201f),R(.386f,.287f,.188f),
-                R(.424f,.244f,.179f),R(.456f,.178f,.153f),R(.472f,.148f,.159f),R(.484f,.132f,.149f)},56,1,.045f);
-            Form(chest,lining,Vector3.zero,new[]{
-                R(.282f,.325f,.202f),R(.303f,.33f,.204f),R(.312f,.323f,.199f)},56,1,.047f);
-            Form(chest,lining,U(0,0,.027f),new[]{
-                R(.422f,.193f,.155f),R(.446f,.179f,.168f),R(.467f,.163f,.176f),
-                R(.482f,.156f,.156f),R(.51f,.145f,.159f),R(.517f,.115f,.126f)},44,1,.045f);
-            var badge=Group("Brooch",U(-.095f,.357f,.195f),chest);
-            badge.localEulerAngles=U(0,-14,-7);
-            Link(badge,bronze,Vector3.zero,.040f,.006f);
-            Link(badge,gold,U(0,0,.003f),.032f,.003f);
-            Rod(badge,U(-.04f,-.05f,.012f),U(.038f,.04f,.012f),.0045f,gold);
-        }
         static float Envelope(float t,float rise,float sustain,float end)
         {
             return Mathf.SmoothStep(0,1,Mathf.Clamp01(t/rise))*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(sustain,end,t)));
@@ -77,7 +27,7 @@ namespace ForgeAndLegacy
         void Breathe(Vector3 viewer)
         {
             float t=Time.time,dt=Time.deltaTime;
-            Vector3 pos=buyerTorso.parent.InverseTransformPoint(viewer);
+            Vector3 pos=visitor.InverseTransformPoint(viewer);
             float distance=new Vector2(pos.x,pos.z).magnitude;
             if(!nearby && distance<1.94f && t-greetedAt>6){greetedAt=t;nearby=true;}
             if(distance>2.59f)nearby=false;
@@ -94,7 +44,8 @@ namespace ForgeAndLegacy
             float nod=greet*(8*Mathf.Sin((t-greetedAt)*6.4f)+4)+talk*(3.4f*Mathf.Sin(u*7.4f)+2);
             var target=Quaternion.Euler(1.41f*breath+nod+(1-glance)*6,focus*.76f+2*sway,-3.9f+sway*2+4*weight);
             buyerHead.localRotation=Quaternion.Slerp(buyerHead.localRotation,target,1-Mathf.Exp(-8*dt));
-            buyerTorso.localPosition=U(.031f*(weight-.5f)+.004f*sway,.988f+.007f*breath-.012f*talk,.011f*breath+.037f*talk);
+            buyerHips.localPosition=U(.015f*(weight-.5f)+.003f*sway,.988f+.002f*breath-.006f*talk,.004f*breath);
+            buyerTorso.localPosition=U(0,.198f+.004f*breath,.008f*talk);
             buyerTorso.localRotation=Quaternion.Slerp(buyerTorso.localRotation,
                 Quaternion.Euler(3+breath+7*talk,focus*.24f+2*sway+talk*8,2-4*weight),1-Mathf.Exp(-5*dt));
             float blink=Envelope(Mathf.Repeat(t+.36f,3.76f),.068f,.088f,.196f);
@@ -102,7 +53,8 @@ namespace ForgeAndLegacy
             expression.SetBlendShapeWeight(0,100*blink);
             expression.SetBlendShapeWeight(1,talk*(46+28*Mathf.Sin(u*18)+18*Mathf.Cos(u*29)));
             expression.SetBlendShapeWeight(2,81*smile);
-            eyebrows.localPosition=Vector3.down*(1.47f-.004f*greet-.0026f*talk+.0014f*blink);
+            eyebrows.localPosition=U(0,-1.542f+.004f*greet+.0026f*talk-.0014f*blink,-.023f);
+            for(int j=1;j<=2;j++)beard.SetBlendShapeWeight(j,expression.GetBlendShapeWeight(j));
             float adjust=Envelope(Mathf.Repeat(t+6,10.6f),.65f,1.37f,2.22f)*(1-talk)*(1-greet);
             for(int i=0;i<4;i++)
             {
@@ -121,7 +73,8 @@ namespace ForgeAndLegacy
                 arm.grip.SetBlendShapeWeight(0,31+10*Mathf.Sin(phase)-gesture*19+check*22);
             }
             WalkRhythm();
-            smithTorso.localPosition=U(.014f*sway,.992f+.008f*breath,.013f*weight);
+            smithHips.localPosition=U(.008f*sway,.989f+.002f*breath,.007f*weight);
+            smithTorso.localPosition=U(0,.198f+.003f*breath,0);
             smithTorso.localRotation=Quaternion.Euler(4+2*breath,-5+6*sway,1.7f*sway);
         }
     }

@@ -59,34 +59,18 @@ namespace ForgeAndLegacy
                 float length=.847f+bob-lift;
                 float knee=Mathf.Acos(Mathf.Clamp(Mathf.Sqrt(length*length+reach*reach)/(2*len),0,1));
                 float bend=-Mathf.Atan2(reach,length)-knee;
-                thighs[i].localPosition=U(s*.113f,.939f+bob,s*.048f*(1-walkWeight));
+                thighs[i].localPosition=U(s*.103f,-.051f,s*.033f*(1-walkWeight));
                 thighs[i].localRotation=Quaternion.Euler(Mathf.Rad2Deg*bend,0,0);
                 var shin=boots[i];
                 shin.localRotation=Quaternion.Euler(Mathf.Rad2Deg*2*knee,0,0);
-                shin.Find("Boot").localRotation=Quaternion.Euler(-Mathf.Rad2Deg*(bend+2*knee)+lift*116,0,0);
+                shin.GetChild(0).localRotation=Quaternion.Euler(-Mathf.Rad2Deg*(bend+2*knee)+lift*116,0,0);
             }
-        }
-        void WalkingLeg(Transform root,int side,Material pants,Material leather)
-        {
-            int i=(side+1)/2;
-            var thigh=thighs[i]=Group("Hip",U(.113f*side,.939f,.048f*side),root);
-            Form(thigh,pants,Vector3.zero,new[]{R(-.47f,.054f,.061f),R(-.42f,.082f,.083f),R(-.382f,.09f,.1f),
-                R(-.201f,.101f,.116f),R(.013f,.106f,.124f)},28,1,.024f);
-            var shin=boots[i]=Group("Knee",U(0,-.427f,0),thigh);
-            Form(shin,pants,Vector3.zero,new[]{R(-.235f,.066f,.068f),R(-.103f,.084f,.089f),
-                R(-.065f,.076f,.078f),R(.018f,.082f,.089f),R(.054f,.04f,.054f)},28,1,.022f);
-            Form(shin,leather,Vector3.zero,new[]{R(-.437f,.064f,.069f),R(-.34f,.069f,.078f),R(-.20f,.086f,.095f),R(-.122f,.092f,.098f)},26,.8f);
-            Band(shin,hide,U(0,-.142f,0),.05f,.095f,.102f);
-            var foot=Group("Boot",U(0,-.427f,0),shin);
-            Form(foot,leather,Vector3.zero,new[]{R(-.067f,.079f,.156f,0,.058f),R(-.004f,.08f,.152f,0,.055f),
-                R(.044f,.073f,.107f,0,.028f),R(.098f,.067f,.079f)},28,.75f);
-            Band(foot,black,U(0,-.069f,.056f),.037f,.084f,.159f,.64f);
         }
         void WalkRhythm()
         {
             if(walkWeight<=0)return;
             float swing=Mathf.Sin(strideAngle)*walkWeight;
-            buyerTorso.localPosition+=U(.019f*Mathf.Cos(strideAngle)*walkWeight,-.027f*swing*swing,0);
+            buyerHips.localPosition+=U(.019f*Mathf.Cos(strideAngle)*walkWeight,-.027f*swing*swing,0);
             buyerTorso.localRotation*=Quaternion.Euler(3*walkWeight,6*swing,-2.1f*swing);
             for(int i=0;i<2;i++)
             {
