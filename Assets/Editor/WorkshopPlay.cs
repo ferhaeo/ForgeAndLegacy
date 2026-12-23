@@ -16,7 +16,9 @@ public static class WorkshopPlay
         if (Application.isBatchMode) EditorSceneManager.OpenScene("Assets/Scenes/Workshop.unity");
         else if (EditorApplication.isPlayingOrWillChangePlaymode || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="Workshop") return;
         Directory.CreateDirectory("Logs");
-        File.WriteAllText("Logs/WorkshopChecks.txt","");
+        if(!Application.isBatchMode || (System.Environment.GetEnvironmentVariable("CADIA_VALLEY")!="1" &&
+               System.Environment.GetEnvironmentVariable("CADIA_TOUR")!="1" && System.Environment.GetEnvironmentVariable("CADIA_STILLS")!="1"))
+                File.WriteAllText("Logs/WorkshopChecks.txt","");
         SessionState.SetBool(key,true);
         EditorApplication.EnterPlaymode();
     }
@@ -42,6 +44,62 @@ public static class WorkshopPlay
         RenderTexture.ReleaseTemporary(rt);
         Object.Destroy(tex);
     }
+    static void TradeChecks(Workshop w,PrototypeHud h)
+    {
+        Check(Resources.Load<Texture2D>("Cadia/Armoury") && Resources.Load<Texture2D>("Cadia/Supplies"),"catalog illustrations");
+        const string path="Logs/TestRun.json";
+        w.Warp(new Vector3(0,.03f,-2.65f),0,10);
+        w.Ores.Bag.Restore(0,0,0,false);
+        w.Ores.RestoreGround(new[]{new Vector3(.2f,.03f,-1.2f),new Vector3(-.2f,.03f,-1.2f)},new Vector3[0]);
+        h.Clock.Restore(720);h.Purse.Restore(95);
+        Check(w.TakeOre() && w.TakeOre(),"collect two for helmet");
+        Check(w.Save("test"),"schema 3 save");
+        string old=System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path),@"""version""\s*:\s*3","\"version\":2");
+        old=System.Text.RegularExpressions.Regex.Replace(old,@"""ledger""\s*:\s*\{[^}]*\},","");
+        File.WriteAllText(path,old);
+        Check(w.Load("test") && w.Ores.Bag.Count==2 && w.Book.Valid() && w.Book.made==0,"0.4.0 valley ledger migration");
+        w.OpenLedger(true);
+        Check(w.LedgerOpen && Time.timeScale==0 && w.DepositCargo() && !w.DepositCargo(),"pause and transfer once");
+        w.HandleOreKey(KeyCode.E);w.Toggle();
+        Check(w.Ores.Bag.Count==0 && !w.Isometric && !w.DropOre() && w.Book.Count(Ware.Iron)==2,"modal and ore objects synchronized");
+        w.Book.pinned=(int)Ware.Helmet;
+        Check(w.Book.SupplyPlan(Ware.Helmet,h.Purse) && h.Purse.Balance==75 && !w.Book.Buy(Ware.Diamond,1,h.Purse),"merchant excludes minerals");
+        Check(w.CraftOrder(Ware.IronBar) && w.CraftOrder(Ware.IronBar) && w.CraftOrder(Ware.Helmet) &&
+            !w.CraftOrder(Ware.Helmet) && h.Clock.Hour==7 && h.Clock.Minute==20,"timed helmet chain");
+        Check(w.Book.Move(Ware.Helmet,true) && !w.Book.Move(Ware.Helmet,true),"reserve helmet");
+        w.OpenLedger(false);
+        Check(Time.timeScale==1 && w.Save("test") && w.Load("test") && w.Book.Offered(Ware.Helmet)==1 &&
+            w.Book.pinned==(int)Ware.Helmet && w.Book.expenses==20,"shelf and plan persisted");
+        Check(w.Book.Deliver(Ware.Helmet,h.Clock.Day,h.Purse) && h.Purse.Balance==205 && w.Book.receipts==130,"deliver daily request");
+        Check(w.Save("test") && w.Load("test") && w.Book.Delivered(1,1) && !w.Book.Deliver(Ware.Helmet,1,h.Purse),"no duplicate daily payout");
+        Check(w.Save("test"),"backup completed trade");
+        File.WriteAllText(path,System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path),@"""pinned""\s*:\s*\d+","\"pinned\":999"));
+        Check(w.Load("test") && w.Book.pinned==(int)Ware.Helmet && h.Purse.Balance==205,"corrupt trade backup");
+        Check(w.Travel() && !w.CraftOrder(Ware.Round),"leave shop");
+        var p=Cadia.Places[9];
+        w.Warp(Cadia.Point(p.x,w.Altitude(p.x,p.y)+.09f,p.y),-63,9);
+        w.VisitDistrict();
+        Check((w.Discovered&(1<<9))!=0 && w.Ride(0) && w.Ride(9),"deep mine waypoint");
+        w.PrepareValleyShot();Shot("DeepMine");
+        foreach(int index in new[]{8,9,10,11})
+        {
+            var d=w.DepositAt(index);
+            var site=Cadia.Mines[index];
+            float y=w.Altitude(site.x,site.z-2.3f);
+            float pitch=Mathf.Atan2(y+1.7f-d.y-.5f,2.3f)*Mathf.Rad2Deg;
+            w.Warp(new Vector3(d.x,y+.08f,d.z-2.3f),0,pitch);
+            Check(w.AimVein()==index,"target "+site.id);
+            for(int j=0;j<3;j++){w.AdvanceSwing(1);Check(w.Hit(),"strike "+site.id+" "+j);}
+            Check(w.Ores.Bag.Amount(site.mineral)==1,"extract "+site.mineral);
+        }
+        w.AdvanceSwing(1);
+        Check(w.Ores.Bag.Weight==12000 && !w.DepositCargo() && w.Save("test") && w.Load("test") &&
+            w.Ores.Bag.Diamond==1 && w.Ores.Bag.Gold==1 && w.Ores.Bag.Silver==1 && w.Ores.Bag.Copper==1,"rare cargo restored");
+        Check(w.Ride(0) && w.Travel() && w.DepositCargo() && w.CraftOrder(Ware.Gemstone) &&
+            w.Book.Count(Ware.Gemstone)==1 && w.Book.Count(Ware.Diamond)==0,"cut diamond at workshop");
+        Check(w.Book.Buy(Ware.Coal,3,h.Purse) && w.CraftOrder(Ware.GoldBar) && w.CraftOrder(Ware.SilverBar) &&
+            w.CraftOrder(Ware.CopperBar),"non-ferrous smelting");
+    }
     static void Tick()
     {
         if (!SessionState.GetBool(key,false) || !Application.isPlaying || Time.frameCount<5) return;
@@ -50,12 +108,20 @@ public static class WorkshopPlay
         {
             var w=Object.FindAnyObjectByType<Workshop>();
             w.Testing=true;
+            if(Application.isBatchMode && System.Environment.GetEnvironmentVariable("CADIA_STILLS")=="1")
+            {
+                w.StartCoroutine(ValleyCapture.Stills(w));return;
+            }
             if(Application.isBatchMode && System.Environment.GetEnvironmentVariable("CADIA_TOUR")=="1")
             {
                 w.StartCoroutine(WorkshopTour.Record(w));
                 return;
             }
             var h=w.GetComponent<PrototypeHud>();
+            if(Application.isBatchMode && System.Environment.GetEnvironmentVariable("CADIA_VALLEY")=="1")
+            {
+                w.StartCoroutine(ValleyCapture.Record(w));return;
+            }
             Check(h.Purse.Silver==95 && h.Clock.Day==1 && h.Clock.Hour==6,"start");
             var camera=Camera.main.transform;
             var right=camera.Find("Right");
@@ -66,11 +132,11 @@ public static class WorkshopPlay
             Check(smith && !smith.gameObject.activeInHierarchy && smith.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length>=4,"first person hides smith");
             Check(right.Find("Mallet").gameObject.activeInHierarchy && !right.Find("Kazma").gameObject.activeInHierarchy,"hammer equipped");
             Check(Resources.Load<Font>("Cadia/Cinzel") && Resources.Load<Font>("Cadia/AlegreyaSans-Regular"),"interface typefaces");
-            foreach(var id in new[]{"Ballad","Hearth","Wind","Steam","Strike","Ring","Step","Stone"})
+            foreach(var id in new[]{"Brook","Ballad","Hearth","Wind","Steam","Strike","Ring","Step","Stone"})
                 Check(Resources.Load<AudioClip>("Cadia/"+id).length>0,"sound "+id);
             foreach(var id in new[]{"Bellows","Swallows","VillageBell","Cloth","Grind"})
                 Check(Resources.Load<AudioClip>("Cadia/"+id).length>.3f,"sound "+id);
-            foreach(var id in new[]{"ValleyGlass","SunDust","IronHeat","Quench","Firelight"})
+            foreach(var id in new[]{"River","HighSkies","Canopy","Haze","ValleyGlass","SunDust","IronHeat","Quench","Firelight"})
                 Check(Resources.Load<Shader>("Cadia/"+id).isSupported,"shader "+id);
             var person=w.transform.Find("Avcı/Eren/Hips/Spine/Chest/Neck/Head/Portrait");
             Check(person && person.GetComponent<SkinnedMeshRenderer>().sharedMesh.blendShapeCount==3,"hunter expressions");
@@ -218,27 +284,95 @@ public static class WorkshopPlay
             Check(w.Travel() && w.Outside,"exit");
             w.SendMessage("LateUpdate"); Shot("cadia");
             Check(right.Find("Kazma").gameObject.activeInHierarchy && !right.Find("Mallet").gameObject.activeInHierarchy,"pick equipped outdoors");
-            w.Warp(new Vector3(109,5.1f,32),192,15);
+            h.Clock.Restore(1140);
+            w.Warp(Cadia.Start,85,3);
+            w.SendMessage("LateUpdate");
+            Shot("street");
+            w.Atlas(true);
+            Check(w.AtlasOpen && !w.Ride(2),"unexplored destination locked");
+            Check(w.Road(3)>510 && w.Road(8)>480,"routes include mountain bends and river crossing");
+            for(int goal=0;goal<Cadia.Places.Length;goal++)Check(w.Road(goal)<1500,"connected "+Cadia.Names[goal]);
+            w.Atlas(false);
+            void View(string file,Vector3 from,Vector3 to,float fov=53)
+            {
+                var cam=Camera.main;
+                left.gameObject.SetActive(false);right.gameObject.SetActive(false);
+                cam.transform.SetPositionAndRotation(Cadia.Point(from.x,from.y,from.z),Quaternion.LookRotation(to-from));
+                cam.fieldOfView=fov;w.PrepareValleyShot();
+                Shot(file);
+                cam.fieldOfView=67;
+            }
+            View("city",new(-68,93,-145),new(0,18,5),51);
+            View("region",new(-47,406,-561),new(0,10,0),65);
+            View("market",new(-13,18.72f,-3),new(6,19,3),58);
+            View("stalls",new(-54,18.65f,-1.5f),new(-39,18.4f,-.23f),58); View("shop",new(-58,19,3),new(-61,19,-4),61); View("gate",new(0,19,-129),new(0,22,-90),54);
+            View("span",new(-47,13,-242),new(0,8,-235),49);
+            View("castle",new(368,125,235),new(346,90,332));
+            View("brook",new(-358,34.6f,145),new(-350,34.6f,154));
+            View("lake",new(-240,10,-328),new(-348,6,-328));
+            View("farm",new(212,22,68),new(207,20,89));
+            View("mill",new(307,13,-199),new(291,12,-180));
+            View("road",new(-31,84,333),new(0,13,0));
+            w.Warp(w.DepositAt(3)+new Vector3(0,.08f,-9),0,3);
+            w.SendMessage("LateUpdate");
             Shot("ridge");
-            w.Warp(new Vector3(107,5.03f,27.7f),0,20);
+            w.Warp(w.DepositAt(3)+new Vector3(0,.08f,-2.3f),0,25);
             Physics.SyncTransforms();
-            Check(w.AimVein()==3 && w.Hit(),"mine iron");
+            Check(w.AimVein()==3,"iron targeting "+w.AimVein()+" "+w.Position+" "+w.DepositAt(3));Check(w.Hit(),"mine iron");
             Check(w.Save("test") && w.Load("test") && w.hits[3]==1 && w.Hit(),"mine persistence");
             Check(w.Load("test"),"reload vein");
             Check(w.Hit() && w.Save("test") && w.Load("test") && w.Hit() && w.Ores.Bag.Count==1,"extract iron");
-            w.Warp(new Vector3(100,.03f,0),180,0);
+            w.Warp(Cadia.Start,180,0);
             Check(w.Travel() && !w.Outside && w.Ores.Bag.Count==1,"home");
-            w.Warp(new Vector3(109,.03f,9),0,0);
-            for(int i=0;i<135;i++) w.Step(Vector2.up,Vector2.zero,.05f);
-            Check(w.Position.y>4.8f && w.Position.z>27,"walk up ridge "+w.Position);
-            w.Warp(new Vector3(94,.03f,4),0,20);
-            for(int i=0;i<23;i++) w.Step(Vector2.up,Vector2.zero,.05f);
+            void Walk(string name,params Vector2[] stops)
+            {
+                Vector2 first=stops[0];
+                w.Warp(Cadia.Point(first.x,w.Altitude(first.x,first.y)+.08f,first.y),0,0);
+                for(int k=1;k<stops.Length;k++)
+                {
+                    int count=0;
+                    Vector2 Delta()=>stops[k]-new Vector2(w.Position.x-Cadia.Origin,w.Position.z);
+                    while(Delta().magnitude>.34f && count++<1420)
+                        w.Step(Delta().normalized,Vector2.zero,.05f);
+                    Check(Delta().magnitude<.45f,name+" -> "+stops[k]+" "+w.Position);
+                }
+            }
+            Walk("West",new(-6,0),new(-94,0),new(-125,2),new(-158,17),new(-197,22),new(-227,57),new(-273,64),new(-295,99),new(-334,115),new(-350,147),new(-350,152));
+            Walk("South",new(0,-6),new(0,-95),new(5,-136),new(0,-185),new(0,-283),new(3,-313),new(-17,-364),new(-71,-359),new(-141,-382),new(-196,-368),new(-216,-330),new(-246,-330),new(-262,-330));
+            Walk("North",new(0,6),new(0,91),new(-5,129),new(12,173),new(-23,201),new(-65,226),new(-60,241),new(17,272),new(19,285),new(-62,315),new(-70,331),new(-11,356),new(-7,371),new(-35,388),new(-35,395));
+            Walk("East",new(6,0),new(92,0),new(136,3),new(176,35),new(209,71),new(252,89),new(277,142),new(313,178),new(295,203),new(274,223),new(319,242),new(365,254),new(382,274),new(340,294),new(346,318));
+            Walk("Mill",new(136,3),new(171,-25),new(222,-41),new(255,-107),new(286,-147),new(301,-171),new(333,-167),new(370,-191),new(370,-290));
+            w.Warp(w.DepositAt(0)+new Vector3(0,.08f,-2.3f),0,25);
             Physics.SyncTransforms();
             w.AdvanceSwing(.5f);
             Check(w.AimVein()==0 && w.Hit(),"brook copper");
             Check(w.Save("test") && w.Load("test") && w.Hit() && w.Save("test") && w.Load("test") && w.Hit() && w.Ores.Bag.Copper==1,"mine copper");
             File.WriteAllText("Logs/TestRun.json","broken");
             Check(w.Load("test") && w.hits[0]==1,"recover backup");
+            w.VisitDistrict();
+            int known=w.Discovered;
+            Check((known&4)==4 && w.Save("test"),"copper discovery");
+            Check(w.Ride(0) && w.Travel() && w.Load("test") && w.Discovered==known,"travel and discovery restore");
+            Check(w.Ride(0) && w.Ride(2) && w.AimVein()==0,"return to active deposit");
+            var filePath="Logs/TestRun.json";
+            string data=File.ReadAllText(filePath);
+            string v1=System.Text.RegularExpressions.Regex.Replace(data,@"""version""\s*:\s*3","\"version\":1");
+            v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""position""\s*:\s*\{[^}]*\}","\"position\":{\"x\":107,\"y\":5,\"z\":27}");
+            v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""hits""\s*:\s*\[[^\]]*\]","\"hits\":[2,1,0,2,0,0]");
+            v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""returns""\s*:\s*\[[^\]]*\]","\"returns\":[0,0,0,0,0,0]");
+            File.WriteAllText(filePath,v1);
+            Check(w.Load("test") && w.hits.Length==Cadia.Mines.Length && w.hits[3]==2 && w.hits[6]==0 &&
+                Vector3.Distance(w.Position,Cadia.Start)<.1f,"0.3.1 outdoor migration and stable deposit IDs");
+            File.WriteAllText(filePath,data);
+            Check(w.Load("test"),"restore valley save");
+            w.Warp(Cadia.Point(25,w.Altitude(25,-175)+.07f,-175),180,0);
+            for(int i=0;i<480;i++)w.Step(Vector2.up,Vector2.zero,.05f);
+            Check(w.Position.y>5.79f && w.Position.z> -231 && w.Position.z< -182,"deep water blocks crossing");
+            w.Warp(Cadia.Point(498,w.Altitude(498,72)+.08f,72),90,0);
+            for(int i=0;i<91;i++)w.Step(Vector2.up,Vector2.zero,.05f);
+            Check(w.Position.x<=2500 && w.Position.x>2499,"world boundary");
+            h.Clock.Restore(2350);w.Warp(Cadia.Start,85,4);w.SendMessage("LateUpdate");
+            View("dusk",new(-56,18.7f,-1),new(-34,19,0),53);
             w.Warp(new Vector3(0,.03f,-2.65f),0,10);
             w.AdvanceSwing(1);
             w.InspectTool(true,.4f); w.SendMessage("LateUpdate");
@@ -278,9 +412,9 @@ public static class WorkshopPlay
             w.Warp(new Vector3(-1.15f,.03f,-2.09f),55,10);
             for(int j=0;j<246;j++)w.StepVisitor(.04f);
             Check(Vector3.Distance(w.BuyerPosition,guest)<.03f,"visitor returns to door");
+            TradeChecks(w,h);
             if (Application.isBatchMode) EditorApplication.Exit(0); else EditorApplication.ExitPlaymode();
         }
         catch(System.Exception e) { Debug.LogException(e); File.AppendAllText("Logs/WorkshopChecks.txt",e.ToString()); if (Application.isBatchMode) EditorApplication.Exit(1); else EditorApplication.ExitPlaymode(); }
     }
 }
-

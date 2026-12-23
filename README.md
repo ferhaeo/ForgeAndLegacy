@@ -1,9 +1,51 @@
-# Forge & Legacy · 0.3.1
-## Köz ve Şafak
+# Forge & Legacy · 0.5.0
+## Usta Defteri
 
-Windows’ta ForgeAndLegacy.exe dosyasını aç. Arşivden oynuyorsan önce klasörün tamamını çıkar. Ana ekranda **Atölyeye gir** seçeneği veya Enter yeni bir gün başlatır. Önceki oyuna dönmek için **Kayıtları yükle** seçeneğini kullan. Yeni oyunda otomatik kayıt zamanla yenilenir. Korumak istediğin oyunu önce elle kaydet.
+Arşivdeki klasörün tamamını çıkar ve **ForgeAndLegacy.exe** dosyasını aç. Bu sürüm Windows 64 bit içindir. Unity kurmadan oynayabilirsin.
 
-Gün 06.00’da 95 gümüşle başlar. İlk hançer için önündeki beş cevherden biri yeter. Ocağa doğru yürürken ortadaki örsün sağından geç. Üstteki işaret hedefin yönünü ve uzaklığını, alttaki şerit sıradaki işlemi gösterir.
+- **İlk satış için** ana menüden Atölyeye gir. İki kez E ile önündeki iki demir cevherini al. B ile Usta Defteri’ni aç.
+- **Vadi turu** kasabayı, köprüyü, değirmeni ve hisarı 36 saniyede gösterir. Boşluk veya Esc tuşuyla erken bitirebilirsin. Tur kayıt oluşturmaz.
+- **Vadiye çık** yeni oyunu saat 09.00’da demirci dükkânının önünde başlatır. **Atölyeye gir** veya **Enter** saat 06.00’da içeride başlatır.
+- **Kayıtları yükle** eski bir oyuna dönmeni sağlar. Bu sürümün yeni kayıtları ayrı klasöre yazılır.
+
+## İlk günün işi · Muhafız miğferi
+
+1. **Depo ve çanta** sayfasından **Depoya aktar** seçeneğine bas. Çantandaki iki demir cevheri depoya geçer.
+2. **Talepler** sayfasında **Miğfer** seç ve **Planı incele** düğmesine bas.
+3. **Malzemeleri al** ile iki odun kömürü, bir deri ve bir kumaş al. Başlangıçtaki 95 gümüşten 75 kalır.
+4. Sırayla **Üret** düğmesine basarak iki demir külçesi hazırla. Üçüncü adım miğferi tamamlar. Toplam 80 oyun dakikası geçer.
+5. Üretimden sonra depo açılır. **1 adet rafa koy** seçeneğiyle miğferi satışa ayır. **Talepler** sayfasına dönüp miğferi seç ve **Raftan teslim et** düğmesine bas.
+6. İlk gün bitmeden teslim edersen muhafızlardan 130 gümüş alırsın. Başka ödeme yapmadıysan 205 gümüşün olur. Defteri B veya Esc ile kapat ve F5 ile kaydet.
+
+## Usta Defteri · B
+
+- **Katalog** dokuz gruba ayrılmış 38 kalem içerir. Tarifteki parçaya tıkla. Ara parçaları inceleyip **Geri** ile üst tarife dön. **Takip et** seçili ürünü ekranın sağında depo adediyle gösterir.
+- **Depo ve çanta** elde taşınan yükü, depodaki stoku ve rafa konmuş ürünleri ayırır. Çanta 12 kg alır. Atölyede tüm yükü tek seferde aktarabilirsin. Depodaki demir külçesini elle dövmek için geri alabilirsin. Her ürün için depoyla rafın toplam sınırı 999 adettir.
+- **Tüccar** yalnızca odun, odun kömürü, deri ve kumaş satar. Malzemeler doğrudan depoya girer. Gümüş para ile gümüş cevheri farklıdır. Defter tüm parayı gümüş cinsinden gösterir. 1 altın para 100 gümüş eder.
+- **Üretim planı** bir adet daha üretmek için gerekenleri hesaplar. Hazır parçaları düşer ve aynı malzemeyi iki defa saymaz. Çantayı ve satış rafını kullanmaz. Eksik sarf malzemelerini tek seferde satın alabilirsin. Eksik madenleri kendin toplaman gerekir.
+- **Satış rafı** üzerinden satabilir ya da ürünü depoya geri alabilirsin. Sarf malzemeleri satılamaz. Fiyatlar sabittir. Defterdeki nakit akışı sadece bu sayfalardaki alım ve satışları içerir.
+- **Talepler** her oyun günü üç alıcı gösterir. O günün her talebi bir defa karşılanabilir. Teklifler standart fiyatın %25 üzerindedir ve tam gümüşe aşağı yuvarlanır. Gece yarısında liste yenilenir. Teslim edilmeyen ürün rafta kalır.
+- Vadide defteri inceleyebilir ve hedefini seçebilirsin. Ticaret ve üretim atölyede yapılır. Defter açıkken zaman durur. Üretim düğmesi tarifin süresi kadar zamanı ilerletir. Önce eldeki hançeri avcıya teslim et ve ocağı boşalt.
+
+## Madencilik
+
+| Bölge | Kaynaklar |
+| --- | --- |
+| Batıdaki Bakır Madeni | Bakır ve gümüş |
+| Kuzeydeki Demir Madeni | Demir, bakır ve az miktarda altın |
+| Kale yolundaki Derin Maden | Altın, gümüş ve elmas |
+
+M ile haritada 10 numaralı Derin Maden’i seç. Kaynaklar girişlerin çevresindedir. Bakır ve demir damarları bir oyun saatinde, gümüş altı, altın on iki, elmas yirmi dört saatte yenilenir. Defterden altın, gümüş ve bakır külçeleri hazırlayıp elmas işleyebilirsin. Çelik üretimi için demir külçesi ve kömür gerekir.
+
+## İlk keşif
+
+WASD ile yürü, fareyle etrafına bak, sol Shift ile koş. Batıdaki atölyeden doğuya doğru tentelerin altından ilerlediğinde çeşmeye varırsın. Geri dönmek için DEMİRCİ tabelalı kapıya yaklaş ve R tuşuna bas.
+
+- **M** ile haritayı aç. Turkuaz ok senin konumunu ve baktığın yönü, altın çizgi yolu gösterir. Numaraya veya sağdaki isme tıkla ve **Hedef seç** düğmesini kullan. **Kuşbakışı çizim** ilk tasarımı gösterir. M veya Esc ile haritayı kapat.
+- **N** ile hedefleri sırayla değiştir. Son hedeften sonra yön işareti kapanır. Üstteki mesafe yol ağına göre tahmindir. Yol dışında en yakın patikaya dönmek gerekebilir.
+- Bir noktaya ilk defa yaklaştığında o yer keşfedilir. Haritada keşfedilmiş bir yer seçip **Yola çık** düğmesine bas. Yolculuk oyun saatini ilerletir. Kazma savururken yolculuk yapamazsın.
+- Kuzey kapısından dağın virajlı demir yoluna, batıdan bakır deresine, doğudan tarlalara ve kaleye ulaşabilirsin. Güneydeki taş köprüyü geçip batıya saparsan göl iskelesine gelirsin. Doğuda değirmenin ilerisinde ikinci bir ahşap köprü var.
+- Kazmanın erişimi 3,6 metredir. On iki damardan birine yaklaş. Kayayı hedefle ve sol tıkla üç kez vur. Son darbede 3 kg çanta alanı gerekir. Atölyedeki avcı hazır hançer yoksa R ile bir bakırı 12 gümüşe alır.
 
 ## Karakterler
 
@@ -32,23 +74,19 @@ Ana menüde **Karakterler** seçeneğine tıkla veya **K** tuşuna bas. Eren'i v
 5. Ocağa bakarken soldaki su teknesine git, R ile soğut. Sağdaki bileme taşında R ile bile.
 6. Yeşil pelerinli avcıya yaklaş. R ile teslim et. Kaliteye göre 45, 75 veya 105 gümüş alırsın. 100 gümüş 1 altına dönüşür. Satış otomatik kayıt oluşturur.
 
-## Keşif ve taşıma
+## Taşıma ve kayıtlar
 
-Kapının yanında R ile dışarı çık. Sol yoldaki dere kıyısında bakır, sağdaki rampanın üstünde demir var. Damarla arandaki mesafeyi 3,6 metrenin altına indir, ortadaki noktayı kayanın üzerine getir ve sol tıkla üç ayrı darbe vur. Son darbede 3 kg boş yer gerekir. Damar bir oyun saatinde yenilenir. Dönüşte ortadaki ATÖLYE tabelalı eve yaklaş ve R ile içeri gir. Avcı hazır hançer yoksa R ile bir bakırı 12 gümüşe satın alır.
-
-- Shift ile koş. Ağırlık hareket hızını ve koşarken enerji tüketimini etkiler. Çanta 12 kg taşır.
 - Q ile demir cevheri, G ile külçe bırak. E ile en yakın parçayı al. Bakırı avcıya satabilirsin.
 - Tab atölyede yönetim görünümünü açar. Üretim zamanı ilerler. Esc fareyi bırakır, sağ tık tekrar yakalar.
 - F1 menüyü açıp kapatır. Üç manuel yuva, hızlı ve otomatik kayıt bulunur. F5 hızlı kaydeder, F9 hızlı yükler. F1 menüsü zamanı durdurur. Sesi aynı menüden açıp kapatabilirsin.
-- Kayıtlar Windows’ta %USERPROFILE%\AppData\LocalLow\Cadia\ForgeAndLegacy\Cadia klasöründedir. Her yuvada bir önceki yazım yedeklenir. Ana kayıt bozuksa yedek denenir.
+- Kayıtlar Windows’ta %USERPROFILE%\AppData\LocalLow\Cadia\ForgeAndLegacy\Cadia\Trade klasöründedir. Her yuvada bir önceki yazım yedeklenir. Ana kayıt bozuksa yedek denenir.
 - Oyundan çıkarken F1 menüsündeki Kaydet ve çık seçeneğini kullan. Play durduğunda veya uygulama tekrar açıldığında kaldığın kaydı kendin seç.
 
+Önce 0.5.0 yuvaları aranır. Bulunmazsa 0.4.0 ve ardından 0.3.1 yuvaları okunur. Eski dosyalar yerinde kalır. Önceki sürümlerden gelen defter boş başlar. Eski açık alandaki oyuncu ve dışarı bıraktığı stok yeni atölye kapısına taşınır. Aynı isimde yeni kayıt varsa öncelik onundur. Kayıt yazıldığında bir önceki sürüm .bak dosyasında tutulur.
 
-## Sürümün kapsamı
+## Bu sürümde neler açık?
 
-Bu bir ön alfa. Avcı ve demirci için yeni karakter modelleri, kıyafetler ve karakter inceleme ekranı eklendi. Tek sipariş türü ve iki maden rotası korunuyor. İlk satıştan sonra yeni bir hançere başlayabilirsin. Masanın üzerindeki yedek külçeler dekor amaçlı. El ve karakter hareketleri kodla yönetiliyor. Bazı yakın açılarda parmaklar sapla kesişebilir, kol uzayabilir veya avcı dönerken ayakları kayabilir.
-
-0.2.0 ve 0.3.0 ile aynı kayıt klasörü kullanılır. Bir yuvaya kaydettiğinde önceki dosya aynı klasörde .bak uzantısıyla saklanır. Eski bir otomatik kaydı korumak için onu yükleyip F1 üzerinden ayrı bir yuvaya kaydet.
+Bu sürümde defter üzerinden 29 tarif işlenebilir. Ürün simgeleri katalog görselleridir. Dükkânın fiziksel genişlemesi, yeni el animasyonları, kişiye özel pazarlık ve onarım sonraki sürümlere kaldı. Elle hançer yapımı ayrı bir oynanış yoludur. Defterdeki üretim süre ve stok hesabıyla çalışır. Demirci atölyesi, madencilik, üretim, avcıya satış ve keşif çalışır. Surlar ve kale avlusu yürünebilir alanları çevreler. Diğer evler ve kale binaları dış cepheden ibaret. Pazar esnafıyla ticaret, maden tünelleri, yüzme ve yeni görevler henüz yok. Kasabalılar sınırlı rotalarda dolaşır. Bazı küçük dekorlardan geçilebilir ve uzaktaki ağaçlar ayrıntı değiştirirken fark edilebilir.
 
 ## Unity projesi
 
@@ -60,4 +98,6 @@ Unity 6000.7.1f1 ile bu klasörü aç. Windows’ta uzun proje yolları URP pake
 - Windows derlemesi için `-batchmode -quit -projectPath "<proje>" -executeMethod CadiaBuild.Windows` kullan. CADIA_BUILD ayarlıysa çıktı dizinini belirler. Varsayılan dizin Builds/Windows.
 - Windows EXE’si `-cadiaCheck -logFile "<günlük yolu>"` ile açıldığında kayıt yuvalarını kullanmadan üretimi, satışı ve dışarı çıkmayı sınar.
 
-Tasarım hedeflerini [oyun tasarım belgesinde](Docs/GDD-v2.md), kullanılan varlıkları ve lisanslarını [kaynak listesinde](Docs/Kaynaklar-031.md) bulabilirsin.
+CADIA_STILLS=1 ile yalnızca 2560 × 2560 kuşbakışı çekimi Logs/Cadia.png dosyasına kaydedilir. CADIA_VALLEY=1 ile WorkshopPlay.Run çağrısı 864 karelik vadi turunu üretir. CADIA_FILM çıktı klasörünü seçer. Araziyi tekrar üretmek için Python 3, NumPy ve SciPy kurulu bir ortamda proje kökünden `python Tools/CadiaRelief.py` çalıştır. Hazır veriler oyunla birlikte gelir.
+
+Tasarım hedeflerini [oyun tasarım belgesinde](Docs/GDD-v2.md), kullanılan varlıkları ve lisanslarını [kaynak listesinde](Docs/Kaynaklar-050.md) bulabilirsin.

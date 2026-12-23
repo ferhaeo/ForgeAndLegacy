@@ -36,6 +36,17 @@ namespace ForgeAndLegacy
         {
             var o=art.Ore(Vector3.zero); o.SetActive(false); pieces.Add(o); carried.Push(o);
         }
+        public bool Unload(Ledger ledger)
+        {
+            if(!ledger.Unload(Bag))return false;
+            while(carried.Count>0)
+            {
+                var ore=carried.Pop();
+                pieces.Remove(ore);
+                Object.Destroy(ore);
+            }
+            return true;
+        }
         public bool MineIron()
         {
             if(!Bag.TryTake()) return false;

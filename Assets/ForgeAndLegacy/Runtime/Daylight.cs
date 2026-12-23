@@ -116,11 +116,11 @@ namespace ForgeAndLegacy
             Shader.SetGlobalVector("_BeamSlope",beamSlope);
             bool shafts=!outside && !iso && daylight>.02f;
             if(dustBox.gameObject.activeSelf!=shafts)dustBox.gameObject.SetActive(shafts);
-            sun.transform.rotation=Quaternion.LookRotation(U(-beamSlope.x,-beamSlope.y,-1),Vector3.up);
-            sun.intensity=outside?Mathf.Lerp(.32f,2.6f,daylight):iso?1.3f:Mathf.Lerp(.59f,5.9f,daylight);
+            sun.transform.rotation=Quaternion.LookRotation(outside ? U(-dir*1.15f,-.52f-1.1f*(1-dir*dir),-.53f) : U(-beamSlope.x,-beamSlope.y,-1),Vector3.up);
+            sun.intensity=outside?Mathf.Lerp(.23f,2.34f,daylight):iso?1.3f:Mathf.Lerp(.59f,5.9f,daylight);
             sun.color=Color.Lerp(new Color(.46f,.61f,1),Color.Lerp(new Color(1,.93f,.81f),new Color(1,.7f,.395f),orange),daylight);
             var warm=Color.Lerp(new Color(.255f,.293f,.398f),new Color(.557f,.582f,.66f),daylight);
-            RenderSettings.ambientLight=outside?warm*1.1f:warm;
+            RenderSettings.ambientLight=outside?Color.Lerp(new Color(.14f,.18f,.28f),new Color(.69f,.762f,.82f),daylight):warm;
             if(outside)RenderSettings.fogColor=Color.Lerp(new Color(.055f,.086f,.15f),new Color(.59f,.674f,.72f),daylight);
             fill.intensity=4.6f+daylight*2.13f;
             doorlight.intensity=1.65f+daylight*3.5f;

@@ -5,9 +5,9 @@ namespace ForgeAndLegacy
     public sealed partial class Workshop
     {
         public Craft Journey = new Craft();
-        public bool Outside => Position.x>50;
-        public int[] hits = new int[6];
-        public double[] returns = new double[6];
+        public bool Outside => Position.x>Cadia.Origin-Cadia.Half-10;
+        public int[] hits = new int[Cadia.Mines.Length];
+        public double[] returns = new double[Cadia.Mines.Length];
         PrototypeHud hud;
         float pace=1, energy=100, swing, noticeTime, autoTime;
         string notice="";
@@ -15,7 +15,7 @@ namespace ForgeAndLegacy
         int target=-1;
         bool Near(float x,float z,float distance=1.55f) =>
             (new Vector2(Position.x-x,Position.z-z)).sqrMagnitude <= distance*distance;
-        bool Door => Outside ? Near(100,-1.8f,2.7f) : Near(0,-3.5f,1.35f);
+        bool Door => Outside ? Near(Cadia.Door.x,Cadia.Door.z,3.35f) : Near(0,-3.5f,1.35f);
         bool Buyer => Near(BuyerPosition.x,BuyerPosition.z,1.53f);
         bool Anvil => Near(-.68f,.22f,1.43f);
         bool Water => Near(-3.7f,.21f,1.7f);
@@ -39,7 +39,8 @@ namespace ForgeAndLegacy
             RenderSettings.fog=Outside;
             room.Valley.SetActive(Outside);
             view.clearFlags=Outside ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
-            view.farClipPlane=Outside?90:55;
+            view.farClipPlane=Outside?1850:55;
+            room.ChangeSky(Outside);
             player.enabled=true;
             Physics.SyncTransforms();
             Aim();
@@ -53,7 +54,7 @@ namespace ForgeAndLegacy
             if(Isometric || !Door) return false;
             if(Journey.stage==Stage.Tongs) { Tell("Önce sıcak demiri örse bırak"); return false; }
             if(Outside) Warp(new Vector3(0,.025f,-2.65f),0,16);
-            else Warp(new Vector3(100,.03f,0),0,5);
+            else Warp(Cadia.Start,84,3);
             hud.Clock.Advance(10);
             Journey.Tick(10); Ores.Tick(10);
             return true;
@@ -113,20 +114,21 @@ namespace ForgeAndLegacy
             int i=AimVein();
             if(i<0 || hits[i]>=3) return false;
             swing=.32f; Impact(true);
-            if(hits[i]==2 && !(i<3 ? Ores.Bag.TakeCopper() : Ores.MineIron()))
+            if(hits[i]==2 && !(Cadia.Mines[i].mineral==Ware.Iron ? Ores.MineIron() : Ores.Bag.TakeMineral(Cadia.Mines[i].mineral)))
             { Tell("Çanta dolu • Damar yerinde kaldı"); return false; }
             hits[i]++;
             if(hits[i]==3)
             {
-                returns[i]=hud.Clock.Elapsed+120;
-                Tell(i<3 ? "+3 kg bakır" : "+3 kg demir cevheri");
+                var mineral=Cadia.Mines[i].mineral;
+                returns[i]=hud.Clock.Elapsed+(mineral==Ware.Diamond?2880:mineral==Ware.Gold?1440:mineral==Ware.Silver?720:120);
+                Tell("+3 kg   •   "+Catalog.Get(mineral).Name);
             }
             RefreshVeins();
             return true;
         }
         void RefreshVeins()
         {
-            for(int i=0;i<6;i++)
+            for(int i=0;i<hits.Length;i++)
             {
                 if(hits[i]==3 && hud.Clock.Elapsed>=returns[i]) hits[i]=0;
                 var o=room.Veins[i];
@@ -155,7 +157,7 @@ namespace ForgeAndLegacy
             StepVisitor(dt);
             Journey.Tick(dt);
             AdvanceSwing(dt);
-            if(Outside) RefreshVeins();
+            if(Outside) { RefreshVeins(); VisitDistrict(); }
             target=AimVein();
             bool run=captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
                 (Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D)) && energy>1;
@@ -172,6 +174,7 @@ namespace ForgeAndLegacy
             if(!Testing && !menu && !Isometric && Application.isFocused && (autoTime+=dt)>=90)
             { autoTime=0; Save("auto"); }
             if(menu) return true;
+            if(Outside && TrailInput())return true;
             if(captured && !Isometric)
             {
                 if(Input.GetKeyDown(KeyCode.R)) Interact();
@@ -185,12 +188,12 @@ namespace ForgeAndLegacy
         {
             var c=Journey;
             if(AtStool && c.stage==Stage.Empty && Ores.Forge.State==HeatState.Idle)return AfterDark?"T   Sabaha kadar dinlen":"T   Akşama kadar dinlen";
-            if(Isometric) return "TAB   Atölyeye dön   •   Satış: "+c.sold;
+            if(Isometric) return "TAB   Atölyeye dön   •   Satış: "+(c.sold+Book.sold);
             if(Outside)
             {
-                if(target>=0) return (target<3?"Bakır":"Demir")+" damarı   •   Sol tık / Boşluk   "+hits[target]+"/3";
-                if(Door) return "R   Atölyeye gir     •     İleri: keşif yolları";
-                return "Dere: bakır    /    Sırt: demir    •    Dönüş: ortadaki ev";
+                if(target>=0) return Catalog.Get(Cadia.Mines[target].mineral).Name+"   •   Sol tık / Boşluk   "+hits[target]+"/3";
+                if(Door) return "R   Atölyeye gir     •     Doğuda pazar";
+                return District();
             }
             if(Buyer && c.stage==Stage.Finished) return $"R   {Grade} hançeri sat   •   {c.Price} gümüş";
             if(Buyer && Ores.Bag.Copper>0) return "R   Bakır sat   •   12 gümüş";

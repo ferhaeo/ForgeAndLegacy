@@ -5,6 +5,7 @@ namespace ForgeAndLegacy
 {
     public sealed partial class Workshop : MonoBehaviour
     {
+        public Ledger Book {get; private set;}=new Ledger();
         Camera view;
         CharacterController player;
         GameObject marker;
@@ -32,6 +33,7 @@ namespace ForgeAndLegacy
             room.Build();
             Ores = new OreField(room);
             var body = new GameObject("Blacksmith");
+            body.layer=LayerMask.NameToLayer("Ignore Raycast"); // The camera sits inside this capsule.
             body.transform.SetParent(transform);
             body.transform.position = new Vector3(0,0.02f,-2.65f);
             player = body.AddComponent<CharacterController>();
@@ -91,17 +93,20 @@ namespace ForgeAndLegacy
             Vector3 dir = Vector3.ClampMagnitude(new Vector3(input.x,0,input.y),1);
             var beforeMove=Position;
             player.Move((player.transform.TransformDirection(dir)*3.3f*Ores.Bag.SpeedFactor*pace - Vector3.up*5)*dt);
-            if(Outside && (Position.x<79 || Position.x>121 || Position.z< -4 || Position.z>44 || Position.y< -1))
-                Warp(beforeMove,yaw,pitch);
+            if(Outside && (!Cadia.Inside(Position.x,Position.z) || Position.y<Cadia.Water-.19f))
+            {
+                player.enabled=false; player.transform.position=beforeMove; player.enabled=true;
+                Tell(Position.y<Cadia.Water+.5f?"Derin su   •   Köprüden geç":"Cadia sınırı");
+            }
             Motion(Position-beforeMove,input,look,dt);
             Aim();
         }
 
-        void LateUpdate() { room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric);room.Flicker(Time.time); UpdateTools(); }
+        void LateUpdate() { if(InTour){PanoramaAt(tourTime);return;} room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric); if(Outside)room.ValleyFrame(view);room.Flicker(Time.time); UpdateTools(); }
         int lastAction = -5;
         public void HandleOreKey(KeyCode key)
         {
-            if (Resting || intro || menu || !captured || Isometric || Time.frameCount-lastAction <= 1) return;
+            if (LedgerOpen || AtlasOpen || Resting || intro || menu || !captured || Isometric || Time.frameCount-lastAction <= 1) return;
             lastAction = Time.frameCount;
             if (key == KeyCode.E) { if(TakeOre()){Sound("Stone",.32f); room.Reach();} }
             else if (key == KeyCode.Q) DropOre();
@@ -111,12 +116,28 @@ namespace ForgeAndLegacy
         int lastSwitch = -5;
         public void Toggle()
         {
-            if (Resting || intro || menu || Time.frameCount - lastSwitch <= 1) return;
+            if (LedgerOpen || AtlasOpen || Resting || intro || menu || Time.frameCount - lastSwitch <= 1) return;
             lastSwitch = Time.frameCount;
             SetMode(!Isometric);
         }
         void Update()
         {
+            if(InTour){TourUpdate();return;}
+            if(LedgerOpen)
+            {
+                if(Input.GetKeyDown(KeyCode.B)||Input.GetKeyDown(KeyCode.Escape))OpenLedger(false);
+                return;
+            }
+            if(!intro && !menu && !Resting && !AtlasOpen && Input.GetKeyDown(KeyCode.B))
+            {
+                OpenLedger(true);
+                return;
+            }
+            if(AtlasOpen)
+            {
+                if(Input.GetKeyDown(KeyCode.M)||Input.GetKeyDown(KeyCode.Escape)) Atlas(false);
+                return;
+            }
             if(!intro) Ores.Tick(Time.deltaTime);
             if (JourneyUpdate()) return;
             var k = Keyboard.current;
@@ -145,4 +166,3 @@ namespace ForgeAndLegacy
         void OnDestroy() => room?.Dispose();
     }
 }
-

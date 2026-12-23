@@ -9,11 +9,13 @@ namespace ForgeAndLegacy
         [Serializable]
         class Snapshot
         {
-            public int version;
+            public int version,discovered;
+            public string[] veins;
             public Vector3 position;
             public float yaw,pitch,energy;
             public bool iso;
-            public int ore,bars,copper;
+            public int ore,bars,copper,silver,gold,diamond;
+            public Ledger ledger;
             public double elapsed,remaining;
             public long money;
             public Vector3[] rocks,ingots;
@@ -23,12 +25,12 @@ namespace ForgeAndLegacy
             public double[] returns;
         }
         public bool Testing;
-        static string Slot(string name)
+        static string Slot(string name,int generation=3)
         {
             if(name!="auto" && name!="quick" && name!="slot1" && name!="slot2" && name!="slot3" && name!="test")
                 throw new ArgumentException();
             return name=="test" ? Path.GetFullPath("Logs/TestRun.json") :
-                Path.Combine(Application.persistentDataPath,"Cadia",name+".json");
+                Path.Combine(Application.persistentDataPath,"Cadia",generation==3?"Trade":generation==2?"Valley":"",name+".json");
         }
         public bool Save(string name)
         {
@@ -36,7 +38,8 @@ namespace ForgeAndLegacy
             {
                 var bag=Ores.Bag;
                 var record=new Snapshot {
-                    version=1,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
+                    version=3,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
+                    veins=Array.ConvertAll(Cadia.Mines,m=>m.id),discovered=discovered,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
                     ore=bag.Count,bars=bag.Ingots,copper=bag.Copper,elapsed=hud.Clock.Elapsed,
                     remaining=Ores.Forge.Remaining,state=Ores.Forge.State,money=hud.Purse.Balance,
                     rocks=Ores.Ground(false),ingots=Ores.Ground(true),craft=Journey,hits=hits,returns=returns
@@ -54,35 +57,77 @@ namespace ForgeAndLegacy
         static Snapshot Read(string file)
         {
             var r=JsonUtility.FromJson<Snapshot>(File.ReadAllText(file));
-            if(r==null || r.version!=1 || r.craft==null || r.hits==null || r.hits.Length!=6 ||
-                r.returns==null || r.returns.Length!=6 || r.rocks==null || r.ingots==null ||
+            if(r==null || (r.version!=1 && r.version!=2 && r.version!=3) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
+                r.returns==null || r.returns.Length!=r.hits.Length || r.rocks==null || r.ingots==null ||
                 !Enum.IsDefined(typeof(Stage),r.craft.stage) || r.money<0 || r.craft.strikes<0 ||
                 r.craft.strikes>5 || r.craft.good<0 || r.craft.good>r.craft.strikes ||
                 !(r.energy>=0 && r.energy<=100) || !(Mathf.Abs(r.pitch)<=80) || !float.IsFinite(r.yaw))
                 throw new InvalidDataException();
             var p=r.position;
-            if(!(p.x>=79 && p.x<=121 && p.z>=-4 && p.z<=44 && p.y>=-1 && p.y<8 && !r.iso) &&
-               !(Mathf.Abs(p.x)<5 && Mathf.Abs(p.z)<4 && Mathf.Abs(p.y)<2)) throw new InvalidDataException();
-            for(int i=0;i<6;i++) if(r.hits[i]<0 || r.hits[i]>3) throw new InvalidDataException();
-            new OreBag().Restore(r.ore,r.bars,r.copper,r.craft.stage!=Stage.Empty);
+            bool interior=Mathf.Abs(p.x)<5 && Mathf.Abs(p.z)<4 && Mathf.Abs(p.y)<2;
+            bool old=r.version==1;
+            if(!interior)
+            {
+                if(r.iso)throw new InvalidDataException();
+                if(old && p.x>=79 && p.x<=121 && p.z>=-4 && p.z<=44 && p.y>=-1 && p.y<8)
+                {
+                    r.position=Cadia.Start;
+                    r.yaw=84; r.pitch=3;
+                }
+                else if(old || !Cadia.Inside(p.x,p.z) || !(p.y>5.7f && p.y<260)) throw new InvalidDataException();
+            }
+            if(old)
+            {
+                // The workshop origin is unchanged. Recover dropped outdoor stock at the west gate.
+                int n=0;
+                foreach(var list in new[]{r.rocks,r.ingots})
+                    for(int i=0;i<list.Length;i++) if(list[i].x>50)
+                    {
+                        list[i]=Cadia.Point(-62+(n%5)*.48f,17.05f,-2.8f+(n/5%5)*.51f);
+                        n++;
+                    }
+            }
+            var ids=old?Cadia.Legacy:r.veins;
+            if(ids==null || ids.Length!=r.hits.Length)throw new InvalidDataException();
+            var mappedHits=new int[Cadia.Mines.Length];
+            var mappedTimes=new double[mappedHits.Length];
+            var unique=new System.Collections.Generic.HashSet<string>();
+            for(int i=0;i<ids.Length;i++)
+            {
+                if(string.IsNullOrEmpty(ids[i]) || !unique.Add(ids[i]) || r.hits[i]<0 || r.hits[i]>3 ||
+                    !double.IsFinite(r.returns[i]) || r.returns[i]<0)throw new InvalidDataException();
+                int j=Array.FindIndex(Cadia.Mines, m=>m.id==ids[i]);
+                if(j>=0){mappedHits[j]=r.hits[i];mappedTimes[j]=r.returns[i];}
+            }
+            r.hits=mappedHits; r.returns=mappedTimes;
+            if(r.version<3) { r.ledger=new Ledger(); r.silver=r.gold=r.diamond=0; }
+            if(r.ledger==null || !r.ledger.Valid())throw new InvalidDataException();
+            new OreBag().Restore(r.ore,r.bars,r.copper,r.craft.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
             new Furnace().Restore(r.state,r.remaining);
             new WorldClock().Restore(r.elapsed);
             return r;
+        }
+        static string SourceSlot(string name)
+        {
+            var file=Slot(name);
+            if(File.Exists(file)||File.Exists(file+".bak"))return file;
+            file=Slot(name,2);
+            return File.Exists(file)||File.Exists(file+".bak") ? file : Slot(name,1);
         }
         public bool Load(string name)
         {
             Snapshot r;
             bool backup=false;
-            try { r=Read(Slot(name)); }
+            try { r=Read(SourceSlot(name)); }
             catch
             {
-                try { r=Read(Slot(name)+".bak"); backup=true; }
+                try { r=Read(SourceSlot(name)+".bak"); backup=true; }
                 catch { Tell("Geçerli kayıt bulunamadı"); return false; }
             }
-            Journey=r.craft;
+            Book=r.ledger; Journey=r.craft; discovered=r.discovered|1; headingIndex=0;
             hits=r.hits; returns=r.returns; energy=r.energy;
             hud.Clock.Restore(r.elapsed); hud.Purse.Restore(r.money);
-            Ores.Bag.Restore(r.ore,r.bars,r.copper,Journey.stage!=Stage.Empty);
+            Ores.Bag.Restore(r.ore,r.bars,r.copper,Journey.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
             Ores.Forge.Restore(r.state,r.remaining);
             Ores.RestoreGround(r.rocks,r.ingots);
             RefreshVeins(); intro=false; SetMenu(false); contact=false; swing=autoTime=0;
@@ -93,11 +138,11 @@ namespace ForgeAndLegacy
         }
         string Summary(string slot)
         {
-            if(!File.Exists(Slot(slot))) return "Boş";
+            if(!File.Exists(SourceSlot(slot)) && !File.Exists(SourceSlot(slot)+".bak")) return "Boş";
             try
             {
-                var r=Read(Slot(slot));
-                return $"Gün {1+(long)(r.elapsed/2880)}   •   {r.money} Ag   •   {r.craft.sold} satış";
+                var r=Read(SourceSlot(slot));
+                return $"Gün {1+(long)(r.elapsed/2880)}   •   {r.money} Ag   •   {r.craft.sold+r.ledger.sold} satış";
             }
             catch { return "Hasarlı • yedeği dene"; }
         }

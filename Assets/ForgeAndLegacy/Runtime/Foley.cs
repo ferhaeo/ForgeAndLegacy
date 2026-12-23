@@ -5,7 +5,7 @@ namespace ForgeAndLegacy
     public sealed partial class Workshop
     {
         AudioSource effect, hearthLoop, outdoorLoop, score;
-        AudioSource birds;
+        AudioSource birds,waterLoop;
         float delay;
         AudioSource footAudio;
         bool contact, pickBlow;
@@ -26,6 +26,7 @@ namespace ForgeAndLegacy
             hearthLoop=Loop("Hearth",.15f);
             outdoorLoop=Loop("Wind",0);
             birds=Loop("Swallows",0);
+            waterLoop=Loop("Brook",0);
             score=Loop("Ballad",.18f);
         }
         void Sound(string id,float volume=.55f)
@@ -45,6 +46,7 @@ namespace ForgeAndLegacy
         {
             hearthLoop.volume=Outside?0:Mathf.Clamp(.41f-Vector3.Distance(Position,new Vector3(0,0,2.4f))*.054f,.05f,.37f);
             outdoorLoop.volume=Outside?.2f:.024f;
+            waterLoop.volume=Mathf.MoveTowards(waterLoop.volume,Outside?room.StreamVolume(view.transform.position):0,dt*.28f);
             birds.volume=room.Daylight*(Outside?.13f:.039f);
             if(Time.time<pumpUntil && Time.time>=nextSigh && !Outside)
             {

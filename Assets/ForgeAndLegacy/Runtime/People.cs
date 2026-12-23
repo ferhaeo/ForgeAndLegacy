@@ -25,7 +25,7 @@ namespace ForgeAndLegacy
 
         // The clothing was bound in a neutral pose. Build Unity's shared humanoid
         // mapping in a T-pose, then restore the rest pose before computing bind matrices.
-        Transform[] Skeleton(Transform root)
+        Transform[] Skeleton(Transform root,bool guest=false)
         {
             var joints=new Transform[jointNames.Length];
             var definition=new List<SkeletonBone>();
@@ -50,6 +50,11 @@ namespace ForgeAndLegacy
                 Bone(k+2,k+1,U(0,-.303f,0)); Bone(k+3,k+2,U(0,-.274f,0));
                 Bone(k+4,0,U(.103f*s,-.051f,0)); Bone(k+5,k+4,U(0,-.427f,0));
                 Bone(k+6,k+5,U(0,-.427f,0)); Bone(k+7,k+6,U(0,-.043f,.132f));
+            }
+            if(guest)
+            {
+                joints[6].localRotation=joints[14].localRotation=Quaternion.identity;
+                return joints;
             }
             var description=new HumanDescription{human=mapping,skeleton=definition.ToArray(),upperArmTwist=.5f,
                 lowerArmTwist=.5f,upperLegTwist=.5f,lowerLegTwist=.5f,armStretch=.02f,legStretch=.02f};
