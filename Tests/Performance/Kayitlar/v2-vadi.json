@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "discovered": 5,
+  "veins": [
+    "brook-1",
+    "brook-2",
+    "brook-3",
+    "ridge-1",
+    "ridge-2",
+    "ridge-3",
+    "brook-east",
+    "ridge-west"
+  ],
+  "position": {
+    "x": 1650,
+    "y": 33.04,
+    "z": 152
+  },
+  "yaw": 0.0,
+  "pitch": 19.05137825012207,
+  "energy": 100.0,
+  "iso": false,
+  "ore": 1,
+  "bars": 1,
+  "copper": 1,
+  "elapsed": 1218.0,
+  "remaining": 0.0,
+  "money": 205,
+  "rocks": [],
+  "ingots": [],
+  "craft": {
+    "stage": 0,
+    "heat": 0.0,
+    "beat": 0.0,
+    "strikes": 0,
+    "good": 0,
+    "sold": 1
+  },
+  "state": 0,
+  "hits": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "returns": [
+    0.0,
+    0.0,
+    0.0,
+    1260.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ]
+}

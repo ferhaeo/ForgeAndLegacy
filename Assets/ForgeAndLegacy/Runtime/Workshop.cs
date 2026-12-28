@@ -15,7 +15,7 @@ namespace ForgeAndLegacy
         public bool DropOre() => !Isometric && Ores.Drop(Position,player.transform.forward);
         public bool UseForge()
         {
-            bool used=!Isometric && Journey.stage!=Stage.Heating && Ores.UseForge(Position);
+            bool used=!Isometric && Journey.stage!=Stage.Heating && Ores.UseForge(Position,Book);
             if(used && Ores.Forge.State==HeatState.Smelting)BreathSound();
             if(used){room.Reach();Sound(Ores.Forge.State==HeatState.Smelting?"Stone":"Ring",.25f);}
             return used;
@@ -67,10 +67,23 @@ namespace ForgeAndLegacy
             ResetMotion();
             Isometric = overview;
             view.orthographic = overview;
-            marker.SetActive(overview);
+            ShowSmith(overview,!intro || overview);
             room.NearWalls.SetActive(!overview);
             Capture(!overview && !intro);
             Aim();
+        }
+
+        Renderer[] modelParts;
+        void ShowSmith(bool visible,bool active)
+        {
+            modelParts ??= marker.GetComponentsInChildren<Renderer>(true);
+            foreach(var part in modelParts)
+            {
+                part.shadowCastingMode=visible ? UnityEngine.Rendering.ShadowCastingMode.On :
+                    UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                if(part is SkinnedMeshRenderer skin)skin.updateWhenOffscreen=true;
+            }
+            marker.SetActive(active);
         }
 
         void Aim()
@@ -92,17 +105,22 @@ namespace ForgeAndLegacy
             player.transform.rotation = Quaternion.Euler(0,yaw,0);
             Vector3 dir = Vector3.ClampMagnitude(new Vector3(input.x,0,input.y),1);
             var beforeMove=Position;
-            player.Move((player.transform.TransformDirection(dir)*3.3f*Ores.Bag.SpeedFactor*pace - Vector3.up*5)*dt);
-            if(Outside && (!Cadia.Inside(Position.x,Position.z) || Position.y<Cadia.Water-.19f))
+            player.Move((player.transform.TransformDirection(dir)*3.3f*Ores.Bag.SpeedFactor*pace*(Hitched?.81f-.012f*Mine.cart.items.Count:1) - Vector3.up*5)*dt);
+            if(Outside && Underground<0 && (!Cadia.Inside(Position.x,Position.z) || Position.y<Cadia.Water-.19f))
             {
                 player.enabled=false; player.transform.position=beforeMove; player.enabled=true;
                 Tell(Position.y<Cadia.Water+.5f?"Derin su   •   Köprüden geç":"Cadia sınırı");
+            }
+            if(Hitched && !Tow())
+            {
+                player.enabled=false;player.transform.position=beforeMove;player.enabled=true;
+                Tell("Araba takıldı   •   J ile bırak");
             }
             Motion(Position-beforeMove,input,look,dt);
             Aim();
         }
 
-        void LateUpdate() { if(InTour){PanoramaAt(tourTime);return;} room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric); if(Outside)room.ValleyFrame(view);room.Flicker(Time.time); UpdateTools(); }
+        void LateUpdate() { if(InTour){PanoramaAt(tourTime);return;} room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric); if(Underground>=0)room.UndergroundLight();else if(Outside)room.ValleyFrame(view);room.Flicker(Time.time); UpdateTools(); }
         int lastAction = -5;
         public void HandleOreKey(KeyCode key)
         {
@@ -130,6 +148,7 @@ namespace ForgeAndLegacy
             }
             if(!intro && !menu && !Resting && !AtlasOpen && Input.GetKeyDown(KeyCode.B))
             {
+                if(Outside)Browse(Page.Mining,Ware.Iron);
                 OpenLedger(true);
                 return;
             }

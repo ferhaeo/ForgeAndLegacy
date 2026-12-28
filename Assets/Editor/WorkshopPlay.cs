@@ -44,6 +44,209 @@ public static class WorkshopPlay
         RenderTexture.ReleaseTemporary(rt);
         Object.Destroy(tex);
     }
+    static void MarketChecks()
+    {
+        var heads=new System.Collections.Generic.Dictionary<Mesh,int>();
+        var styles=new System.Collections.Generic.HashSet<string>();
+        var skins=new System.Collections.Generic.HashSet<Texture>();
+        int count=0,groomed=0,triangles=0,skirts=0,merchants=0;
+        var femaleFaces=new System.Collections.Generic.HashSet<Mesh>();
+        foreach(var t in Resources.FindObjectsOfTypeAll<Transform>())
+        {
+            if(t.gameObject.scene.IsValid() && t.name=="Usta" && t.Find("Hips/Spine/Chest/Önlük"))merchants++;
+            if(t.gameObject.scene.IsValid() && t.name=="Pazarcı")
+            {
+                var faceNode=t.Find("Hips/Spine/Chest/Neck/Head/Yüz");
+                var skirt=t.Find("FullSkirt").GetComponent<SkinnedMeshRenderer>();
+                if(!faceNode || skirt.bones.Length!=skirt.sharedMesh.bindposeCount || !skirt.sharedMaterial.mainTexture ||
+                    !t.Find("LinenBlouse") || !faceNode.GetComponent<Renderer>().sharedMaterial.mainTexture)
+                    throw new System.Exception("Missing market clothes or portrait");
+                femaleFaces.Add(faceNode.GetComponent<MeshFilter>().sharedMesh);
+                skirts++;
+            }
+            if(t.name!="Cadialı" || !t.gameObject.scene.IsValid())continue;
+            count++;
+            var head=t.Find("Hips/Spine/Chest/Neck/Head");
+            var face=head.Find("Yüz");
+            var shape=face.GetComponent<MeshFilter>().sharedMesh;
+            var skin=face.GetComponent<Renderer>().sharedMaterial;
+            var hair=head.Find("Saç").GetComponent<Renderer>().sharedMaterial;
+            var eyes=head.Find("Göz").GetComponent<Renderer>().sharedMaterial;
+            var beard=head.Find("Sakal");
+            if(!skin.mainTexture || !hair.mainTexture || !eyes.mainTexture)
+                throw new System.Exception("Missing town material "+shape.name);
+            if(beard)
+            {
+                var mesh=beard.GetComponent<MeshFilter>().sharedMesh;
+                if(mesh.name!=shape.name.Replace("TownFace","Whiskers"))
+                    throw new System.Exception("Incorrect beard fit "+shape.name);
+                triangles+=(int)mesh.GetIndexCount(0)/3;
+                groomed++;
+            }
+            heads.TryGetValue(shape,out int used);
+            heads[shape]=used+1;
+            skins.Add(skin.mainTexture);
+            styles.Add(shape.name+"/"+skin.mainTexture.name);
+        }
+        Check(merchants==2 && skirts==4 && femaleFaces.Count==2,"four residents in fitted skirts and two apron merchants");
+        foreach(string clip in new[]{"LaneWalk","LaneTalk","LaneDeal","LaneRest"})
+        {
+            var data=Resources.Load<TextAsset>("Cadia/"+clip).bytes;
+            int n=System.BitConverter.ToInt32(data,0);
+            Check(n>20 && data.Length==8+11*12*n && System.BitConverter.ToSingle(data,4)>0,clip+" mocap");
+        }
+        Check(count==22 && heads.Count==11 && System.Linq.Enumerable.All(heads.Values,n=>n==2),"town head variants shared in pairs");
+        Check(styles.Count==count && skins.Count==5,"distinct face and skin pairs");
+        Check(groomed==11 && triangles<8*32052,"fitted facial hair within legacy triangle budget");
+    }
+
+    static void MiningChecks(Workshop w,PrototypeHud h)
+    {
+        foreach(string suffix in new[]{"Chip","Ore","Crag"})
+        {
+            var data=Resources.Load<TextAsset>("Cadia/Rock"+suffix).bytes;
+            int vertices=System.BitConverter.ToInt32(data,0),indices=System.BitConverter.ToInt32(data,4);
+            Check(data.Length==12+vertices*20+indices*4 && indices/3<=6000 && indices%3==0,"rock "+suffix+" "+indices/3+" triangles");
+        }
+        // Run after the original trade chain. Use the isolated test save only.
+        const Workshop.Bin pack=Workshop.Bin.Pack, wagon=Workshop.Bin.Wagon,
+            chest=Workshop.Bin.Chest, depot=Workshop.Bin.Depot;
+        var bag=w.Ores.Bag;
+        h.Clock.Restore(12*120);
+        Check(bag.Weight==0 && !w.Hitched,"start haul with empty pack");
+        for(int n=0;n<3;n++)
+        {
+            w.Warp(w.Mouth(n),0,1);
+            w.SendMessage("LateUpdate");Shot("Portal"+n);
+            Check(w.Passage() && w.Underground==n && w.Outside,"enter gallery "+n);
+            w.SendMessage("LateUpdate");Shot("Gallery"+n);
+            Check(w.Save("test") && w.Load("test") && w.Underground==n,"gallery save "+n);
+            w.Atlas(true);
+            Check(w.AtlasOpen && w.Road(0)>0 && !w.Ride(0),"no underground fast travel "+n);
+            w.Atlas(false);
+            var entry=w.Position;
+            // Follow the winding rails without teleporting past any obstacles.
+            for(int direction=1;direction>=-1;direction-=2)
+            {
+                for(int j=0;j<650;j++)
+                {
+                    float z=w.Position.z;
+                    if(direction>0 ? z>=30+n*4 : z<=2.1f)break;
+                    float x=3000+100*n+Mathf.Sin((z+.38f*direction)*(.16f+n*.031f))*(1+n*.48f);
+                    w.Step(new Vector2((x-w.Position.x)*3,direction),Vector2.zero,.036f);
+                }
+                Check(direction>0?w.Position.z>=30+n*4:w.Position.z<=2.1f,"walk gallery "+n+" "+direction+" "+w.Position);
+            }
+            for(int j=0;j<6;j++)
+            {
+                int i=12+n*6+j;
+                var d=w.DepositAt(i);
+                w.Warp(d+new Vector3(0,.05f,-2.2f),0,26);
+                Check(w.AimVein()==i,"underground target "+i);
+                if(j!=0)continue;
+                w.Mine.active=1;w.Mine.durability[1]=1;
+                w.AdvanceSwing(1);
+                Check(w.Hit() && w.Mine.Life==0,"last pick hit "+n);
+                w.AdvanceSwing(1);
+                Check(!w.Hit() && w.hits[i]==1,"broken pick blocked "+n);
+                w.Mine.active=0;
+                Check(w.Hit(),"switch pick "+n);
+                w.AdvanceSwing(1);
+                Check(w.Hit() && w.hits[i]==3 && bag.Weight==3000,"extract "+n);
+                Check(!w.Transfer(pack,chest,0),"chest out of reach "+n);
+            }
+            w.Warp(entry,0,8);
+            int grams=bag.Cargo.items[0].grams;
+            Check(w.Transfer(pack,chest,0) && w.Save("test") && w.Load("test") &&
+                w.Mine.Chest(n).items[0].grams==grams && w.Mine.durability[1]==0,"chest and tools saved "+n);
+            Check(w.Passage() && w.Underground<0 && w.Transfer(chest,pack,0),"exit and access cache "+n);
+            Check(w.Ride(0) && w.Transfer(pack,wagon,0) && w.Travel() && w.Transfer(wagon,depot,0),"haul to smithy "+n);
+        }
+        Check(w.Mine.Repair(h.Purse),"mend pick");
+        Check(w.Book.Valid() && w.Book.oreStock.items.Count==3,"depot mass conserved");
+        Check(w.Transfer(depot,pack,1) && bag.Count==1 && bag.Weight==3000,"withdraw iron");
+        int fine=bag.Cargo.Peek(Ware.Iron).grams;
+        w.Warp(new Vector3(0,.03f,-2.65f),0,10);
+        Check(w.DropOre() && w.Save("test") && w.Load("test") && w.TakeOre() &&
+            w.Ores.Bag.Cargo.Peek(Ware.Iron).grams==fine,"drop and recover assay");
+        w.Warp(new Vector3(0,.03f,1.23f),0,20);
+        Check(w.UseForge() && !w.CraftOrder(Ware.CopperBar) && w.Ores.Forge.Pump(),"single live furnace");
+        Check(w.Save("test") && w.Load("test") && w.Ores.Forge.Fine==fine && w.Ores.Forge.Air==1,"hot save");
+        Check(w.Ores.Cancel() && bag.Cargo.Peek(Ware.Iron).grams==fine,"return exact charge");
+        Check(w.UseForge(),"reload charge");
+        w.Ores.Tick(7);
+        Check(w.UseForge() && bag.Ingots*2000+w.Book.mill.Remainder(Ware.Iron)>=fine*94/100,"recover refined metal");
+        w.Warp(Cadia.Start,80,15);
+        w.SendMessage("LateUpdate");Shot("Handcart");
+        Check(w.Hitch() && !w.Ride(2) && !w.Travel(),"no cart teleport");
+        var old=w.Wagon;
+        w.Warp(old+new Vector3(1.85f,0,0),90,2);
+        for(int k=0;k<50;k++)w.Step(Vector2.up,Vector2.zero,.04f);
+        Check(Vector3.Distance(w.Wagon,old)>1,"cart moves in town "+w.Wagon);
+        Check(w.Save("test") && w.Load("test") && w.Hitched && w.Hitch(),"hitch persisted");
+        var cart=w.transform.Find("Cadia/Yük arabası");
+        cart.position=Cadia.Point(0,10.11f,-239);
+        cart.rotation=Quaternion.identity;
+        w.Warp(Cadia.Point(0,10.16f,-237.16f),0,6);
+        Check(w.Hitch(),"hitch at bridge");
+        for(int k=0;k<110;k++)w.Step(Vector2.up,Vector2.zero,.04f);
+        Check(w.Wagon.z> -230 && w.Wagon.y>10 && w.Wagon.y<10.3f,"cart stays on bridge "+w.Wagon);
+        w.Hitch();
+        var hill=new Vector2(-49,245.43f);
+        var climb=new Vector2(77,31).normalized;
+        Vector3 At(float metres)
+        {
+            var q=hill+climb*metres;
+            return Cadia.Point(q.x,w.Altitude(q.x,q.y)+.07f,q.y);
+        }
+        cart.position=At(0);
+        float turn=Mathf.Atan2(climb.x,climb.y)*Mathf.Rad2Deg;
+        cart.rotation=Quaternion.Euler(0,turn,0);
+        w.Warp(At(1.86f),turn,6);
+        for(int i=0;i<Mining.CartSlots;i++)w.Mine.cart.items.Add(new Parcel(Ware.Copper,1900+i));
+        Check(w.Hitch() && w.Save("test") && w.Load("test") && w.Mine.cart.items.Count==20,"full 60 kg wagon saved");
+        Check(bag.Pack(new Parcel(Ware.Silver,1888)) && !w.Transfer(pack,wagon,0) && bag.Silver==1,"no overflow onto wagon");
+        while(bag.TakeCopper()){}
+        Check(!w.Transfer(wagon,pack,0) && w.Mine.cart.items.Count==20,"no overflow into pack");
+        bag.Restore(0,0,0,false);
+        w.SendMessage("LateUpdate");
+        Check(!Camera.main.transform.Find("Right").gameObject.activeInHierarchy &&
+            !Camera.main.transform.Find("Left").gameObject.activeInHierarchy && !w.Hit(),"clear hands while towing");
+        var startHill=w.Wagon;
+        for(int k=0;k<146;k++)w.Step(Vector2.up,Vector2.zero,.04f);
+        Check(w.Wagon.y>startHill.y+.55f && Vector3.Distance(w.Wagon,startHill)>7,"loaded cart climbs "+startHill+" to "+w.Wagon);
+        Check(w.Hitch() && !w.Hitched,"park loaded cart");
+
+        var speed=typeof(Workshop).GetField("pace",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+        bool steady=w.SteadyCamera;
+        var lens=Camera.main;
+        foreach(var gait in new[]{"walk","run","steady"})
+        {
+            w.Warp(Cadia.Point(0,10.17f,-251),0,0);
+            w.SetSteady(gait=="steady");
+            speed.SetValue(w,gait=="walk"?1f:1.55f);
+            float maxOffset=0,roll=0;
+            for(int j=0;j<240;j++)
+            {
+                w.Step(Vector2.up,Vector2.zero,1f/60);
+                w.BodyCamera();
+                maxOffset=Mathf.Max(maxOffset,(lens.transform.position-w.Position-Vector3.up*1.62f).magnitude);
+                roll=Mathf.Max(roll,Mathf.Abs(Mathf.DeltaAngle(0,lens.transform.eulerAngles.z)));
+            }
+            bool fixedView=gait=="steady";
+            Check(w.Gait>.9f && (gait=="walk" || w.Running>.9f) &&
+                (fixedView?maxOffset<.0001f && roll<.001f && lens.fieldOfView==67:
+                    maxOffset>.002f && maxOffset<.015f && roll<.1f && lens.fieldOfView<69),
+                $"camera {gait} max {maxOffset*1000:F2} mm roll {roll:F3} FOV {lens.fieldOfView:F2}");
+        }
+        speed.SetValue(w,1f);w.SetSteady(steady);
+        w.Warp(Cadia.Point(-7,17.06f,-10),113,44);
+        h.Clock.Restore(7*120);w.SendMessage("LateUpdate");Shot("Shadow07");
+        h.Clock.Restore(17*120);w.SendMessage("LateUpdate");Shot("Shadow17");
+        foreach(var label in w.GetComponentsInChildren<TextMesh>(true))
+            Check(label.GetComponent<Renderer>().sharedMaterial.shader.name=="Cadia/Lettering","depth tested "+label.text);
+    }
+
     static void TradeChecks(Workshop w,PrototypeHud h)
     {
         Check(Resources.Load<Texture2D>("Cadia/Armoury") && Resources.Load<Texture2D>("Cadia/Supplies"),"catalog illustrations");
@@ -53,9 +256,8 @@ public static class WorkshopPlay
         w.Ores.RestoreGround(new[]{new Vector3(.2f,.03f,-1.2f),new Vector3(-.2f,.03f,-1.2f)},new Vector3[0]);
         h.Clock.Restore(720);h.Purse.Restore(95);
         Check(w.TakeOre() && w.TakeOre(),"collect two for helmet");
-        Check(w.Save("test"),"schema 3 save");
-        string old=System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path),@"""version""\s*:\s*3","\"version\":2");
-        old=System.Text.RegularExpressions.Regex.Replace(old,@"""ledger""\s*:\s*\{[^}]*\},","");
+        Check(w.Save("test"),"schema 4 save");
+        string old=System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path),@"""version""\s*:\s*4","\"version\":2");
         File.WriteAllText(path,old);
         Check(w.Load("test") && w.Ores.Bag.Count==2 && w.Book.Valid() && w.Book.made==0,"0.4.0 valley ledger migration");
         w.OpenLedger(true);
@@ -129,7 +331,8 @@ public static class WorkshopPlay
             var palm=left.GetComponentInChildren<SkinnedMeshRenderer>(true);
             var smith=w.transform.Find("Blacksmith/Demirci");
             Check(camera.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length==2 && palm.sharedMesh.blendShapeCount>0,"two animated hands");
-            Check(smith && !smith.gameObject.activeInHierarchy && smith.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length>=4,"first person hides smith");
+            Check(smith && smith.gameObject.activeInHierarchy && smith.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length>=4 &&
+                System.Array.TrueForAll(smith.GetComponentsInChildren<Renderer>(),part=>part.shadowCastingMode==UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly),"first person hides smith");
             Check(right.Find("Mallet").gameObject.activeInHierarchy && !right.Find("Kazma").gameObject.activeInHierarchy,"hammer equipped");
             Check(Resources.Load<Font>("Cadia/Cinzel") && Resources.Load<Font>("Cadia/AlegreyaSans-Regular"),"interface typefaces");
             foreach(var id in new[]{"Brook","Ballad","Hearth","Wind","Steam","Strike","Ring","Step","Stone"})
@@ -145,7 +348,7 @@ public static class WorkshopPlay
             {
                 var animator=character.GetComponent<Animator>();
                 Check(animator && animator.avatar && animator.avatar.isValid && animator.avatar.isHuman,character.name+" humanoid avatar");
-                foreach(var garment in new[]{"FieldCoat","Breeches"})
+                foreach(var garment in new[]{character==hunter?"MantleCoat":"FieldCoat","Breeches"})
                 {
                     var skin=character.Find(garment).GetComponent<SkinnedMeshRenderer>();
                     Check(skin.bones.Length==21 && skin.sharedMesh.bindposeCount==21 &&
@@ -180,9 +383,9 @@ public static class WorkshopPlay
                 }
                 Portrait(hunter,"tracker",new Vector3(.27f,1.63f,.94f),1.49f,38);
                 Portrait(hunter,"traveler",new Vector3(-.4f,1.3f,2.12f),.946f,53);
-                smith.gameObject.SetActive(true);
+                w.SetMode(true);
                 Portrait(smith,"artisan",new Vector3(-.32f,1.62f,.96f),1.47f,40);
-                smith.gameObject.SetActive(false);
+                w.SetMode(false);
                 camera.SetPositionAndRotation(pos,savedOrientation);lens.fieldOfView=fov;
                 w.SendMessage("LateUpdate");
             }
@@ -287,7 +490,7 @@ public static class WorkshopPlay
             h.Clock.Restore(1140);
             w.Warp(Cadia.Start,85,3);
             w.SendMessage("LateUpdate");
-            Shot("street");
+            Shot("street"); MarketChecks();
             w.Atlas(true);
             Check(w.AtlasOpen && !w.Ride(2),"unexplored destination locked");
             Check(w.Road(3)>510 && w.Road(8)>480,"routes include mountain bends and river crossing");
@@ -356,7 +559,7 @@ public static class WorkshopPlay
             Check(w.Ride(0) && w.Ride(2) && w.AimVein()==0,"return to active deposit");
             var filePath="Logs/TestRun.json";
             string data=File.ReadAllText(filePath);
-            string v1=System.Text.RegularExpressions.Regex.Replace(data,@"""version""\s*:\s*3","\"version\":1");
+            string v1=System.Text.RegularExpressions.Regex.Replace(data,@"""version""\s*:\s*4","\"version\":1");
             v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""position""\s*:\s*\{[^}]*\}","\"position\":{\"x\":107,\"y\":5,\"z\":27}");
             v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""hits""\s*:\s*\[[^\]]*\]","\"hits\":[2,1,0,2,0,0]");
             v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""returns""\s*:\s*\[[^\]]*\]","\"returns\":[0,0,0,0,0,0]");
@@ -401,18 +604,26 @@ public static class WorkshopPlay
             Check(h.Clock.Day==2 && h.Clock.Hour==6 && w.LightLevel>.65f,"morning lighting");
             Check(w.Save("test") && w.Load("test") && h.Clock.Hour==6 && !w.Resting,"rest persisted");
             w.Warp(new Vector3(-1.15f,.03f,-2.09f),55,10);
+            var sample=GameObject.Find("Numune hançer").transform;
+            var home=sample.position;
             Vector3 guest=w.BuyerPosition;
             for(int j=0;j<310;j++)w.StepVisitor(.04f);
             Check(ankle.position.y>.02f && ankle.position.y<.15f,"foot height after walking");
             Check(w.BuyerPosition.z>guest.z+1.84f,"visitor walks to shelf");
+            w.SendMessage("LateUpdate");
+            Check(sample.position.y>home.y+.126f,"visitor lifts the display dagger");
             var pause=w.BuyerPosition;
             w.Warp(new Vector3(1.22f,.03f,pause.z),90,2);
             for(int j=0;j<190;j++)w.StepVisitor(.04f);
+            w.SendMessage("LateUpdate");
+            Check(Vector3.Distance(sample.position,home)<.003f,"visitor puts dagger back when approached");
             Check(Vector3.Distance(w.BuyerPosition,pause)<.001f,"visitor waits for player");
             w.Warp(new Vector3(-1.15f,.03f,-2.09f),55,10);
             for(int j=0;j<246;j++)w.StepVisitor(.04f);
             Check(Vector3.Distance(w.BuyerPosition,guest)<.03f,"visitor returns to door");
             TradeChecks(w,h);
+            MiningChecks(w,h);
+            MiningBookProof.Run(w);
             if (Application.isBatchMode) EditorApplication.Exit(0); else EditorApplication.ExitPlaymode();
         }
         catch(System.Exception e) { Debug.LogException(e); File.AppendAllText("Logs/WorkshopChecks.txt",e.ToString()); if (Application.isBatchMode) EditorApplication.Exit(1); else EditorApplication.ExitPlaymode(); }

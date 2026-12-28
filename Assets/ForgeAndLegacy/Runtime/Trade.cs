@@ -5,7 +5,7 @@ namespace ForgeAndLegacy
 {
     public sealed partial class Workshop
     {
-        public enum Page { Catalog, Store, Merchant, Shelf, Plan, Requests }
+        public enum Page { Catalog, Store, Merchant, Shelf, Plan, Requests, Mining }
         public bool LedgerOpen { get; private set; }
         Page page;
         Ware focus=Ware.LongSword;
@@ -86,7 +86,11 @@ namespace ForgeAndLegacy
         }
         public bool CraftOrder(Ware id)
         {
+            int before=Book.Count(id);
             if(!AtWork || !Book.Make(id))return false;
+            int amount=Book.Count(id)-before;
+            Report(amount==0?"Metal potada birikti. Bir sonraki yükle dökümü tamamla.":
+                $"{amount} × {Catalog.Get(id).Name} depoya eklendi    /    {Catalog.Get(id).Minutes} dk geçti.");
             float seconds=Catalog.Get(id).Minutes*2;
             hud.Clock.Advance(seconds);
             Journey.Tick(seconds);Ores.Tick(seconds);

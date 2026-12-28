@@ -49,15 +49,15 @@ namespace ForgeAndLegacy
             Aim();
             if(SteadyCamera){view.fieldOfView=67;return;}
             float beat=Stride*2;
-            float exertion=1+.55f*Running;
+            float exertion=1-.32f*Running;
             float sway=Mathf.Sin(Stride)*Gait;
-            float bob=(Mathf.Sin(beat-.54f)*.017f+.003f*Mathf.Sin(beat*2))*Gait*exertion;
+            float bob=(Mathf.Sin(beat-.54f)*.006f)*Gait*exertion;
             float breath=Mathf.Sin(Time.time*2.16f)*.003f*(1-Gait);
             var head=view.transform;
-            head.position+=player.transform.right*(.019f*sway+.024f*Lean)+Vector3.up*(bob+breath-.019f*Settle);
-            head.rotation*=Quaternion.Euler(.27f*Gait*Mathf.Sin(beat+.4f)+verticalKick+.42f*Settle,0,
-                -.48f*sway-1.14f*Lean-.39f*ToolLag.x);
-            view.fieldOfView=67+Running*4.1f;
+            head.position+=player.transform.right*(.006f*sway+.009f*Lean)+Vector3.up*(bob+breath-.007f*Settle);
+            head.rotation*=Quaternion.Euler(.055f*Gait*Mathf.Sin(beat+.4f)+verticalKick*.55f+.12f*Settle,0,
+                -.085f*sway-.28f*Lean-.09f*ToolLag.x);
+            view.fieldOfView=67+Running*1.6f;
         }
         public void SetSteady(bool steady)
         {

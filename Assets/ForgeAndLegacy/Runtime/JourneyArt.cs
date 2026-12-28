@@ -14,6 +14,12 @@ namespace ForgeAndLegacy
             t.localPosition=pos;
             return t;
         }
+        void Ink(TextMesh label)
+        {
+            var ink=Custom("Lettering");
+            ink.mainTexture=label.font.material.mainTexture;
+            label.GetComponent<MeshRenderer>().sharedMaterial=ink;
+        }
         void Sign(Transform root,string title,float x,float y,float z,float turn=0)
         {
             var t=Group(title,new Vector3(x,y,z),root);
@@ -26,6 +32,7 @@ namespace ForgeAndLegacy
             label.characterSize=.045f;
             label.anchor=TextAnchor.MiddleCenter;
             label.color=new Color(1,.86f,.59f);
+            Ink(label);
         }
         public void BuildJourney(Camera camera)
         {
@@ -39,9 +46,13 @@ namespace ForgeAndLegacy
             var land=Valley.transform;
             Ground(land);
             Populate(land);
+            BuildGalleries();
+            BuildCart(land);
             for(int i=0;i<Sites.Length;i++)
             {
-                var seam=Group("Damar",Sites[i],land);
+                var seam=i<Gallery.First?Group("Damar",Sites[i],land):
+                    Group("Damar",Gallery.Site((i-Gallery.First)/Gallery.Slots,(i-Gallery.First)%Gallery.Slots),
+                        galleries[(i-Gallery.First)/Gallery.Slots]);
                 Veins[i]=seam.gameObject;
                 var solid=seam.gameObject.AddComponent<BoxCollider>();
                 solid.center=new Vector3(0,.51f,0);
@@ -56,12 +67,14 @@ namespace ForgeAndLegacy
                 for(int n=-3;n<=3;n++)
                 {
                     float x=n*.173f;
-                    var crystal=Form(seam,ore,new Vector3(x,.63f-.028f*n*n,-.24f+.12f*Mathf.Sin(n*8)),new[]{
+                    var crystal=Form(seam,ore,new Vector3(x,.61f-.026f*n*n,-.25f+.092f*Mathf.Sin(n*8)),new[]{
                         R(0,.13f,.11f),R(.4f,.091f,.095f),R(.49f,.015f,.019f)},6);
-                    crystal.localEulerAngles=new Vector3(-32+4*n,i*40, -11*n);
+                    crystal.localScale=U(.8f,.63f+.41f*Mathf.Sin(n*31+i*5),.87f);
+                    crystal.localEulerAngles=new Vector3(-24+9*n,i*40,-13*n);
                     var fragment=Prop("Rock",seam,new Vector3(n*.18f,.12f,-.46f),.33f,new Vector3(0,n*71,i*14));
                     fragment.GetComponentInChildren<Renderer>().sharedMaterial=ore;
                 }
+                Batch(seam);
             }
             Valley.SetActive(false);
         }

@@ -13,7 +13,7 @@ namespace ForgeAndLegacy
         {
             if(!intro || menu) return;
             portraitIndex=index;
-            marker.SetActive(index==1);
+            ShowSmith(true,index==1);
             if(index<0)
             {
                 if(portraitKey) portraitKey.enabled=false;

@@ -27,6 +27,13 @@ namespace ForgeAndLegacy
             Vector3 delta=viewer-visitor.position;delta.y=0;
             float distance=delta.magnitude;
             bool talking=distance<1.75f;
+            // Finish setting the piece down before turning to the player.
+            bool atRack=browsing && Vector3.SqrMagnitude(visitor.position-shelfSpot)<.0001f;
+            if(atRack && !talking && !order && waitAtSpot>2.96f &&
+                Vector3.Dot(visitor.forward,Vector3.right)>.994f)
+                inspectSample=Mathf.MoveTowards(inspectSample,1,dt*1.09f);
+            else inspectSample=Mathf.MoveTowards(inspectSample,0,dt*1.44f);
+            if(inspectSample>0 && (talking || order))return;
             if(order)browsing=false;
             if(talking)waitAtSpot=5.5f;
             else if(!order && (waitAtSpot-=dt)<=0)
@@ -44,37 +51,52 @@ namespace ForgeAndLegacy
             if(move && Vector3.Dot(toGoal.normalized,visitor.forward)>.98f)
                 visitor.position=Vector3.MoveTowards(prior,target,.946f*dt);
             float advance=Vector3.Distance(prior,visitor.position);
-            strideAngle+=advance*Mathf.PI/.504f;
+            strideAngle+=advance*2*Mathf.PI/1.475f;
             float speed=advance/dt;
             walkWeight=Mathf.MoveTowards(walkWeight,speed>.01f?1:0,dt*6);
-            // Solve the knee angle from the hip and the planted heel.
-            float bob=-.027f*walkWeight*Mathf.Pow(Mathf.Sin(strideAngle),2);
+            if(walkWeight<=0 && legsAtRest)return;
+            legsAtRest=walkWeight<=0;
+            walkMotion??=new Motion("LaneWalk");
+            float f=walkMotion.Cycle(strideAngle/(Mathf.PI*2));
+            float stance=.947f;
             for(int i=0;i<2;i++)
             {
-                float s=i==0?-1:1;
-                float step=strideAngle+i*Mathf.PI;
-                float reach=Mathf.Sin(step)*.198f*walkWeight;
-                float lift=Mathf.Pow(Mathf.Max(0,Mathf.Cos(step)),2)*.093f*walkWeight;
-                const float len=.427f;
-                float length=.847f+bob-lift;
-                float knee=Mathf.Acos(Mathf.Clamp(Mathf.Sqrt(length*length+reach*reach)/(2*len),0,1));
-                float bend=-Mathf.Atan2(reach,length)-knee;
-                thighs[i].localPosition=U(s*.103f,-.051f,s*.033f*(1-walkWeight));
-                thighs[i].localRotation=Quaternion.Euler(Mathf.Rad2Deg*bend,0,0);
-                var shin=boots[i];
-                shin.localRotation=Quaternion.Euler(Mathf.Rad2Deg*2*knee,0,0);
-                shin.GetChild(0).localRotation=Quaternion.Euler(-Mathf.Rad2Deg*(bend+2*knee)+lift*116,0,0);
+                float sign=i==0?-1:1;
+                Vector3 upper=Vector3.Lerp(U(0,-1,.115f),walkMotion.Sample(f,i*5+2),walkWeight);
+                Vector3 lower=Vector3.Lerp(U(0,-1,-.115f),walkMotion.Sample(f,i*5+3),walkWeight);
+                upper.x*=.4f;lower.x*=.4f;
+                upper.Normalize();lower.Normalize();
+                var hip=Quaternion.FromToRotation(Vector3.down,upper);
+                var shin=Quaternion.FromToRotation(Vector3.down,lower);
+                thighs[i].localPosition=U(sign*.103f,-.051f,sign*.033f*(1-walkWeight));
+                thighs[i].localRotation=hip;
+                boots[i].localRotation=Quaternion.Inverse(hip)*shin;
+                var toe=walkMotion.Sample(f,i*5+4);
+                float pitch=walkWeight*Mathf.Clamp(-Mathf.Atan2(toe.y,toe.z)*Mathf.Rad2Deg-17,-12,57);
+                boots[i].GetChild(0).localRotation=Quaternion.Inverse(shin)*Quaternion.Euler(pitch,sign*5,0);
+                stance=Mathf.Max(stance,.14f-.427f*(upper.y+lower.y)+.11f*Mathf.Max(0,Mathf.Sin(pitch*Mathf.Deg2Rad)));
             }
+            footHeight=stance;
         }
+        bool legsAtRest;
+        float footHeight=.99f;
         void WalkRhythm()
         {
             if(walkWeight<=0)return;
-            float swing=Mathf.Sin(strideAngle)*walkWeight;
-            buyerHips.localPosition+=U(.019f*Mathf.Cos(strideAngle)*walkWeight,-.027f*swing*swing,0);
-            buyerTorso.localRotation*=Quaternion.Euler(3*walkWeight,6*swing,-2.1f*swing);
+            float f=walkMotion.Cycle(strideAngle/(Mathf.PI*2));
+            buyerHips.localPosition+=U(.016f*Mathf.Cos(strideAngle)*walkWeight,(footHeight-.988f)*walkWeight,0);
+            var trunk=walkMotion.Sample(f,10);
+            buyerTorso.localRotation=Quaternion.Slerp(buyerTorso.localRotation,
+                Quaternion.Euler(4,trunk.y,-1.8f*Mathf.Sin(strideAngle)),walkWeight);
             for(int i=0;i<2;i++)
             {
-                arms[i].upper.localRotation*=Quaternion.Euler((i==0?1:-1)*swing*25,0,0);
+                var forearm=walkMotion.Sample(f,i*5+1);
+                var upper=walkMotion.Sample(f,i*5);
+                upper.x=(i*2-1)*Mathf.Max(.195f,Mathf.Abs(upper.x));
+                var q=Quaternion.FromToRotation(Vector3.down,upper);
+                var arm=arms[i];
+                arm.upper.localRotation=Quaternion.Slerp(arm.upper.localRotation,Quaternion.Inverse(buyerTorso.localRotation)*q,walkWeight);
+                arm.lower.localRotation=Quaternion.Slerp(arm.lower.localRotation,Quaternion.Inverse(q)*Quaternion.FromToRotation(Vector3.down,forearm),walkWeight);
             }
         }
     }

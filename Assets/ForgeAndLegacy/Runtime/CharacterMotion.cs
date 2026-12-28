@@ -73,6 +73,7 @@ namespace ForgeAndLegacy
                 arm.grip.SetBlendShapeWeight(0,31+10*Mathf.Sin(phase)-gesture*19+check*22);
             }
             WalkRhythm();
+            HandleSample();
             smithHips.localPosition=U(.008f*sway,.989f+.002f*breath,.007f*weight);
             smithTorso.localPosition=U(0,.198f+.003f*breath,0);
             smithTorso.localRotation=Quaternion.Euler(4+2*breath,-5+6*sway,1.7f*sway);

@@ -12,7 +12,7 @@ namespace ForgeAndLegacy
     public static class Cadia
     {
         public const float Origin=2000, Water=6, Half=500;
-        public const string Build="0.5.0";
+        public const string Build="0.5.1";
         public static Vector3 Point(float x,float y,float z)=>new Vector3(x+Origin,y,z);
         public static Vector3 Door=>Point(-61,17,-5.7f);
         public static Vector3 Start=>Point(-61,17.08f,-3.15f);
@@ -37,7 +37,10 @@ namespace ForgeAndLegacy
             new("ridge-1",Ware.Iron,-35,398),new("ridge-2",Ware.Iron,-41,397),new("ridge-3",Ware.Iron,-29,397),
             new("brook-east",Ware.Silver,-341,151),new("ridge-west",Ware.Gold,-44,390),
             new("deep-1",Ware.Diamond,268,226),new("deep-2",Ware.Gold,263,227),
-            new("deep-3",Ware.Silver,272,228),new("ridge-cu",Ware.Copper,-26,390)
+            new("deep-3",Ware.Silver,272,228),new("ridge-cu",Ware.Copper,-26,390),
+            new("adit-brook-1",Ware.Copper,0,0),new("adit-brook-2",Ware.Silver,0,0),new("adit-brook-3",Ware.Copper,0,0),new("adit-brook-4",Ware.Copper,0,0),new("adit-brook-5",Ware.Silver,0,0),new("adit-brook-6",Ware.Copper,0,0),
+            new("adit-ridge-1",Ware.Iron,0,0),new("adit-ridge-2",Ware.Copper,0,0),new("adit-ridge-3",Ware.Iron,0,0),new("adit-ridge-4",Ware.Iron,0,0),new("adit-ridge-5",Ware.Copper,0,0),new("adit-ridge-6",Ware.Iron,0,0),
+            new("adit-deep-1",Ware.Silver,0,0),new("adit-deep-2",Ware.Gold,0,0),new("adit-deep-3",Ware.Silver,0,0),new("adit-deep-4",Ware.Diamond,0,0),new("adit-deep-5",Ware.Gold,0,0),new("adit-deep-6",Ware.Diamond,0,0)
         };
         public static readonly string[] Legacy={"brook-1","brook-2","brook-3","ridge-1","ridge-2","ridge-3"};
         public static readonly string[] Names={"Atölye","Pazar","Bakır Madeni","Demir Madeni","Kale","Çiftlikler","Değirmen","Taş Köprü","Göl Kıyısı","Derin Maden"};
@@ -113,7 +116,12 @@ namespace ForgeAndLegacy
             for(int i=0;i<Sites.Length;i++)
             {
                 var site=Cadia.Mines[i];
-                Sites[i]=U(site.x,Height(site.x,site.z),site.z);
+                if(i<Gallery.First)Sites[i]=U(site.x,Height(site.x,site.z),site.z);
+                else
+                {
+                    int n=(i-Gallery.First)/Gallery.Slots;
+                    Sites[i]=Gallery.Origin(n)+Gallery.Site(n,(i-Gallery.First)%Gallery.Slots)-Vector3.right*Cadia.Origin;
+                }
             }
             var river=Group("Deren • river and lake",U(0,Cadia.Water,0),land);
             var surface=new Mesh { name="Water", vertices=new[]{U(-500,0,-500),U(-500,0,500),U(500,0,500),U(500,0,-500)},triangles=new[]{0,1,2,0,2,3} };

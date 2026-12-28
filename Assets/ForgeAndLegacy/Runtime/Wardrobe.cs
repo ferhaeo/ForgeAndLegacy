@@ -57,8 +57,8 @@ namespace ForgeAndLegacy
         void Outfit(Transform chest,Transform hips,Transform neck,bool hunter)
         {
             var leather=Surface("P4","DEAF85",.27f);
-            var wool=Surface("P7",hunter?"82AA82":"FDE1B0",.12f,0,2);
-            var hem=Surface("P7",hunter?"4F705C":"CBA47D",.1f,0,2);
+            var wool=hunter?Surface("Wool","597875",.14f,0,3):Surface("P7","FDE1B0",.12f,0,2);
+            var hem=Surface("P7",hunter?"644432":"CBA47D",.1f,0,2);
             var braid=Surface("","D8AD5D",.31f,.17f);
             // Full skirt under the belt covers the two fabric weights where they meet.
             Form(hips,wool,Vector3.zero,new[]{
@@ -134,9 +134,9 @@ namespace ForgeAndLegacy
             {
                 float a=(u-.5f)*Mathf.PI*2,front=Mathf.Cos(a);
                 float f=.017f*Mathf.Sin(a*13+v*2)+.011f*Mathf.Sin(a*21-v*3);
-                float x=(.322f-.22f*Mathf.Pow(v,4)+f*(1-v))*Mathf.Sin(a);
+                float x=(.324f-.222f*Mathf.Pow(v,5)+f*(1-v))*Mathf.Sin(a);
                 float z=(.218f-.119f*Mathf.Pow(v,3)+f*(1-v))*front+.011f;
-                float y=.214f+.287f*v-.036f*Mathf.Cos(a*2)*(1-v)+.049f*Mathf.Abs(Mathf.Sin(a))*(1-v)
+                float y=.214f+.309f*v-.036f*Mathf.Cos(a*2)*(1-v)+.049f*Mathf.Abs(Mathf.Sin(a))*(1-v)
                     -.59f*Mathf.Pow(Mathf.Max(0,-front),2)*(1-v)*(1-v)+.48f*f;
                 return U(x,y,z);
             }

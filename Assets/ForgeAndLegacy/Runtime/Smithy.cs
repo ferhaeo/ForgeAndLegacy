@@ -63,10 +63,12 @@ namespace ForgeAndLegacy
             fx.isGlobal=true;fx.priority=55;
             grading=ScriptableObject.CreateInstance<VolumeProfile>();fx.sharedProfile=grading;
             var b=grading.Add<Bloom>();b.intensity.Override(.44f);b.threshold.Override(.8f);b.scatter.Override(.63f);
-            var vignette=grading.Add<Vignette>();vignette.intensity.Override(.25f);vignette.smoothness.Override(.47f);
+            // Bound the input to the bloom pyramid before bright outliers spread.
+            b.clamp.Override(3.5f);
+            var vignette=grading.Add<Vignette>();vignette.intensity.Override(.173f);vignette.smoothness.Override(.47f);
             var tone=grading.Add<Tonemapping>();tone.mode.Override(TonemappingMode.ACES);
-            var cc=grading.Add<ColorAdjustments>();cc.postExposure.Override(.26f);cc.saturation.Override(-3);
-            var cd=cam.GetUniversalAdditionalCameraData();cd.renderPostProcessing=true;
+            var cc=grading.Add<ColorAdjustments>();cc.postExposure.Override(.26f);cc.saturation.Override(-9);cc.contrast.Override(-4);
+            var cd=cam.GetUniversalAdditionalCameraData();cd.renderPostProcessing=true;cd.stopNaN=true;
             cd.antialiasing=AntialiasingMode.FastApproximateAntialiasing;
             hearth=Group("Forge light",new Vector3(0,1.28f,1.988f)).gameObject.AddComponent<Light>();
             hearth.color=new Color(1,.465f,.185f);hearth.range=5.85f;hearth.intensity=7;

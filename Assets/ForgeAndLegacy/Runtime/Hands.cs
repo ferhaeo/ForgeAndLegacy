@@ -83,9 +83,41 @@ namespace ForgeAndLegacy
             bar.transform.localEulerAngles=new Vector3(0,90,0);
             bar.transform.localScale=Vector3.one*.45f;
         }
+        // A two-link arm connects the shirt sleeve to the actual first-person
+        // wrist. Hide the duplicate palm, leaving one silhouette per held tool.
+        void MatchWrist(int side,Vector3 target)
+        {
+            var pole=smithHips.right*(side==0?-.68f:.68f)-smithHips.up;
+            SolveArm(arms[2+side],target,pole);
+        }
+        static void SolveArm(Limb limb,Vector3 target,Vector3 pole)
+        {
+            Vector3 reach=target-limb.upper.position;
+            if(reach.sqrMagnitude<.0001f)return;
+            Vector3 axis=reach.normalized;
+            float a=limb.lower.localPosition.magnitude,b=limb.palm.localPosition.magnitude;
+            float d=Mathf.Clamp(reach.magnitude,Mathf.Abs(a-b)+.001f,a+b-.001f);
+            float along=(a*a-b*b+d*d)/(2*d);
+            var elbow=axis*along+Vector3.ProjectOnPlane(pole,axis).normalized*Mathf.Sqrt(Mathf.Max(0,a*a-along*along));
+            limb.upper.rotation=Quaternion.FromToRotation(-limb.upper.up,elbow)*limb.upper.rotation;
+            limb.lower.rotation=Quaternion.FromToRotation(-limb.lower.up,axis*d-elbow)*limb.lower.rotation;
+        }
         public void Pose(Workshop w,float swing)
         {
             bool outside=w.Outside;
+            // Leg travel follows actual movement, including encumbrance.
+            for(int side=0;side<2;side++)
+            {
+                int k=5+side*8;
+                float phase=w.Stride+side*Mathf.PI;
+                float lift=Mathf.Max(0,Mathf.Cos(phase))*w.Gait;
+                float bend=lift*(22+14*w.Running);
+                float step=-Mathf.Sin(phase)*w.Gait*(16+8*w.Running)-bend*.5f;
+                playerBones[k+4].localRotation=Quaternion.Euler(step,0,0);
+                playerBones[k+5].localRotation=Quaternion.Euler(bend,0,0);
+                playerBones[k+6].localRotation=Quaternion.Euler(-step-bend,0,0);
+            }
+            bool fp=!w.Intro && !w.Isometric;
             var s=w.Journey.stage;
             bool tongs=s==Stage.Tongs, blade=!outside && (s==Stage.Quenched || s==Stage.Finished || (s==Stage.Shaped && swing<=0));
             bool hammer=!outside&&!tongs&&!blade;
@@ -98,11 +130,11 @@ namespace ForgeAndLegacy
                 bladeMetal.SetColor("_EmissionColor",s==Stage.Shaped ? new Color(1.54f,.18f,.019f) : Color.black);
                 bladeMetal.SetFloat("_Smoothness",s==Stage.Finished?.77f:.24f);
             }
-            right.gameObject.SetActive(!w.Isometric && !w.Intro);
-            left.gameObject.SetActive(!w.Isometric && !w.Intro);
+            right.gameObject.SetActive(fp && !w.Hitched);
+            left.gameObject.SetActive(fp && !w.Hitched);
             Held.SetActive(tongs);
             Hammer.SetActive(hammer);
-            Pick.SetActive(outside);
+            Pick.SetActive(outside && !w.Hitched && w.Mine.Life>0);
             float sway=Mathf.Sin(w.Stride)*w.Gait;
             float bob=Mathf.Cos(w.Stride*2)*w.Gait;
             float breath=.005f*Mathf.Sin(Time.time*2.18f);
@@ -156,6 +188,14 @@ namespace ForgeAndLegacy
                 right.localPosition-=Vector3.up*(.167f*nearCustomer);
                 right.localRotation*=Quaternion.Euler(17*nearCustomer,0,-8*nearCustomer);
             }
+            if(outside && !w.Hitched)
+            {
+                var distance=w.Position-Cadia.Point(0,17,0);
+                float rest=(1-Mathf.SmoothStep(0,1,(distance.magnitude-83)/17))*(1-Mathf.Clamp01(3*(hit+wind)));
+                right.localPosition+=U(.052f,-.227f,.015f)*rest;
+                right.localRotation*=Quaternion.Euler(32*rest,0,-10*rest);
+                left.localPosition+=Vector3.down*.064f*rest;
+            }
             Examine(w,blade);
             right.localPosition+=Vector3.down*.48f*w.RestAmount;
             left.localPosition+=Vector3.down*.46f*w.RestAmount;
@@ -174,6 +214,17 @@ namespace ForgeAndLegacy
             }
             HoldMetal(w,hit);
             Breathe(w.Position);
+            arms[2].grip.enabled=arms[3].grip.enabled=!fp || w.Hitched;
+            if(fp && w.Hitched)
+            {
+                for(int side=0;side<2;side++)
+                {
+                    var grip=Handcart.TransformPoint(U(side==0?-.4f:.4f,.91f,1.73f));
+                    MatchWrist(side,grip);
+                    arms[side+2].grip.SetBlendShapeWeight(0,92);
+                }
+            }
+            else if(fp){MatchWrist(0,left.position);MatchWrist(1,right.position);}
         }
     }
 }

@@ -6,7 +6,7 @@ namespace ForgeAndLegacy
     public sealed class OreField
     {
         readonly List<GameObject> pieces = new List<GameObject>();
-        readonly Stack<GameObject> carried = new Stack<GameObject>();
+        readonly Dictionary<GameObject,int> assays=new();
         public OreBag Bag { get; } = new OreBag();
         public int GroundCount => pieces.FindAll(p => p.activeSelf).Count;
         readonly WorkshopArt art;
@@ -19,39 +19,31 @@ namespace ForgeAndLegacy
             foreach(var p in pieces) if(p.activeSelf && bars.Contains(p)==bar) list.Add(p.transform.position);
             return list.ToArray();
         }
-        public void RestoreGround(Vector3[] rocks,Vector3[] ingots)
+        public int[] GroundGrades()
+        {
+            var grades=new List<int>();
+            foreach(var p in pieces)if(p.activeSelf && !bars.Contains(p))grades.Add(Grade(p));
+            return grades.ToArray();
+        }
+        int Grade(GameObject o)=>assays.TryGetValue(o,out int fine)?fine:Parcel.Legacy;
+        public void RestoreGround(Vector3[] rocks,Vector3[] ingots,int[] grades=null)
         {
             foreach(var o in pieces) { o.SetActive(false); Object.Destroy(o); }
-            pieces.Clear(); bars.Clear(); carried.Clear();
-            foreach(var pos in rocks) pieces.Add(art.Ore(pos));
+            pieces.Clear(); bars.Clear(); assays.Clear();
+            for(int i=0;i<rocks.Length;i++)
+            {
+                var ore=art.Ore(rocks[i]);pieces.Add(ore);
+                if(grades!=null)assays[ore]=grades[i];
+            }
             foreach(var pos in ingots)
             {
                 var o=art.Ingot(pos,false); pieces.Add(o); bars.Add(o);
             }
-            for(int i=0;i<Bag.Count;i++) AddHidden();
             art.ShowHeat(Forge.State);
             until=0;
         }
-        void AddHidden()
-        {
-            var o=art.Ore(Vector3.zero); o.SetActive(false); pieces.Add(o); carried.Push(o);
-        }
-        public bool Unload(Ledger ledger)
-        {
-            if(!ledger.Unload(Bag))return false;
-            while(carried.Count>0)
-            {
-                var ore=carried.Pop();
-                pieces.Remove(ore);
-                Object.Destroy(ore);
-            }
-            return true;
-        }
-        public bool MineIron()
-        {
-            if(!Bag.TryTake()) return false;
-            AddHidden(); return true;
-        }
+        public bool Unload(Ledger ledger)=>ledger.Unload(Bag);
+        public bool MineIron()=>Bag.TryTake();
         public bool AtForge(Vector3 feet) =>
             Mathf.Abs(feet.x) <= 1.35f && feet.z >= .65f && feet.z <= 1.95f;
 
@@ -62,22 +54,29 @@ namespace ForgeAndLegacy
             if (before != Forge.State) art.ShowHeat(Forge.State);
         }
 
-        public bool UseForge(Vector3 feet)
+        public bool UseForge(Vector3 feet,Ledger book)
         {
             if (!AtForge(feet)) return Notify("Ocağın önüne yaklaş",false);
             if (Forge.State == HeatState.Smelting) return Notify("Eritme sürüyor",false);
             if (Forge.State == HeatState.Ready)
             {
-                if (!Forge.Collect(Bag)) return Notify("Külçe için 2 kg yer aç",false);
+                int before=Bag.Ingots;
+                if (!Forge.Collect(Bag,book.mill)) return Notify("Külçeler için yer aç",false);
                 art.ShowHeat(Forge.State);
-                return Notify("Külçe alındı   +2 kg",true);
+                return Notify($"+{Bag.Ingots-before} külçe   •   Kalanda {book.mill.Remainder(Ware.Iron)} g demir",true);
             }
-            if (carried.Count == 0 || !Forge.Start(Bag)) return Notify("1 demir cevheri gerekiyor",false);
-            var ore = carried.Pop();
-            pieces.Remove(ore);
-            Object.Destroy(ore);
+            if(book.mill.starterFuel==0 && book.Count(Ware.Coal)==0)return Notify("B   Tüccardan kömür al",false);
+            if(!Forge.Start(Bag)) return Notify("1 demir cevheri gerekiyor",false);
+            if(book.mill.starterFuel>0)book.mill.starterFuel--;
+            else book.stock[(int)Ware.Coal]--;
             art.ShowHeat(Forge.State);
-            return Notify("Ocağa 1 cevher yüklendi",true);
+            return Notify("1 demir ve 1 kömür yüklendi",true);
+        }
+        public bool Cancel()
+        {
+            if(!Forge.Cancel(Bag))return Notify("Çantada 3 kg yer aç",false);
+            art.ShowHeat(Forge.State);
+            return Notify("Cevher geri alındı • Kömür yandı",true);
         }
         string message;
         float until;
@@ -125,15 +124,15 @@ namespace ForgeAndLegacy
                 Object.Destroy(ore);
                 return Notify("Külçe alındı   +2 kg",true);
             }
-            if (!Bag.TryTake()) return Notify("Çanta dolu • Cevher yerde",false);
+            if (!Bag.Pack(new Parcel(Ware.Iron,Grade(ore)))) return Notify("Çanta dolu • Cevher yerde",false);
             ore.SetActive(false);
-            carried.Push(ore);
+            pieces.Remove(ore);assays.Remove(ore);Object.Destroy(ore);
             return Notify("Demir cevheri toplandı   +3 kg",true);
         }
 
         public bool Drop(Vector3 feet, Vector3 forward, bool ingot = false)
         {
-            if (ingot ? Bag.Ingots == 0 : carried.Count == 0)
+            if (ingot ? Bag.Ingots == 0 : Bag.Count == 0)
                 return Notify(ingot ? "Külçe yok" : "Cevher yok",false);
             for (int i=0;i<12;i++)
             {
@@ -153,10 +152,9 @@ namespace ForgeAndLegacy
                     bars.Add(bar);
                     return Notify("Külçe bırakıldı   −2 kg",true);
                 }
-                if (!Bag.TryDrop()) return false;
-                var ore = carried.Pop();
-                ore.transform.position = point;
-                ore.SetActive(true);
+                var lot=Bag.Cargo.Pop(Ware.Iron);
+                var ore=art.Ore(point);
+                assays[ore]=lot.grams;pieces.Add(ore);
                 return Notify("Demir cevheri bırakıldı   −3 kg",true);
             }
             return Notify("Yerde boş alan yok",false);

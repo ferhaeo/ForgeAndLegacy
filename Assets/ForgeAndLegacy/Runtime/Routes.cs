@@ -49,7 +49,7 @@ namespace ForgeAndLegacy
         }
         public bool Ride(int place)
         {
-            if(!Outside || place<0 || place>=Cadia.Places.Length || (discovered&(1<<place))==0 ||
+            if(!Outside || Underground>=0 || Hitched || place<0 || place>=Cadia.Places.Length || (discovered&(1<<place))==0 ||
                 Range(place)<15 || Journey.stage==Stage.Tongs || swing>0)return false;
             var p=Cadia.Places[place];
             float sec=Mathf.Ceil(Road(place)*.31f);
@@ -58,7 +58,7 @@ namespace ForgeAndLegacy
             if(place==1)p.y-=6;
             headingIndex=place;
             if(AtlasOpen) Atlas(false);
-            Warp(Cadia.Point(p.x,y+.12f,p.y),place==9?-63:place==0?180:place==8?-90:place==7?0:0,place==9?9:place==2||place==3?20:3);
+            Warp(ClearLanding(Cadia.Point(p.x,y+.12f,p.y)),place==9?-63:place==0?180:place==8?-90:place==7?0:0,place==9?9:place==2||place==3?20:3);
             hud.Clock.Advance(sec);Journey.Tick(sec);Ores.Tick(sec); RefreshVeins();
             Tell(Cadia.Names[place]+"    /    "+Mathf.CeilToInt(sec*.5f)+" dk yolculuk");
             return true;
@@ -113,14 +113,14 @@ namespace ForgeAndLegacy
                 Label(r+221,row+6,78,Mathf.RoundToInt(Road(i))+" m",muted,16,false,TextAnchor.MiddleRight);
                 if(GUI.Button(box,GUIContent.none,GUIStyle.none))selected=i;
             }
-            bool canTravel=(discovered&(1<<selected))!=0 && Range(selected)>=15;
+            bool canTravel=Underground<0 && !Hitched && (discovered&(1<<selected))!=0 && Range(selected)>=15;
             string status=canTravel?"Yolculuk süresi   /   "+Mathf.CeilToInt(Mathf.Ceil(Road(selected)*.31f)*.5f)+" dk":
-                Range(selected)<15?"Buradasın":"Hızlı yolculuk için önce burayı keşfet";
+                Underground>=0?"Önce galeriden çık":Hitched?"Önce yük arabasını bırak":Range(selected)<15?"Buradasın":"Hızlı yolculuk için önce burayı keşfet";
             Label(r,y+470,325,status,muted,17);
             if(Btn(r,y+511,canTravel?147:310,"Hedef seç",true)){headingIndex=selected;Atlas(false);return;}
             if(canTravel && Btn(r+158,y+511,152,"Yola çık")){Ride(selected);return;}
             if(Btn(r,y+562,310,"Haritayı kapat     /     M"))Atlas(false);
-            Label(r,y+606,322,"Turkuaz ok   /   Konumun ve bakış yönün",muted,15);
+            Label(r,y+606,322,"Turkuaz ok   /   Konum       A   /   Araba",muted,15);
         }
     }
 }

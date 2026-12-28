@@ -67,7 +67,17 @@ namespace ForgeAndLegacy
             y.Box(Surface("","121116"),0,2,-.64f,6.28f,4.75f,.59f,true);
             y.Box(foundation,0,3.65f,-4,16,7.82f,6,true);
             for(int i=0;i<6;i++)Prop("Rock",y.land,y.P(-7+2.73f*i,6.9f, -2.4f),PickRange(7,11),U(0,13*i,28));
-            for(int k=-2;k<=2;k++)y.Box(board,0,2.21f+k*.78f,-.24f,5.4f,.44f,.23f);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int k=0;k<4;k++)y.Box(board,side*(1.29f+.32f*k),1.91f,-.24f,.307f,3.83f,.23f);
+                y.Box(ironBand,side*1.89f,.71f,-.04f,1.45f,.14f,.15f);
+                y.Box(ironBand,side*1.89f,3.01f,-.04f,1.45f,.14f,.15f);
+                var lamp=Group("Ocak feneri",y.P(side*1.47f,2.35f,.19f),y.land);
+                Part("Kandil",0,0,0,.16f,.32f,.16f,"*FFC36B",false,lamp);
+                for(int k=-1;k<=1;k+=2)Part("Bant",0,k*.18f,0,.221f,.05f,.22f,iron,false,lamp);
+                var light=Group("Işık",U(0,0,-.3f),lamp).gameObject.AddComponent<Light>();
+                light.type=LightType.Point;light.range=5;light.intensity=5;light.color=new Color(1,.57f,.21f);
+            }
             Sign(y.land,index==0?"BAKIR":"DEMİR",p.x,p.y+4.54f,p.z+6.38f);
             for(int i=0;i<4;i++)Prop("Crate",y.land,y.P(-5.41f+i%2*1.32f,.246f+i/2*.492f,3.36f),1.17f,U(0,14*i,0),3);
             y.Build("Maden");
@@ -95,7 +105,8 @@ namespace ForgeAndLegacy
             }
             y.Box(joist,0,3.88f,0,5.2f,.6f,.65f,true);
             y.Box(Surface("","191614"),0,1.78f,-.37f,4,3.7f,.55f,true);
-            for(int j=0;j<4;j++)y.Box(board,0,.6f+j*.82f,0,4,.31f,.22f);
+            for(int s=-1;s<=1;s+=2)
+                for(int j=0;j<3;j++)y.Box(board,s*(1.19f+.24f*j),1.63f,0,.226f,3.26f,.22f);
             Sign(y.land,"DERİN",deep.x,deep.y+3.86f,deep.z+3.82f);
             y.Build("Derin Maden");
             for(int side=-1;side<=1;side+=2)

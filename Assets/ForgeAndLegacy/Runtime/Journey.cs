@@ -36,11 +36,14 @@ namespace ForgeAndLegacy
             player.transform.position=pos;
             player.transform.rotation=Quaternion.Euler(0,heading,0);
             yaw=heading; pitch=tilt;
+            Underground=Gallery.Index(pos);
+            room.SwitchGallery(Underground);
+            bool open=Outside && Underground<0;
             RenderSettings.fog=Outside;
-            room.Valley.SetActive(Outside);
-            view.clearFlags=Outside ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
-            view.farClipPlane=Outside?1850:55;
-            room.ChangeSky(Outside);
+            room.Valley.SetActive(open);
+            view.clearFlags=open ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+            view.farClipPlane=open?1850:55;
+            room.ChangeSky(open);
             player.enabled=true;
             Physics.SyncTransforms();
             Aim();
@@ -52,9 +55,10 @@ namespace ForgeAndLegacy
         public bool Travel()
         {
             if(Isometric || !Door) return false;
+            if(Hitched){Tell("J   Arabayı kapının önünde bırak");return false;}
             if(Journey.stage==Stage.Tongs) { Tell("Önce sıcak demiri örse bırak"); return false; }
             if(Outside) Warp(new Vector3(0,.025f,-2.65f),0,16);
-            else Warp(Cadia.Start,84,3);
+            else Warp(ClearLanding(Cadia.Start),84,3);
             hud.Clock.Advance(10);
             Journey.Tick(10); Ores.Tick(10);
             return true;
@@ -87,6 +91,7 @@ namespace ForgeAndLegacy
             if(Anvil && c.Place()){ room.Reach();Sound("Stone");return true; }
             if(Water && c.Quench()) { room.Finish(true);Sound("Steam");Tell("Çelik soğudu"); return true; }
             if(Wheel && c.Sharpen()) { room.Finish(false);Sound("Grind",.55f);Tell("Hançer hazır   •   "+Grade); return true; }
+            if(Outside && !Door)return Passage();
             if(Door) return Travel();
             if(Buyer){room.Respond(false);Tell("Avcı  •  Bana bir demir hançer yapar mısın?");}
             return false;
@@ -102,7 +107,7 @@ namespace ForgeAndLegacy
         }
         public bool Hit()
         {
-            if(Isometric || Resting || swing>0) return false;
+            if(Isometric || Resting || Hitched || swing>0) return false;
             Inspect=0;
             if(!Outside)
             {
@@ -113,16 +118,19 @@ namespace ForgeAndLegacy
             }
             int i=AimVein();
             if(i<0 || hits[i]>=3) return false;
-            swing=.32f; Impact(true);
-            if(hits[i]==2 && !(Cadia.Mines[i].mineral==Ware.Iron ? Ores.MineIron() : Ores.Bag.TakeMineral(Cadia.Mines[i].mineral)))
+            if(Mine.Life==0){Tell("Kazma kırık   •   Z ile değiştir");return false;}
+            int grams=Assay(i);
+            if(hits[i]==2 && !Ores.Bag.Pack(new Parcel(Cadia.Mines[i].mineral,grams)))
             { Tell("Çanta dolu • Damar yerinde kaldı"); return false; }
+            Mine.Wear();swing=.32f; Impact(true);
             hits[i]++;
             if(hits[i]==3)
             {
                 var mineral=Cadia.Mines[i].mineral;
                 returns[i]=hud.Clock.Elapsed+(mineral==Ware.Diamond?2880:mineral==Ware.Gold?1440:mineral==Ware.Silver?720:120);
-                Tell("+3 kg   •   "+Catalog.Get(mineral).Name);
+                Tell($"+3 kg   •   {Catalog.Get(mineral).Name}   •   %{grams/30}");
             }
+            if(Mine.Life==0)Tell("Kazma kırıldı   •   Z ile değiştir");
             RefreshVeins();
             return true;
         }
@@ -132,8 +140,10 @@ namespace ForgeAndLegacy
             {
                 if(hits[i]==3 && hud.Clock.Elapsed>=returns[i]) hits[i]=0;
                 var o=room.Veins[i];
-                o.SetActive(hits[i]<3);
-                o.transform.localScale=Vector3.one*(1-.09f*hits[i]);
+                bool visible=hits[i]<3;
+                if(o.activeSelf!=visible)o.SetActive(visible);
+                float scale=1-.09f*hits[i];
+                if(o.transform.localScale.x!=scale)o.transform.localScale=Vector3.one*scale;
             }
         }
         void UpdateTools()
@@ -157,9 +167,9 @@ namespace ForgeAndLegacy
             StepVisitor(dt);
             Journey.Tick(dt);
             AdvanceSwing(dt);
-            if(Outside) { RefreshVeins(); VisitDistrict(); }
+            if(Outside) { RefreshVeins(); if(Underground<0)VisitDistrict(); }
             target=AimVein();
-            bool run=captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
+            bool run=!Hitched && captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
                 (Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D)) && energy>1;
             pace=run?1.55f:1;
             energy=Mathf.Clamp(energy+dt*(run?-12/Ores.Bag.SpeedFactor:7),0,100);
@@ -175,8 +185,15 @@ namespace ForgeAndLegacy
             { autoTime=0; Save("auto"); }
             if(menu) return true;
             if(Outside && TrailInput())return true;
+            if(captured && Outside && Input.GetKeyDown(KeyCode.Z))SwapPick();
+            if(captured && Outside && Input.GetKeyDown(KeyCode.J))Hitch();
             if(captured && !Isometric)
             {
+                if(Ores.AtForge(Position) && Ores.Forge.State==HeatState.Smelting)
+                {
+                    if(Input.GetKeyDown(KeyCode.X))Ores.Cancel();
+                    else if(Input.GetKeyDown(KeyCode.V) && Ores.Forge.Pump()){BreathSound();room.Blow();}
+                }
                 if(Input.GetKeyDown(KeyCode.R)) Interact();
                 if(Input.GetKeyDown(KeyCode.H) && !HeatIron()) Tell("Ocakta boş kalıp ve külçe gerekiyor");
                 if(Input.GetKeyDown(KeyCode.Space)||Input.GetMouseButtonDown(0)) Hit();
@@ -191,7 +208,11 @@ namespace ForgeAndLegacy
             if(Isometric) return "TAB   Atölyeye dön   •   Satış: "+(c.sold+Book.sold);
             if(Outside)
             {
-                if(target>=0) return Catalog.Get(Cadia.Mines[target].mineral).Name+"   •   Sol tık / Boşluk   "+hits[target]+"/3";
+                if(Hitched)return $"Yük arabası    •    {Mine.cart.items.Count*3} / 60 kg    •    J   Bırak";
+                if(target>=0 && Mine.Life==0)return "Kazma kırık    •    Z   Değiştir";
+                if(target>=0)return $"{Catalog.Get(Cadia.Mines[target].mineral).Name}   %{Assay(target)/30}    •    Sol tık   {hits[target]}/3";
+                if(Underground>=0)return Position.z<=3.25f?"R   Çıkış     •     B   Sandık":Cadia.Names[Gallery.Waypoint(Underground)]+"    /    Galeri";
+                if(Entrance()>=0)return "R   Galeriye gir     •     B   Sandık";
                 if(Door) return "R   Atölyeye gir     •     Doğuda pazar";
                 return District();
             }

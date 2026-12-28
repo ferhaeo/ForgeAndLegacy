@@ -27,7 +27,7 @@ namespace ForgeAndLegacy
         public void Begin()
         {
             if(portraitIndex>=0)ShowPortrait(-1);
-            intro=false;SetMenu(false);Aim();Sound("Ring",.2f);
+            intro=false;ShowSmith(false,true);SetMenu(false);Aim();Sound("Ring",.2f);
         }
         void SetMenu(bool active)
         {
@@ -96,19 +96,27 @@ namespace ForgeAndLegacy
             if(Btn(x,y+450,144,"Karakterler")) ShowPortrait(0);
             if(Btn(x+152,y+450,144,"Vadi turu"))StartTour();
             if(Btn(x,y+499,296,"Çıkış")) Application.Quit();
-            Label(x,height-51,420,"PRE-ALPHA     /     0.5.0",muted,14,true);
+            Label(x,height-51,420,"PRE-ALPHA     /     0.5.1",muted,14,true);
         }
         void Destination(float width)
         {
             if(Isometric || !captured)return;
             Vector3 goal;float meters=-1;
             string title;
-            if(Outside)
+            if(Underground>=0)
+            { goal=Gallery.Origin(Underground);title="Çıkış"; }
+            else if(Outside)
             {
                 if(target>=0 || headingIndex<0 || (headingIndex==0 && Door))return;
-                meters=Road(headingIndex);
-                var pt=tracing[1];
-                goal=Cadia.Point(pt.x,0,pt.y); title=Cadia.Names[headingIndex];
+                int mine=headingIndex switch {2=>0,3=>1,9=>2,_=>-1};
+                if(mine>=0 && Range(headingIndex)<16)
+                {goal=Mouth(mine);title="Galeri girişi";}
+                else
+                {
+                    meters=Road(headingIndex);
+                    var pt=tracing[1];
+                    goal=Cadia.Point(pt.x,0,pt.y);title=Cadia.Names[headingIndex];
+                }
             }
             else if(Journey.stage==Stage.Tongs || Journey.stage==Stage.Anvil)
             {goal=new Vector3(-.68f,0,.22f);title="Örs";}
@@ -184,7 +192,8 @@ namespace ForgeAndLegacy
             else if(Journey.stage==Stage.Empty && !Isometric && Ores.Pickup(Position)!="" && bag.Count==0)
                 guide=Ores.Pickup(Position)+(Door?"      /      R   Keşfe çık":"");
             if(AtStool && captured && Journey.stage==Stage.Empty)guide=Guide();
-            if(Ores.Forge.State==HeatState.Smelting) guide=$"Ocak    /    Eritme   {Ores.Forge.Remaining:0.0} sn";
+            if(Ores.AtForge(Position) && Ores.Forge.State==HeatState.Smelting)
+                guide=$"{Ores.Forge.Temperature} °C   •   {Ores.Forge.Remaining:0.0} sn    V  Körük {Ores.Forge.Air}/5    X  İptal";
             Panel(x,y,492,70,ink);
             Panel(x+12,y,468,1,rule);Gem(x+246,y,7,gold);
             Label(x,y+8,492,guide,linen,20,false,TextAnchor.MiddleCenter);
@@ -197,8 +206,10 @@ namespace ForgeAndLegacy
             else
             {
                 string detail=Time.unscaledTime<noticeTime ? notice : Ores.Message;
-                if(detail=="") detail=Outside?"N   Hedef     /     M   Yolculuk     /     Shift   Koş":
-                    Isometric?"F5   Kaydet     /     F9   Yükle": "WASD   Yürü     /     Tab   Yönetim     /     Esc   Fare";
+                if(detail=="" && Outside && Underground<0 && Range(0)<6 && !CartNear)
+                    detail="B   Madencilik    /    J   Arabaya yaklaş";
+                if(detail=="" && Outside)detail=$"Z   Kazma {Mine.active+1}   {Mine.Life}/{Mine.Capacity}    •    B   Yük    •    "+(Underground>=0?"M   Harita":Hitched?"J   Bırak":CartNear?"J   Arabayı çek":"M   Harita");
+                if(detail=="") detail=Isometric?"F5   Kaydet     /     F9   Yükle": "WASD   Yürü     /     Tab   Yönetim     /     Esc   Fare";
                 Label(x,y+40,492,detail,gold,16,false,TextAnchor.MiddleCenter);
             }
         }

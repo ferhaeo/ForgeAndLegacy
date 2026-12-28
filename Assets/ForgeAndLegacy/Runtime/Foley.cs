@@ -45,9 +45,9 @@ namespace ForgeAndLegacy
         public void Effects(float dt)
         {
             hearthLoop.volume=Outside?0:Mathf.Clamp(.41f-Vector3.Distance(Position,new Vector3(0,0,2.4f))*.054f,.05f,.37f);
-            outdoorLoop.volume=Outside?.2f:.024f;
-            waterLoop.volume=Mathf.MoveTowards(waterLoop.volume,Outside?room.StreamVolume(view.transform.position):0,dt*.28f);
-            birds.volume=room.Daylight*(Outside?.13f:.039f);
+            outdoorLoop.volume=Underground>=0?.032f:Outside?.2f:.024f;
+            waterLoop.volume=Mathf.MoveTowards(waterLoop.volume,Outside && Underground<0?room.StreamVolume(view.transform.position):0,dt*.28f);
+            birds.volume=Underground>=0?0:room.Daylight*(Outside?.13f:.039f);
             if(Time.time<pumpUntil && Time.time>=nextSigh && !Outside)
             {
                 Sound("Bellows",.24f);

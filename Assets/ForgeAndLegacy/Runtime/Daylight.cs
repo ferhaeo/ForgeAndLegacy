@@ -8,6 +8,7 @@ namespace ForgeAndLegacy
     public sealed partial class WorkshopArt
     {
         Light sun,fill,doorlight;
+        Transform eyePoint;
         readonly List<Light> wickLights=new();
         readonly List<Transform> lanterns=new();
         Transform dustBox;
@@ -57,6 +58,7 @@ namespace ForgeAndLegacy
         void Lamps(Camera cam)
         {
 
+            eyePoint=cam.transform;
             cam.GetUniversalAdditionalCameraData().requiresDepthTexture=true;
             foreach(var light in Object.FindObjectsByType<Light>())
                 if(light.type==LightType.Directional){sun=light;break;}
@@ -117,11 +119,22 @@ namespace ForgeAndLegacy
             bool shafts=!outside && !iso && daylight>.02f;
             if(dustBox.gameObject.activeSelf!=shafts)dustBox.gameObject.SetActive(shafts);
             sun.transform.rotation=Quaternion.LookRotation(outside ? U(-dir*1.15f,-.52f-1.1f*(1-dir*dir),-.53f) : U(-beamSlope.x,-beamSlope.y,-1),Vector3.up);
-            sun.intensity=outside?Mathf.Lerp(.23f,2.34f,daylight):iso?1.3f:Mathf.Lerp(.59f,5.9f,daylight);
+            sun.shadowStrength=outside?Mathf.Lerp(.70f,.79f,daylight):1;
+            sun.intensity=outside?Mathf.Lerp(.37f,2.49f,daylight):iso?1.3f:Mathf.Lerp(.59f,5.9f,daylight);
             sun.color=Color.Lerp(new Color(.46f,.61f,1),Color.Lerp(new Color(1,.93f,.81f),new Color(1,.7f,.395f),orange),daylight);
             var warm=Color.Lerp(new Color(.255f,.293f,.398f),new Color(.557f,.582f,.66f),daylight);
-            RenderSettings.ambientLight=outside?Color.Lerp(new Color(.14f,.18f,.28f),new Color(.69f,.762f,.82f),daylight):warm;
+            RenderSettings.ambientLight=outside?Color.Lerp(new Color(.235f,.297f,.398f),new Color(.86f,.906f,.98f),daylight):warm;
+            if(outside)
+            {
+                float distance=(eyePoint.position-Cadia.Point(-46,18,0)).magnitude;
+                RenderSettings.fogDensity=Mathf.Lerp(.0083f,.00151f,Mathf.SmoothStep(0,1,(distance-16f)/27f));
+            }
             if(outside)RenderSettings.fogColor=Color.Lerp(new Color(.055f,.086f,.15f),new Color(.59f,.674f,.72f),daylight);
+            for(int i=0;i<streetLights.Count;i++)
+            {
+                var lamp=streetLights[i];
+                lamp.intensity=Mathf.Lerp(6.8f,1.34f,daylight)*(.96f+.04f*Mathf.Sin(9*t+4*i));
+            }
             fill.intensity=4.6f+daylight*2.13f;
             doorlight.intensity=1.65f+daylight*3.5f;
             for(int i=0;i<candleCount;i++)

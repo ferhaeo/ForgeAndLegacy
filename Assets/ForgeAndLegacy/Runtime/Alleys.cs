@@ -59,11 +59,12 @@ namespace ForgeAndLegacy
         void StallFront(Yard y,float x,float z,float yaw,int variety)
         {
             y.At(x,17,z,yaw);
+            bool west=x < -20 && x > -58;
             Material fabric=variety%3==0?burgundy:variety%3==1?teal:straw;
             for(int i=0;i<9;i++)
             {
                 float u=(i-4.5f)*.69f;
-                var cloth=i%3==0?straw:fabric;
+                var cloth=west?Awning(variety,i):i%3==0?straw:fabric;
                 for(int j=0;j<5;j++)
                 {
                     Vector3 Fold(int k,float dx)
@@ -72,7 +73,21 @@ namespace ForgeAndLegacy
                         return U(u+dx,3.55f-.88f*t-.279f*Mathf.Sin(t*3.14159f)+.066f*Mathf.Sin(u+dx),2.89f*t);
                     }
                     y.Q(cloth,Fold(j,0),Fold(j,.69f),Fold(j+1,.69f),Fold(j+1,0));
-                    if(j==4)y.Q(cloth,Fold(5,0),Fold(5,.69f),Fold(5,.68f)+U(0,-.31f,.09f),Fold(5,0)+U(0,-.32f,.09f));
+                    if(west && j==4)
+                    {
+                        var binding=Surface("Linen",variety==1?"A44126":"D4A14E",.14f);
+                        Vector3 Skirt(int k,float v)
+                        {
+                            float sag=.049f*Mathf.Sin(k*Mathf.PI/7);
+                            return Fold(5,k*.69f/7)+U(0,-v*(.243f+sag),.074f*v);
+                        }
+                        for(int k=0;k<7;k++)
+                        {
+                            y.Q(cloth,Skirt(k,0),Skirt(k+1,0),Skirt(k+1,.89f),Skirt(k,.89f));
+                            y.Q(binding,Skirt(k,.89f),Skirt(k+1,.89f),Skirt(k+1,1),Skirt(k,1));
+                        }
+                    }
+                    else if(j==4)y.Q(cloth,Fold(5,0),Fold(5,.69f),Fold(5,.68f)+U(0,-.31f,.09f),Fold(5,0)+U(0,-.32f,.09f));
                 }
             }
             y.Box(joist,0,2.63f,2.81f,6.48f,.115f,.135f);
@@ -84,6 +99,11 @@ namespace ForgeAndLegacy
             }
             y.Box(joist,0,.49f,1.75f,4.86f,.94f,1.26f,true);
             y.Box(board,0,.991f,1.75f,5.17f,.136f,1.42f);
+            if(west)
+            {
+                DressCounter(y,variety);
+                return;
+            }
             for(int i=-2;i<=2;i++)
             {
                 if(variety%2==1)
@@ -113,7 +133,7 @@ namespace ForgeAndLegacy
             var text=label.gameObject.AddComponent<TextMesh>();
             text.fontSize=68;text.characterSize=.051f;
             text.color=new Color(1,.86f,.57f);
-            text.anchor=TextAnchor.MiddleCenter;text.text=legend;
+            text.anchor=TextAnchor.MiddleCenter;text.text=legend;Ink(text);
         }
         void Dusk(float daylight)
         {
@@ -164,6 +184,7 @@ namespace ForgeAndLegacy
             }
             PostLamp(y,-62.55f,-5.61f,0,false);
             StallFront(y,-48.76f,-5.66f,0,1);
+            StallFront(y,-48.9f,5.66f,180,2);
             StallFront(y,-38.55f,5.66f,180,3);
             StallFront(y,-28.63f,-5.68f,0,0);
             StallFront(y,28.67f,5.76f,180,2);

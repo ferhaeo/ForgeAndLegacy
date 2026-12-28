@@ -122,6 +122,7 @@ namespace ForgeAndLegacy
             }
             Workstations(fixtures,irons);
             Scatter(small);
+            MerchantsTray(fixtures,irons);
             Batch(fixtures);Batch(irons);Batch(small);
         }
         void Vessel(Transform t,float scale,int type)

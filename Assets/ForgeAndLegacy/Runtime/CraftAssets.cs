@@ -20,7 +20,7 @@ namespace ForgeAndLegacy
             mat.SetFloat("_Smoothness",shine);mat.SetFloat("_Metallic",Mathf.Clamp01(metal));
             if(tex!="")
             {
-                mat.mainTexture=Resources.Load<Texture2D>("Cadia/"+tex+(tex.StartsWith("P")?"":"Map"));
+                mat.mainTexture=Resources.Load<Texture2D>("Cadia/"+tex+(tex.Length>1 && tex[0]=='P' && char.IsDigit(tex[1])?"":"Map"));
                 mat.mainTextureScale=Vector2.one*tiles;
                 var normal=Resources.Load<Texture2D>("Cadia/"+tex+"Normal");
                 if(normal)
@@ -29,7 +29,7 @@ namespace ForgeAndLegacy
                     mat.SetFloat("_BumpScale",.85f);
                 }
             }
-            if(tex.StartsWith("Fern")||tex=="Hair"||tex=="Brows")
+            if(tex=="Bush0" || tex=="Foliage0" || tex.StartsWith("Fern")||tex.StartsWith("Hair",System.StringComparison.Ordinal)||tex=="Brows")
             {
                 mat.EnableKeyword("_ALPHATEST_ON");mat.SetFloat("_AlphaClip",1);
                 mat.SetFloat("_Cutoff",.33f);mat.renderQueue=2450;
@@ -59,7 +59,8 @@ namespace ForgeAndLegacy
                     pos[i].x*=shrink; pos[i].z*=shrink;
                 }
             var mesh=new Mesh{name=id,indexFormat=IndexFormat.UInt32,vertices=pos,uv=uv,triangles=tri};
-            mesh.RecalculateNormals();mesh.RecalculateTangents();
+            mesh.RecalculateNormals();
+            if(!id.StartsWith("PlaneTree",System.StringComparison.Ordinal))mesh.RecalculateTangents();
             if(morph>0)
             {
                 var baseNormals=mesh.normals;
@@ -97,13 +98,43 @@ namespace ForgeAndLegacy
             }
             return t;
         }
+        // Branches and bark are also two-sided. All three parts use the
+        // bounded diffuse pass, which doesn't need a tangent frame.
+        Material StreetTreeSurface(string asset,bool foliage)
+        {
+            string key=asset+" canopy";
+            if(paints.TryGetValue(key,out var cached))return cached;
+            var mat=new Material(Resources.Load<Shader>("Cadia/Canopy")){name=key};
+            mat.SetFloat("_StreetTree",1f);
+            mat.SetTexture(foliage?"_Leaves":"_Bark",Resources.Load<Texture2D>("Cadia/"+asset+"Map"));
+            var mesh=Read(asset);
+            // Alpha selects leaf cutout + wind. Wood stays fixed, including in shadow passes.
+            var colors=new Color32[mesh.vertexCount];
+            var tint=foliage?new Color32(217,231,189,44):new Color32(238,224,205,0);
+            System.Array.Fill(colors,tint);
+            mesh.colors32=colors;
+            paints.Add(key,mat);
+            return mat;
+        }
         Transform Prop(string id,Transform holder,Vector3 point,float scale,Vector3 rotation=default,int count=1)
         {
             var t=Group(id,point,holder);
             for(int i=0;i<count;i++)
             {
                 string asset=id+(id=="Knife"?1:i);
-                Shape(t,asset,Read(asset),Surface(asset,"FFFFFF",id=="Knife"?.53f:.24f,id=="Knife"?.55f:.09f),Vector3.zero);
+                // Keep the same surface and silhouette at a scale-appropriate cost.
+                string geometry=id=="Rock"?(scale<.6f?"RockChip":scale<3?"RockOre":"RockCrag"):asset;
+                var finish=id switch
+                {
+                    "PlaneTree"=>StreetTreeSurface(asset,i==1),
+                    "Pitcher"=>Surface(asset,"CF9258",.39f,.45f),
+                    "Jug"=>Surface(asset,"BE7548",.28f),
+                    "Vase"=>Surface(asset,"806146",.27f),
+                    "Mace" or "Dagger"=>Surface(asset,"FDE0C3",.46f,.37f),
+                    "Knife"=>Surface(asset,"FFFFFF",.53f,.55f),
+                    _=>Surface(asset,"FFFFFF",.24f,.09f)
+                };
+                Shape(t,asset,Read(geometry),finish,Vector3.zero);
             }
             t.localScale=Vector3.one*scale;t.localEulerAngles=rotation;
             return t;

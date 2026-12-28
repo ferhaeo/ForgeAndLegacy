@@ -101,6 +101,17 @@ namespace ForgeAndLegacy
             y.Box(joist,x,baseY+.174f,z+.124f,wide,.071f,.048f);
             y.Box(joist,x,baseY-.76f,z,wide+.42f,.12f,.58f);
             if(!shutter)return;
+            if(y.pos.x < -22 && y.pos.x > -65 && Mathf.Abs(y.pos.z)<12)
+            {
+                for(int i=-5;i<=5;i++)
+                {
+                    float t=i*.235f;
+                    float lo=Mathf.Max(-wide*.48f,-.61f-t),hi=Mathf.Min(wide*.48f,.61f-t);
+                    if(hi<=lo)continue;
+                    for(int side=-1;side<=1;side+=2)
+                        y.Beam(ironBand,U(x+lo,baseY+side*(lo+t),z+.116f),U(x+hi,baseY+side*(hi+t),z+.116f),.018f);
+                }
+            }
             for(int s=-1;s<=1;s+=2)
             {
                 float u=x+s*wide*.81f;
@@ -116,7 +127,17 @@ namespace ForgeAndLegacy
             float h=levels*2.82f+PickRange(.07f,.63f),rise=d*PickRange(.32f,.59f);
             Material tiles=smith || valleySeed.Next(7)==0?slate:redTile;
             Material lime=valleySeed.Next(3)==0?ashlar:render;
-            y.Box(foundation,0,.72f,0,w,4.36f,d,true);
+            bool west=x < -22 && x > -65 && Mathf.Abs(z)<12;
+            var lower=foundation;
+            if(west)
+            {
+                int house=Mathf.RoundToInt((-x-28)/10)+(z>0?1:0);
+                lower=house%3==0?Surface("Brick","E1BFA8",.13f,0,.36f):house%3==2?
+                    Surface("Render","D9AD88",.145f,0,.34f):foundation;
+                lime=Surface("Render",house%3==1?"E0B792":house%3==2?"FAE2BA":"D1CEBD",.143f,0,.36f);
+                WestFront(y,a,b,house,smith);
+            }
+            y.Box(lower,0,.72f,0,w,4.36f,d,true);
             if(levels>1)y.Box(lime,0,(h+2.9f)*.5f,0,w+.4f,h-2.9f,d+.4f);
             y.Box(joist,0,2.87f,0,w+.57f,.26f,d+.58f);
             y.Box(ashlar,0,.26f,0,w+.28f,.52f,d+.26f);
@@ -155,17 +176,17 @@ namespace ForgeAndLegacy
             }
             y.Box(tiles,0,h+rise,0,w+1.54f,.22f,.32f);
             y.Box(joist,0,1.23f,b+.1f,1.72f,2.48f,.35f);
-            y.Box(board,0,1.07f,b+.267f,1.38f,2.18f,.1f);
+            if(!west)y.Box(board,0,1.07f,b+.267f,1.38f,2.18f,.1f);
             for(int i=-1;i<=1;i+=2)
             {
-                y.Box(ironBand,0,1.08f+i*.77f,b+.325f,1.38f,.095f,.046f);
+                if(!west)y.Box(ironBand,0,1.08f+i*.77f,b+.325f,1.38f,.095f,.046f);
                 y.Box(joist,i*.823f,1.26f,b+.25f,.19f,2.55f,.3f);
                 Window(y,i*a*.63f,1.6f,b+.043f,1.08f,true);
                 y.Beam(joist,U(i*1.07f,2.09f,b),U(i*1.07f,2.67f,b+1.02f),.124f);
             }
             y.Q(tiles,U(-1.45f,2.62f,b+1.28f),U(1.45f,2.62f,b+1.28f),U(1.45f,3.02f,b),U(-1.45f,3.02f,b));
             y.Box(joist,0,2.61f,b+1.28f,2.97f,.11f,.149f);
-            y.Box(ironBand,.47f,1,b+.36f,.128f,.19f,.12f);
+            if(!west)y.Box(ironBand,.47f,1,b+.36f,.128f,.19f,.12f);
             float chimneyX=a*.58f,flue=smith?1.65f:.83f;
             y.Box(foundation,chimneyX,h+rise*.46f,-.86f,flue,rise+3,flue);
             y.Box(ashlar,chimneyX,h+rise*.96f+1.52f,-.86f,flue+.25f,.27f,flue+.25f);

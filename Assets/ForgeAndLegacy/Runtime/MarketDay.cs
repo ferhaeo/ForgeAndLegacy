@@ -14,46 +14,133 @@ namespace ForgeAndLegacy
             public int role;
         }
         readonly List<Citizen> townfolk=new();
+        // Each sculpt appears twice with different skin and grooming.
+        static readonly string[] TownSkins={"Skin","Tanner","Carver","Elder","Freckles"};
+        static readonly (int face,int skin,bool beard,string tint,string hair)[] TownLooks={
+            (0,0,true, "FBE5CF","493125"), (4,4,false,"FFF1DB","853F20"),
+            (2,2,true, "FFEDDA","302021"), (3,3,true, "FFE7D7","BAAD9E"),
+            (7,0,false,"DDB69A","271E16"), (1,4,true, "E7C7A6","674F3D"),
+            (6,2,false,"E7C6B3","201B18"), (8,4,true, "FFE8CD","7D4D2D"),
+            (9,3,false,"FFECDF","BBB1A9"), (5,0,true, "DAB9A4","372318"),
+            (10,0,false,"FCE1D2","4B2F1B"),
+            (2,4,false,"F2D6BE","A46638"), (6,0,true, "E7C8AE","5D3E32"),
+            (9,1,true, "D8AE8F","3F342E"), (0,3,false,"ECD7C3","8A8179"),
+            (4,0,true, "FADBBD","543217"), (3,2,false,"F7D5BC","564940"),
+            (8,3,false,"FBDFBD","997E67"), (7,4,true, "E6BE99","8C5538"),
+            (1,3,false,"F6E6D7","ADA097"), (10,2,true,"FFE7D2","282321"),
+            (5,4,false,"FFEDDE","53392A")
+        };
+
         void MarketDay(Transform land)
         {
             // Reuse the fitted clothes, hands and heads. No additional avatar or animator.
             string[] cloth={"902E24","B5926C","C48037","609592","73804F","ADB2B1","668AAF","B2755F","725668"};
-            string[] hair={"31271D","583927","836343","B0A596","633423"};
-            string[] skinColors={"E8BFAB","CF9C77","F3DCC4","C39379"};
-            void Person(float x,float z,float angle,float dx=0,float dz=0)
+            void Person(float x,float z,float angle,float dx=0,float dz=0,int dress=-1,bool merchant=false)
             {
                 int i=townfolk.Count;
-                var anchor=Group("Cadialı",U(x,17,z),land);
+                bool gown=dress>=0;
+                var anchor=Group(merchant?"Usta":gown?"Pazarcı":"Cadialı",U(x,17,z),land);
                 var joints=Skeleton(anchor,true);
-                var jacket=Surface("P7",cloth[(7*i+3)%cloth.Length],.16f,0,7);
+                var jacket=Surface(i%2==0?"Linen":"Wool",cloth[(7*i+3)%cloth.Length],.16f,0,5);
+                if(gown)jacket=Surface("Linen",dress%2==0?"FFE7BC":"D6BF9B",.13f,0,4);
                 var belt=Surface("P4","77533A",.28f);
                 var pants=Surface("P7",i%2==0?"584F45":"765743",.19f,0,6);
-                Tailor(anchor,joints,"FieldCoat",jacket);
-                Tailor(anchor,joints,"Breeches",pants);
+                Tailor(anchor,joints,gown?"LinenBlouse":"FieldCoat",jacket);
+                if(gown)
+                {
+                    var dye=dress switch {0=>"943D34",1=>"335963",2=>"5D6848",_=>"663653"};
+                    Tailor(anchor,joints,"FullSkirt",Surface("Wool",dye,.14f,0,3));
+                    jacket=Surface("P4",dress%2==1?"603B27":"6C3221",.2f);
+                }
+                else Tailor(anchor,joints,"Breeches",pants);
                 var hips=joints[0];
-                Form(hips,jacket,Vector3.zero,new[]{
+                if(gown)
+                {
+                    Form(hips,jacket,Vector3.zero,new[]{
+                        R(-.043f,.207f,.157f,0,.02f),R(.07f,.187f,.148f,0,.02f),
+                        R(.18f,.185f,.158f,0,.017f),R(.224f,.194f,.168f,0,.014f)},32);
+                    for(int row=0;row<4;row++)
+                    {
+                        float at=.079f+row*.032f;
+                        for(int side=-1;side<=1;side+=2)
+                            Rod(hips,U(-side*.031f,at,.17f+row*.004f),U(side*.031f,at+.031f,.175f+row*.004f),.004f,bronze);
+                    }
+                }
+                else Form(hips,jacket,Vector3.zero,new[]{
                     R(-.211f,.244f,.178f,.004f,.017f),R(-.151f,.231f,.171f,.002f,.017f),
                     R(.043f,.205f,.159f,0,.016f),R(.071f,.192f,.147f,0,.018f)},24,.91f,.016f);
                 Band(hips,belt,U(0,.043f,.018f),.086f,.214f,.171f);
                 Band(hips,bronze,U(0,.043f,.196f),.061f,.046f,.014f);
                 var head=joints[4];
                 var offset=U(0,-1.542f,-.023f);
-                var skinMat=Surface("Skin",skinColors[i%4],.18f);
-                var brown=hair[i%hair.Length];
-                Shape(head,"Yüz",Read(i%2==0?"ErenFace":"Head"),skinMat,offset);
-                Shape(head,"Göz",Read("Eyes"),Surface("Eyes","FFFFFF",.49f),offset);
+                var look=TownLooks[i%TownLooks.Length];
+                if(merchant)
+                {
+                    look=i==26?(3,0,true,"E1BDA1","74543D"):(1,2,true,"FFF1E4","3D2723");
+                    var apron=Surface("P4",i==26?"915F44":"815741",.24f);
+                    var harness=Group("Önlük",Vector3.zero,joints[2]);
+                    Panel(harness,"Deri",apron,18,9,(u,v)=>
+                    {
+                        float x=u*2-1;
+                        return U(x*(.176f-.066f*v),-.227f+.321f*v,.209f-.047f*x*x-.012f*v+.004f*Mathf.Cos(13*x));
+                    });
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        Rod(harness,U(.093f*side,.078f,.18f),U(.123f*side,.213f,.035f),.015f,apron);
+                        Band(harness,bronze,U(.09f*side,.073f,.177f),.012f,.012f,.011f);
+                    }
+                }
+                var sculpt=look.face.ToString("D2",System.Globalization.CultureInfo.InvariantCulture);
+                var skinMat=Surface(TownSkins[look.skin],look.tint,.18f);
+                if(gown)skinMat=Surface("Matron",dress==1?"E4B99E":"FFE4CC",.19f);
+                var brown=gown?(dress switch {0=>"A56341",1=>"6D4632",2=>"895631",_=>"3B2721"}):look.hair;
+                Shape(head,"Yüz",Read(gown?"Matron"+(dress%2):"TownFace"+sculpt),skinMat,offset);
+                string eyes=look.skin==2 ? "Eyes" : (i%5) switch {1=>"greenIris",2=>"bluegreenIris",_=>"Eyes"};
+                Shape(head,"Göz",Read("Eyes"),Surface(eyes,eyes=="Eyes" ? "F6EDE7" : "BFA592",.32f),offset);
                 Shape(head,"Kaş",Read("Brows"),Surface("Brows",brown,.1f),offset);
-                Shape(head,"Saç",Read("Hair"),Surface("Hair",brown,.21f),offset+Vector3.down*.006f);
-                if(i%3==0)Shape(head,"Sakal",Read("Master"),Surface("P4",brown,.15f),offset);
-                if(i%4!=1)
+                // Reserve the loose hairstyles for uncovered heads.
+                string cut=i switch {5=>"HairCrop",9=>"HairLayer",17=>"HairTie",21=>"HairCrop",_=>"Hair"};
+                if(gown)cut=dress switch {2=>"HairBraid",1=>"HairBob",_=>"HairTie"};
+                Shape(head,"Saç",Read(cut),Surface(cut,brown,.15f),offset+Vector3.up*.0015f);
+                if(gown)
+                {
+                    var wool=Surface("Wool",dress switch{0=>"9D3026",1=>"365769",2=>"46553B",_=>"754335"},.11f,0,2.6f);
+                    var shoulder=Group("Omuz şalı",Vector3.zero,joints[2]);
+                    Vector3 Scarf(float u,float v)
+                    {
+                        float theta=(u-.5f)*Mathf.PI*2;
+                        float d=Mathf.Cos(theta),side=Mathf.Sin(theta);
+                        float fold=.005f*Mathf.Cos(v*23+Mathf.Sin(theta*5))+.003f*Mathf.Sin(13*theta);
+                        float width=.318f-.224f*Mathf.Pow(v,3.4f);
+                        float drop=.125f*Mathf.Pow(Mathf.Abs(d),2.3f);
+                        float height=.079f+.164f*v-drop*(1-v)-.050f*v*Mathf.Max(d,0);
+                        return U((width+fold)*side,height+fold,.016f+d*(.208f-.112f*v*v*v+fold));
+                    }
+                    Panel(shoulder,"Keten yaka",wool,54,22,Scarf);
+                    Panel(shoulder,"Kenar",Surface("Linen","E5AB55",.18f),42,1,(u,v)=>
+                    {
+                        var p=Scarf(u,.061f+v*.037f);
+                        return p+U(p.x,0,p.z).normalized*.004f;
+                    });
+                    Band(joints[3],wool,U(0,-.023f,0),.067f,.095f,.103f);
+                    Panel(shoulder,"Biye",Surface("P4","EEAF60",.2f),42,2,(u,v)=>
+                    {
+                        var p=Scarf(u,.646f+v*.051f);
+                        return p+U(p.x,0,p.z).normalized*.009f;
+                    });
+                    Band(shoulder,bronze,U(-.037f,.043f,.217f),.015f,.022f,.022f).localRotation=Quaternion.Euler(90,0,0);
+                }
+                else Band(joints[3],jacket,U(0,-.008f,-.003f),.050f,.092f,.083f);
+                if(!gown && look.beard)Shape(head,"Sakal",Read("Whiskers"+sculpt),Surface("P4",brown,.15f),offset);
+                if(!gown && i%4!=1 && i%3!=1)
                 {
                     var cap=i%2==1?belt:jacket;
-                    Form(head,cap,U(0,.222f,-.02f),new[]{R(-.032f,.128f,.144f),R(.007f,.142f,.164f),
-                        R(.05f,.129f,.146f),R(.106f,.11f,.126f,.03f),R(.136f,0,0,.048f)},24,.98f,.019f);
-                    Band(head,belt,U(0,.221f,-.02f),.037f,.143f,.166f);
-                    if(i%4==0)Band(head,cap,U(0,.211f,-.02f),.017f,.234f,.26f);
+                    Form(head,cap,U(0,.157f,.030f),new[]{R(-.030f,.086f,.112f),R(.007f,.097f,.119f),
+                        R(.049f,.080f,.101f),R(.079f,.058f,.072f,.012f),R(.092f,0,0,.026f)},24,.98f,.019f);
+                    Band(head,belt,U(0,.144f,.03f),.034f,.097f,.119f);
+                    if(i%4==0)Band(head,cap,U(0,.134f,.033f),.013f,.148f,.173f);
                 }
-                if(i%3==1)HoodAndMantle(Group("Yaka",U(0,-.281f,0),joints[2]),head,jacket,belt,bronze);
+                if(!gown && !merchant && i%3==1)HoodAndMantle(Group("Yaka",U(0,-.281f,0),joints[2]),head,jacket,belt,bronze);
                 for(int n=0;n<2;n++)
                 {
                     int k=5+8*n;
@@ -68,6 +155,7 @@ namespace ForgeAndLegacy
                 anchor.localRotation=Quaternion.Euler(0,angle,0);
                 float tall=PickRange(.91f,1.052f);
                 anchor.localScale=U(PickRange(.92f,1.18f),tall,tall);
+                if(gown)anchor.localScale=U(.858f+.022f*dress,.975f+.009f*dress,.964f);
                 var person=new Citizen{root=anchor,joints=joints,a=anchor.localPosition,b=anchor.localPosition+U(dx,0,dz),
                     start=PickRange(0,90),pace=PickRange(.82f,1.18f),role=i};
                 townfolk.Add(person);
@@ -79,8 +167,8 @@ namespace ForgeAndLegacy
             Person(-50.3f,2.31f,0);
             Person(-47.5f,-2.18f,180);
             Person(-40.4f,2.36f,0);
-            Person(-30.2f,-2.36f,180);
-            Person(-31.7f,-2.08f,155);
+            Person(-28.19f,-2.287f,194);
+            Person(-32.004f,-2.19f,112);
             Person(-21,1.8f,90,16);
             Person(-14.32f,7,270);
             Person(-14.2f,-7.51f,266);
@@ -91,6 +179,12 @@ namespace ForgeAndLegacy
             Person(-1.06f,-17,180,0,-61);Person(1.59f,12,0,0,39);
             Person(11.37f,-8,180);Person(10.84f,-9.4f,25);
             Person(8.6f,1.37f,90,57);Person(5.28f,-1.58f,90,46);
+            Person(-48.386f,-4.916f,4,dress:0);
+            Person(-38.47f,4.96f,176,dress:1);
+            Person(-53.8f,1.45f,90,21.05f,dress:2);
+            Person(-30.95f,-2.064f,163,dress:3);
+            Person(-28.341f,-4.976f,-6,merchant:true);
+            Person(-49.46f,4.918f,191,merchant:true);
         }
         void Shoppers(Vector3 eye)
         {
@@ -100,7 +194,7 @@ namespace ForgeAndLegacy
                 float tick=person.start+Time.time*person.pace;
                 var route=person.b-person.a;
                 float len=route.magnitude;
-                float step=0;
+                float cycle=0,moving=0;
                 if(len>0)
                 {
                     float span=Mathf.Repeat(tick,2*(len+2));
@@ -109,34 +203,15 @@ namespace ForgeAndLegacy
                     t.localPosition=Vector3.Lerp(person.a,person.b,back?1-at/len:at/len);
                     float turn=Mathf.SmoothStep(0,180,Mathf.Clamp01((span%(len+2)-len)*.73f));
                     t.localRotation=Quaternion.LookRotation(back?-route:route)*Quaternion.Euler(0,turn,0);
-                    if(at<len)step=Mathf.PI*at/.504f;
+                    cycle=at/(1.475f*t.localScale.z);
+                    moving=Mathf.SmoothStep(0,1,Mathf.Min(at,len-at)*2.9f);
                 }
                 float sq=(eye-t.position).sqrMagnitude;
                 bool show=sq<100*100 && Daylight>.13f;
                 if(show!=t.gameObject.activeSelf)t.gameObject.SetActive(show);
                 if(!show)continue;
-                var b=person.joints;
-                // Same stride and two-link leg solve as the workshop visitor.
-                float weight=Mathf.Sin(step),lean=Mathf.Sin(tick*1.71f);
-                b[0].localPosition=U(.014f*Mathf.Cos(step),.99f-.027f*weight*weight,.004f*lean);
-                b[2].localRotation=Quaternion.Euler(3+lean,weight*6,-2*weight);
-                b[4].localRotation=Quaternion.Euler(4+lean*4,15*Mathf.Sin(tick*.82f),0);
-                for(int j=0;j<2;j++)
-                {
-                    int k=5+8*j,s=j==0?-1:1;
-                    float phase=step+j*Mathf.PI;
-                    float stride=Mathf.Sin(phase);
-                    float lift=step>0?Mathf.Pow(Mathf.Max(0,Mathf.Cos(phase)),2)*.093f:0;
-                    float reach=stride*.198f;
-                    float length=.847f-.027f*weight*weight-lift;
-                    float knee=Mathf.Acos(Mathf.Clamp01(Mathf.Sqrt(reach*reach+length*length)/.854f));
-                    float bend=-Mathf.Atan2(reach,length)-knee;
-                    b[k+4].localRotation=Quaternion.Euler(Mathf.Rad2Deg*bend,0,0);
-                    b[k+5].localRotation=Quaternion.Euler(Mathf.Rad2Deg*knee*2,0,0);
-                    b[k+6].localRotation=Quaternion.Euler(-Mathf.Rad2Deg*(bend+knee*2)+lift*116,0,0);
-                    b[k+1].localRotation=Quaternion.Euler(24*stride-4+lean*2,-s*8,10*s);
-                    b[k+2].localRotation=Quaternion.Euler(-17-4*lean-(len==0&&j==1?21:0),0,-s*6);
-                }
+                if(sq>32*32 && ((Time.frameCount+person.role)&3)!=0)continue;
+                StreetMotion(person,tick,cycle,moving);
             }
         }
     }

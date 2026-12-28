@@ -102,6 +102,7 @@ foreach(var it in Catalog.All)
     Check(book.SupplyPlan(it.Id,account)==(planPrice>0) && account.Balance==2000-planPrice &&
         !book.SupplyPlan(it.Id,account),"restock once "+it.Id);
     foreach(var raw in Catalog.All)if(raw.Group==7)book.stock[(int)raw.Id]=missing[(int)raw.Id];
+    book.oreStock=Lots.Import(book.Count);
     void BuildOne(Ware part)
     {
         foreach(var input in Catalog.Get(part).Inputs)
@@ -150,6 +151,7 @@ foreach(var entry in Catalog.All)
     var raw=orders.Shortages(entry.Id,stages);
     int remaining=stages.Count;
     orders.stock=raw;
+    orders.oreStock=Lots.Import(orders.Count);
     while(remaining>0)
     {
         if(stages.Count!=remaining || !orders.Make(stages[0]))throw new Exception("stage "+entry.Id);
@@ -173,3 +175,67 @@ for(int day=1;day<=8;day++)
               floatCash.Balance==start+Ledger.Quote(id) && sales.Move(id,false),"daily premium "+day+"-"+slot);
     }
 }
+
+// 0.5.1 • assay, allocation, heat and loss
+var blend=new Lots();
+blend.items.Add(new Parcel(Ware.Iron,1050));
+blend.items.Add(new Parcel(Ware.Copper,1500));
+blend.items.Add(new Parcel(Ware.Iron,2701));
+Check(blend.Blend(Ware.Iron) && blend.Peek(Ware.Iron).grams==1875 &&
+    blend.Peek(Ware.Iron,1).grams==1876 && blend.Peek(Ware.Copper).grams==1500,"blend preserves odd gram");
+var refinery=new Refinery();
+int cast=0;
+long inputGrams=0;
+for(int i=0;i<500;i++)
+{
+    Ware mineral=Ware.Copper+i%4;
+    var parcel=new Parcel(mineral,900+(i*347)%2100);
+    int count=refinery.Process(parcel,i%6);
+    cast+=count;
+    inputGrams+=OreBag.PieceGrams;
+    long total=refinery.slag+refinery.loss+cast*2000L;
+    foreach(int grams in refinery.residue)total+=grams;
+    if(inputGrams!=total || !refinery.Valid())throw new Exception("mass imbalance "+i);
+}
+Check(cast>0,"500 assays conserve grams across four metals");
+int silverBefore=refinery.Remainder(Ware.Silver);
+Check(refinery.Process(new Parcel(Ware.Diamond,1500))==1 && refinery.cutGrams==1275 &&
+    refinery.Remainder(Ware.Silver)==silverBefore,"diamonds cut independently");
+var tools=new Mining();
+Check(tools.Wear() && tools.Life==35 && tools.durability[1]==18,"independent handles");
+tools.active=1;tools.durability[1]=1;
+Check(tools.Wear() && !tools.Wear() && tools.Repair(new Wallet()) && tools.Life==6,"no broken tool lockout");
+var workPurse=new Wallet();workPurse.Credit(20);
+Check(tools.Repair(workPurse) && tools.Life==18 && workPurse.Balance==16,"priced repair");
+var loaded=new OreBag();
+var pit=new Furnace();
+var ladle=new Refinery();
+Check(loaded.Pack(new Parcel(Ware.Iron,2700)) && pit.Start(loaded) && pit.Pump() && pit.Temperature>780,"pump changes heat");
+while(loaded.TakeCopper()){}
+Check(!pit.Cancel(loaded) && pit.Fine==2700,"cancel needs free space");
+loaded.SellCopper();
+Check(pit.Cancel(loaded) && !pit.Cancel(loaded) && loaded.Cargo.Peek(Ware.Iron).grams==2700,"cancel once");
+Check(pit.Start(loaded) && !pit.Start(loaded),"reserve exactly one ore");
+for(int i=0;i<5;i++)pit.Pump();
+Check(pit.Air==5 && !pit.Pump(),"bounded bellows boost");
+pit.Advance(6);
+ladle.residue[1]=1750;
+Check(!pit.Collect(loaded,ladle) && ladle.loss==0 && pit.State==HeatState.Ready,"hold two bars");
+loaded.SellCopper();
+Check(pit.Collect(loaded,ladle) && loaded.Ingots==2 && ladle.residue[1]==423 && !pit.Collect(loaded,ladle),"cast two bars once");
+var batch=new Ledger();
+var haul=new OreBag();
+haul.Pack(new Parcel(Ware.Iron,1200));haul.Pack(new Parcel(Ware.Iron,1500));
+Check(batch.Unload(haul) && batch.Valid() && batch.Shortages(Ware.Grip)[(int)Ware.Hide]==1,"deposit parcels");
+var workSteps=new System.Collections.Generic.List<Ware>();
+var bill=batch.Shortages(Ware.IronBar,workSteps);
+Check(bill[(int)Ware.Coal]==2 && workSteps.Count==2,"plan one additional bar from lean charges");
+bill=batch.Shortages(Ware.Guard,workSteps);
+Check(bill[(int)Ware.Coal]==2 && bill[(int)Ware.Iron]==0 && workSteps.Count==3,"planner accounts for lean ore");
+Check(batch.Move(Ware.Iron,true) && batch.oreShelf.Peek(Ware.Iron).grams==1200 && batch.Valid(),"shelf reserves exact assay");
+Check(batch.Buy(Ware.Coal,2,workPurse) && batch.Make(Ware.IronBar) && batch.Count(Ware.IronBar)==0 &&
+    batch.mill.residue[1]==1410 && !batch.Make(Ware.IronBar),"low yield cannot spend shelf");
+Check(batch.Move(Ware.Iron,false) && batch.Make(Ware.IronBar) && batch.Count(Ware.IronBar)==1 &&
+    batch.mill.residue[1]==538 && batch.Valid(),"residue carries to next cast");
+batch.stock[(int)Ware.Gold]=1;
+Check(!batch.Valid(),"unmatched raw counter rejected");

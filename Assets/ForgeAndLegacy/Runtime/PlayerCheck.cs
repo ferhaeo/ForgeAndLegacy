@@ -38,6 +38,14 @@ namespace ForgeAndLegacy
             Testing=true;
             Application.runInBackground=true;
             string output=Path.GetDirectoryName(Application.consoleLogPath);
+            if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-marketBench"))
+            {
+                yield return MarketBenchmark(output);yield break;
+            }
+            if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-baseline"))
+            {
+                yield return Baseline(output);yield break;
+            }
             intro=true;Capture(false);
             yield return new WaitForSecondsRealtime(1.5f);
             CaptureFrame(Path.Combine(output,"Title040.png"));

@@ -86,22 +86,7 @@ namespace ForgeAndLegacy
                     for(int k=0;k<3;k++)Prop("Cask",y.land,y.P(s*(.81f+k%2*1.22f),.52f,-j*(1.39f+k/2*1.22f)),1.17f,U(0,21*k,0));
                 }
             }
-            // Canvas is tensioned between the eaves above the west market lane.
-            y.At(0,17,0);
-            for(int i=0;i<6;i++)
-            {
-                float p=-54.5f+i*5.74f;
-                for(int j=0;j<14;j++)
-                {
-                    Vector3 Canvas(int k,float dx)
-                    {
-                        float z=k/14f;
-                        return U(p+dx+.67f*z,5.83f-.54f*Mathf.Sin(i)+.18f*dx-1.5f*Mathf.Sin(Mathf.PI*z),11.66f*z-5.86f);
-                    }
-                    y.Q(i==1||i==4?burgundy:straw,Canvas(j,0),Canvas(j,2.86f),Canvas(j+1,2.86f),Canvas(j+1,0));
-                    y.Beam(joist,Canvas(j,0),Canvas(j+1,0),.043f);
-                }
-            }
+            Canopies(y);
             y.Build("Bedesten");
         }
     }

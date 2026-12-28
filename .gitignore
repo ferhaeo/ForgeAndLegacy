@@ -12,3 +12,6 @@
 Tests/bin/
 Tests/obj/
 .env
+Tests/Performance/Olcum/
+Tests/Performance/Sonuclar.csv
+Tests/Performance/Kamera.csv

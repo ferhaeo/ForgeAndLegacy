@@ -9,6 +9,8 @@ namespace ForgeAndLegacy
     {
         public const int Limit=999;
         public int[] stock=new int[Catalog.All.Length], shelf=new int[Catalog.All.Length];
+        public Lots oreStock=new(),oreShelf=new();
+        public Refinery mill=new();
         public int pinned=-1;
         public long marketDay;
         public int fulfilled;
@@ -49,7 +51,7 @@ namespace ForgeAndLegacy
             for(int i=0;i<stock.Length;i++)
                 if(stock[i]<0 || stock[i]>Limit || shelf[i]<0 || shelf[i]>Limit-stock[i] ||
                    (shelf[i]>0 && Catalog.All[i].Supplied))return false;
-            return true;
+            return oreStock?.Matches(Count)==true && oreShelf?.Matches(Offered)==true && mill?.Valid()==true;
         }
         public bool Room(Ware id,int n=1)=>n>0 && n<=Limit-Count(id)-Offered(id);
         public bool Buy(Ware id,int n,Wallet purse)
@@ -64,6 +66,12 @@ namespace ForgeAndLegacy
         public bool Move(Ware id,bool display)
         {
             if(Catalog.Get(id).Supplied || (display?Count(id):Offered(id))==0)return false;
+            if(Parcel.IsOre(id))
+            {
+                var src=display?oreStock:oreShelf;
+                var dst=display?oreShelf:oreStock;
+                dst.items.Add(src.Pop(id));
+            }
             int amount=display?1:-1;
             stock[(int)id]-=amount;shelf[(int)id]+=amount;
             return true;
@@ -73,6 +81,7 @@ namespace ForgeAndLegacy
         {
             if(Offered(id)<=0 || Catalog.Get(id).Supplied)return false;
             if(receipts>long.MaxValue-price || purse.Balance>long.MaxValue-price || sold==long.MaxValue)return false;
+            if(Parcel.IsOre(id))oreShelf.Pop(id);
             shelf[(int)id]--; receipts+=price; sold++; purse.Credit(price);
             return true;
         }
@@ -80,6 +89,12 @@ namespace ForgeAndLegacy
         {
             var item=Catalog.Get(id);
             if(item.Inputs.Length==0 || !Room(id) || made==long.MaxValue)return false;
+            var ore=item.Inputs[0].Id;
+            if(Parcel.IsOre(ore))
+            {
+                var parcel=oreStock.Peek(ore);
+                if(!parcel.Valid || mill.Output(parcel)>1 && !Room(id,2))return false;
+            }
             foreach(var need in item.Inputs)if(Count(need.Id)<need.Units)return false;
             return true;
         }
@@ -87,7 +102,9 @@ namespace ForgeAndLegacy
         {
             if(!Ready(id))return false;
             foreach(var need in Catalog.Get(id).Inputs)stock[(int)need.Id]-=need.Units;
-            stock[(int)id]++;made++;
+            var ore=Catalog.Get(id).Inputs[0].Id;
+            stock[(int)id]+=Parcel.IsOre(ore)?mill.Process(oreStock.Pop(ore)):1;
+            made++;
             return true;
         }
         // Expand one more unit. Consume each available component at most once
@@ -96,16 +113,37 @@ namespace ForgeAndLegacy
         {
             steps?.Clear();
             int[] remaining=(int[])stock.Clone(), missing=new int[stock.Length];
+            int[] pool=(int[])mill.residue.Clone(),usedLots=new int[4];
             void Plan(Ware part,int quantity)
             {
                 int use=Math.Min(remaining[(int)part],quantity);
                 remaining[(int)part]-=use; quantity-=use;
                 if(quantity==0)return;
                 var inputs=Catalog.Get(part).Inputs;
+                if(inputs.Length>0 && Parcel.IsOre(inputs[0].Id) && inputs[0].Id!=Diamond)
+                {
+                    var ore=inputs[0].Id;
+                    int k=ore-Copper;
+                    pool[k]-=quantity*OreBag.IngotGrams;
+                    while(pool[k]<0)
+                    {
+                        var lot=oreStock.Peek(ore,usedLots[k]++);
+                        pool[k]+=(lot.Valid?lot:new Parcel(ore,Parcel.Legacy)).Yield();
+                        Plan(ore,1);Plan(Coal,1);steps?.Add(part);
+                    }
+                    return;
+                }
                 if(inputs.Length==0)missing[(int)part]+=quantity;
                 foreach(var n in inputs)Plan(n.Id,n.Units*quantity);
                 if(inputs.Length>0 && steps!=null)
                     for(int i=0;i<quantity;i++)steps.Add(part);
+            }
+            if(id>=CopperBar && id<=GoldBar)
+            {
+                // Request one additional bar, even if a prior casting is in stock.
+                remaining[(int)id]=0;
+                Plan(id,1);
+                return missing;
             }
             foreach(var input in Catalog.Get(id).Inputs)Plan(input.Id,input.Units);
             if(Catalog.Get(id).Inputs.Length>0)steps?.Add(id);
@@ -142,6 +180,7 @@ namespace ForgeAndLegacy
             }
             if(!any)return false;
             foreach(var id in Cargo)stock[(int)id]+=bag.Amount(id);
+            oreStock.items.AddRange(bag.Cargo.items);
             bag.Restore(0,0,0,bag.Workpiece);
             return true;
         }

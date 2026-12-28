@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "position": {
+    "x": 107,
+    "y": 5,
+    "z": 27
+  },
+  "yaw": 0.0,
+  "pitch": 19.05137825012207,
+  "energy": 100.0,
+  "iso": false,
+  "ore": 1,
+  "bars": 1,
+  "copper": 1,
+  "elapsed": 1218.0,
+  "remaining": 0.0,
+  "money": 205,
+  "rocks": [
+    {
+      "x": 106,
+      "y": 4,
+      "z": 29
+    }
+  ],
+  "ingots": [],
+  "craft": {
+    "stage": 0,
+    "heat": 0.0,
+    "beat": 0.0,
+    "strikes": 0,
+    "good": 0,
+    "sold": 1
+  },
+  "state": 0,
+  "hits": [
+    2,
+    1,
+    0,
+    2,
+    0,
+    0
+  ],
+  "returns": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ]
+}

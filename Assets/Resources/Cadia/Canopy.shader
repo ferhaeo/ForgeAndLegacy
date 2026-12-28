@@ -3,6 +3,7 @@ Shader "Cadia/Canopy"
     Properties {
         _Leaves("Branch",2D)="white"{}
         _Bark("Bark",2D)="white"{}
+        _StreetTree("Street tree",Float)=0
     }
     SubShader
     {
@@ -14,6 +15,7 @@ Shader "Cadia/Canopy"
         TEXTURE2D(_Leaves); SAMPLER(sampler_Leaves);
         TEXTURE2D(_Bark); SAMPLER(sampler_Bark);
         float _Daylight;
+        float _StreetTree;
         struct V {
             float4 p:POSITION; float2 uv:TEXCOORD0;float4 c:COLOR;float3 n:NORMAL;
             UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -27,7 +29,8 @@ Shader "Cadia/Canopy"
             UNITY_SETUP_INSTANCE_ID(v);
             F o;
             float3 ws=TransformObjectToWorld(v.p.xyz);
-            float3 axis=TransformObjectToWorldNormal(v.n);
+            float3 localN=dot(v.n,v.n)>1e-8 ? v.n : float3(0,1,0);
+            float3 axis=TransformObjectToWorldNormal(localN);
             float t=_Time.y*1.78+ws.x*.316+ws.z*.47;
             float sway=sin(t)*.045 + .023*sin(t*2.3+ws.y*1.4);
             ws.xz+=float2(1,.45)*sway*v.c.a*saturate(v.uv.y);
@@ -46,12 +49,21 @@ Shader "Cadia/Canopy"
             bool bark=f.c.a<.01;
             if(bark)tex=SAMPLE_TEXTURE2D(_Bark,sampler_Bark,f.uv);
             clip(tex.a-(bark?.001:.32));
-            float3 n=normalize(f.normalFog.xyz);
+            float3 n=SafeNormalize(f.normalFog.xyz);
             Light key=GetMainLight(TransformWorldToShadowCoord(f.ws));
             float cosine=dot(n,key.direction);
             float lum=bark?saturate(cosine):.42+.52*saturate(cosine)+.13*abs(cosine);
             float3 rgb=f.c.rgb*tex.rgb;
             float3 baseLight=lerp(float3(.065,.09,.14),float3(.41,.47,.6),_Daylight);
+            if (_StreetTree > .5)
+            {
+                float diffuse=bark ? .19+.75*saturate(cosine) : .39+.44*saturate(abs(cosine));
+                float3 light=baseLight+key.color*key.shadowAttenuation*diffuse;
+                float3 surface=max(MixFog(rgb*light,f.normalFog.w),0.0);
+                // Limit HDR peaks while preserving the texture hue.
+                float peak=max(surface.r,max(surface.g,surface.b));
+                return half4(surface*(.28 / max(.28,peak)),1);
+            }
             float3 view=normalize(_WorldSpaceCameraPos-f.ws);
             float rim=pow(saturate(dot(-view,key.direction)),4);
             float3 sun=key.color*key.shadowAttenuation*(lum+(bark?0:rim*.67));

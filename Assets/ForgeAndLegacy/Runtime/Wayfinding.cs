@@ -140,7 +140,7 @@ namespace ForgeAndLegacy
         Wayfinding graph;
         bool illustration;
         Texture2D survey;
-        Vector2 Here=>new(Position.x-Cadia.Origin,Position.z);
+        Vector2 Here=>Underground>=0?Cadia.Places[Gallery.Waypoint(Underground)]:new(Position.x-Cadia.Origin,Position.z);
         public float Road(int destination)
         {
             graph??=new Wayfinding();
@@ -180,6 +180,12 @@ namespace ForgeAndLegacy
                     Gem(a.x,a.y,active?18:14,known?new Color(.44f,.19f,.063f):ink);
                     Label(a.x-12,a.y-10,24,(i+1).ToString(),linen,13,false,TextAnchor.MiddleCenter);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none))selected=i;
+                }
+                var cart=Plot(new Vector2(Wagon.x-Cadia.Origin,Wagon.z));
+                if((cart-Plot(Here)).sqrMagnitude>18*18)
+                {
+                    Panel(cart.x-10,cart.y-10,20,20,ink);
+                    Label(cart.x-10,cart.y-11,20,"A",sage,15,true,TextAnchor.MiddleCenter);
                 }
                 Vector2 viewer=Plot(Here);
                 var compass=GUI.matrix;

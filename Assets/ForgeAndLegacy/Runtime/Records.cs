@@ -16,6 +16,13 @@ namespace ForgeAndLegacy
             public bool iso;
             public int ore,bars,copper,silver,gold,diamond;
             public Ledger ledger;
+            public Mining mine;
+            public Lots pack;
+            public int[] groundGrades;
+            public int fine,air;
+            public Vector3 wagon;
+            public Quaternion orientation;
+            public bool hitched;
             public double elapsed,remaining;
             public long money;
             public Vector3[] rocks,ingots;
@@ -25,12 +32,12 @@ namespace ForgeAndLegacy
             public double[] returns;
         }
         public bool Testing;
-        static string Slot(string name,int generation=3)
+        static string Slot(string name,int generation=4)
         {
             if(name!="auto" && name!="quick" && name!="slot1" && name!="slot2" && name!="slot3" && name!="test")
                 throw new ArgumentException();
             return name=="test" ? Path.GetFullPath("Logs/TestRun.json") :
-                Path.Combine(Application.persistentDataPath,"Cadia",generation==3?"Trade":generation==2?"Valley":"",name+".json");
+                Path.Combine(Application.persistentDataPath,"Cadia",generation==4?"Foundry":generation==3?"Trade":generation==2?"Valley":"",name+".json");
         }
         public bool Save(string name)
         {
@@ -38,7 +45,9 @@ namespace ForgeAndLegacy
             {
                 var bag=Ores.Bag;
                 var record=new Snapshot {
-                    version=3,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
+                    version=4,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
+                    fine=Ores.Forge.Fine,air=Ores.Forge.Air,wagon=Wagon,orientation=room.Handcart.rotation,
+                    hitched=Hitched,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
                     veins=Array.ConvertAll(Cadia.Mines,m=>m.id),discovered=discovered,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
                     ore=bag.Count,bars=bag.Ingots,copper=bag.Copper,elapsed=hud.Clock.Elapsed,
                     remaining=Ores.Forge.Remaining,state=Ores.Forge.State,money=hud.Purse.Balance,
@@ -57,7 +66,7 @@ namespace ForgeAndLegacy
         static Snapshot Read(string file)
         {
             var r=JsonUtility.FromJson<Snapshot>(File.ReadAllText(file));
-            if(r==null || (r.version!=1 && r.version!=2 && r.version!=3) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
+            if(r==null || (r.version<1 || r.version>4) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
                 r.returns==null || r.returns.Length!=r.hits.Length || r.rocks==null || r.ingots==null ||
                 !Enum.IsDefined(typeof(Stage),r.craft.stage) || r.money<0 || r.craft.strikes<0 ||
                 r.craft.strikes>5 || r.craft.good<0 || r.craft.good>r.craft.strikes ||
@@ -74,6 +83,7 @@ namespace ForgeAndLegacy
                     r.position=Cadia.Start;
                     r.yaw=84; r.pitch=3;
                 }
+                else if(r.version==4 && Gallery.Index(p)>=0) { /* saved inside a gallery */ }
                 else if(old || !Cadia.Inside(p.x,p.z) || !(p.y>5.7f && p.y<260)) throw new InvalidDataException();
             }
             if(old)
@@ -101,15 +111,39 @@ namespace ForgeAndLegacy
             }
             r.hits=mappedHits; r.returns=mappedTimes;
             if(r.version<3) { r.ledger=new Ledger(); r.silver=r.gold=r.diamond=0; }
-            if(r.ledger==null || !r.ledger.Valid())throw new InvalidDataException();
-            new OreBag().Restore(r.ore,r.bars,r.copper,r.craft.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
-            new Furnace().Restore(r.state,r.remaining);
+            var bag=new OreBag();
+            bag.Restore(r.ore,r.bars,r.copper,r.craft.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
+            if(r.ledger==null)throw new InvalidDataException();
+            if(r.version<4)
+            {
+                // Validate counters before expanding them into finite 3 kg parcels.
+                if(r.ledger.stock?.Length!=Catalog.All.Length || r.ledger.shelf?.Length!=Catalog.All.Length ||
+                    !Array.TrueForAll(r.ledger.stock,v=>v>=0 && v<=Ledger.Limit) ||
+                    !Array.TrueForAll(r.ledger.shelf,v=>v>=0 && v<=Ledger.Limit))throw new InvalidDataException();
+                r.ledger.oreStock=Lots.Import(r.ledger.Count);
+                r.ledger.oreShelf=Lots.Import(r.ledger.Offered);
+                r.ledger.mill=new Refinery();
+                r.mine=new Mining();r.pack=bag.Cargo;
+                r.groundGrades=new int[r.rocks.Length];Array.Fill(r.groundGrades,Parcel.Legacy);
+                r.wagon=Cadia.Point(-58.5f,17.04f,-2.05f);r.orientation=Quaternion.Euler(0,90,0);
+                r.hitched=false;r.air=0;r.fine=Parcel.Legacy;
+            }
+            if(!r.ledger.Valid() || r.mine?.Valid()!=true || r.groundGrades?.Length!=r.rocks.Length ||
+                !Array.TrueForAll(r.groundGrades,v=>v>0 && v<=3000) ||
+                !Cadia.Inside(r.wagon.x,r.wagon.z) || !(r.wagon.y>5.7f && r.wagon.y<260) ||
+                !(Mathf.Abs(Quaternion.Dot(r.orientation,r.orientation)-1)<.002f) ||
+                r.hitched && !(Vector3.Distance(r.wagon,p)<4.25f))
+                throw new InvalidDataException();
+            bag.RestoreLots(r.pack);
+            new Furnace().Restore(r.state,r.remaining,r.fine,r.air);
             new WorldClock().Restore(r.elapsed);
             return r;
         }
         static string SourceSlot(string name)
         {
             var file=Slot(name);
+            if(File.Exists(file)||File.Exists(file+".bak"))return file;
+            file=Slot(name,3);
             if(File.Exists(file)||File.Exists(file+".bak"))return file;
             file=Slot(name,2);
             return File.Exists(file)||File.Exists(file+".bak") ? file : Slot(name,1);
@@ -128,8 +162,12 @@ namespace ForgeAndLegacy
             hits=r.hits; returns=r.returns; energy=r.energy;
             hud.Clock.Restore(r.elapsed); hud.Purse.Restore(r.money);
             Ores.Bag.Restore(r.ore,r.bars,r.copper,Journey.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
-            Ores.Forge.Restore(r.state,r.remaining);
-            Ores.RestoreGround(r.rocks,r.ingots);
+            Ores.Bag.RestoreLots(r.pack);
+            Mine=r.mine;
+            room.Handcart.SetPositionAndRotation(r.wagon,r.orientation);
+            Hitched=r.hitched;room.ShowLoad(Mine.cart);
+            Ores.Forge.Restore(r.state,r.remaining,r.fine,r.air);
+            Ores.RestoreGround(r.rocks,r.ingots,r.groundGrades);
             RefreshVeins(); intro=false; SetMenu(false); contact=false; swing=autoTime=0;
             Warp(r.position,r.yaw,r.pitch); SetMode(r.iso);
             UpdateTools();

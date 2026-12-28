@@ -6,6 +6,7 @@ namespace ForgeAndLegacy
 {
     public sealed partial class WorkshopArt
     {
+        Transform[] playerBones;
         Transform buyerHead,buyerTorso,smithTorso,buyerHips,smithHips;
         SkinnedMeshRenderer beard;
         readonly List<Avatar> avatars=new();
@@ -104,14 +105,14 @@ namespace ForgeAndLegacy
             if(hunter)visitor=t;
             var root=Group(hunter?"Eren":"Demirci",Vector3.zero,t);
             var bones=Skeleton(root);
-            var coat=Surface("P7",hunter?"98B6A2":"F7DBAD",.13f,0,8);
+            var coat=hunter?Surface("Wool","577573",.14f,0,3):Surface("P7","F7DBAD",.13f,0,8);
             var trousers=Surface("P7",hunter?"918679":"806959",.11f,0,6);
-            Tailor(root,bones,"FieldCoat",coat);
+            Tailor(root,bones,hunter?"MantleCoat":"FieldCoat",coat);
             Tailor(root,bones,"Breeches",trousers);
             var body=Group("Harness",Vector3.down*.281f,bones[2]);
             var neck=bones[4];
             if(hunter){buyerHead=neck;buyerTorso=bones[2];buyerHips=bones[0];}
-            else{smithTorso=bones[2];smithHips=bones[0];}
+            else{playerBones=bones;smithTorso=bones[2];smithHips=bones[0];}
             var offset=U(0,-1.542f,-.023f);
             if(!hunter)neck.localScale=U(1.085f,1.032f,1.045f);
             var head=Shape(neck,"Portrait",Read(hunter?"ErenFace":"Head"),Surface("Skin",hunter?"F0D5C5":"DDBEAA",.21f),offset);

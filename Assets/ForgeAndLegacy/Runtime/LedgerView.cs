@@ -12,7 +12,7 @@ namespace ForgeAndLegacy
         static readonly Color sage=new(.62f,.84f,.68f);
         static readonly Color rust=new(1,.61f,.45f);
         static readonly Color hairline=new(.84f,.68f,.46f,.22f);
-        static readonly string[] pages={"Katalog","Depo ve çanta","Tüccar","Satış rafı","Üretim planı","Talepler"};
+        static readonly string[] pages={"Katalog","Depo ve çanta","Tüccar","Satış rafı","Üretim planı","Talepler","Madencilik"};
         const TextAnchor Center=TextAnchor.MiddleCenter, Right=TextAnchor.MiddleRight;
         void Icon(int icon,float x,float y,float size)
         {
@@ -205,8 +205,14 @@ namespace ForgeAndLegacy
             string action=Outside?"Atölyeye dön":!AtWork?"Önce işi bitir":!Book.Room(it.Id)?"Depo dolu":!ready?"Malzeme eksik":"Üret   /   "+it.Minutes+" dk";
             if(Press(x+18,y+439,143,42,Book.pinned==(int)it.Id?"Takibi bırak":"Takip et"))Pin(it.Id);
             if(Press(x+166,y+439,109,42,"Plan"))Browse(Page.Plan,it.Id);
-            if(Press(x+280,y+439,168,42,action,true,ready && AtWork) && CraftOrder(it.Id))
-                Report(it.Name+" depoya eklendi.    /    "+it.Minutes+" dk geçti.");
+            var p=Parcel.IsOre(it.Inputs[0].Id)?Book.oreStock.Peek(it.Inputs[0].Id):default;
+            if(p.Valid)
+            {
+                int units=Book.mill.Output(p);
+                Label(x+18,y+353,428,$"Saflık %{p.Percent}   •   Verim {p.Yield()} g   •   {units} adet",gold,18);
+                if(units==0)Label(x+18,y+383,428,"2.000 g dolana kadar metal potada kalır.",muted,16);
+            }
+            if(Press(x+280,y+439,168,42,action,true,ready && AtWork))CraftOrder(it.Id);
         }
         void Supply(Item it,float x,float y)
         {
@@ -292,11 +298,11 @@ namespace ForgeAndLegacy
             if(j==0)
             {
                 var next=Catalog.Get(planSteps[0]);
+                int before=Book.Count(it.Id);
                 if(Press(x+196,y+436,252,45,"Üret    /    "+next.Minutes+" dk",true,AtWork && Book.Ready(next.Id))
                     && CraftOrder(next.Id))
                 {
-                    Report(next.Name+" hazır.   /   "+next.Minutes+" dk geçti.");
-                    if(next.Id==it.Id)Browse(Page.Store,it.Id);
+                    if(next.Id==it.Id && Book.Count(it.Id)>before)Browse(Page.Store,it.Id);
                 }
             }
             else if(Press(x+196,y+436,252,45,cost>0?"Malzemeleri al   /   "+cost+" g.":"Cevher gerekli",true,cost>0 && !Outside))
@@ -320,12 +326,20 @@ namespace ForgeAndLegacy
             Label(x+697,y+20,196,hud.Purse.Balance+" gümüş",gold,20,false,Right);
             if(Press(x+913,y+16,110,36,"Kapat   B",false,true,16)){OpenLedger(false);return;}
             for(int i=0;i<pages.Length;i++)
-                if(Press(x+16+i*168,y+68,164,41,pages[i],i==(int)page))
+                if(Press(x+16+i*145,y+68,141,41,pages[i],i==(int)page))
                 {
                     trail.Clear();
                     Browse((Page)i,i==(int)Page.Plan && Book.pinned>=0?(Ware)Book.pinned:focus);
                 }
             float top=y+121;
+            if(page==Page.Mining)
+            {
+                MiningBook(x+16,top);
+                string help=Underground>=0?"Sandık girişte. Arabaya erişmek için galeriden çık.":
+                    Outside?"J ile çek veya bırak. Arabayı atölye kapısına park ederek içeriden boşalt.":"Öne aldığın yük önce işlenir. Ocak payı yalnızca elle eritmede kullanılır.";
+                Label(x+20,y+626,994,Time.unscaledTime<receiptUntil?receipt:help,Time.unscaledTime<receiptUntil?gold:muted,16);
+                return;
+            }
             Panel(x+16,top,188,498,paper);
             Panel(x+214,top,312,498,new Color(.042f,.033f,.026f));
             Panel(x+536,top,488,498,paper);
@@ -354,7 +368,7 @@ namespace ForgeAndLegacy
             if(page==Page.Merchant && !Outside)hint="Madenler tüccardan satın alınamaz. Cevher kaynaklarını katalogda bulabilirsin.";
             if(page==Page.Requests && !Outside)hint="Günün üç talebi gece yarısında yenilenir. Üretirken süreyi hesaba kat.";
             Label(x+20,y+626,862,Time.unscaledTime<receiptUntil?receipt:hint,Time.unscaledTime<receiptUntil?gold:muted,16);
-            Label(x+847,y+626,170,"CADIA    /    0.5.0",gold,15,true,Right);
+            Label(x+847,y+626,170,"CADIA    /    0.5.1",gold,15,true,Right);
         }
     }
 }
