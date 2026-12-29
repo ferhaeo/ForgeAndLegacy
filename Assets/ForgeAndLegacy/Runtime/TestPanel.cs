@@ -22,6 +22,7 @@ namespace ForgeAndLegacy
         Mark CurrentMark=>new Mark(Position,yaw,pitch);
         string returnState;
         int oldHeading;
+        float oldAutoTime;
         void ExitTools()
         {
             if(!admin || string.IsNullOrEmpty(returnState))return;
@@ -33,6 +34,8 @@ namespace ForgeAndLegacy
             previous=bookmark=null;
             RestoreSnapshot(snapshot);
             headingIndex=oldHeading;
+            autoTime=oldAutoTime;
+            nextSummary=0;
             returnState=null;
             Tell("Test bitti. Normal oyununa döndün.");
         }
@@ -48,6 +51,7 @@ namespace ForgeAndLegacy
             // Clone mutable ore lots, ledger, and quest progress before the first cheat.
             returnState=JsonUtility.ToJson(SnapshotNow());
             oldHeading=headingIndex;
+            oldAutoTime=autoTime;
             admin=true;
             nextSummary=0;
             adminNote="Test oturumu açıldı. Normal kayıtların korunuyor.";
@@ -84,23 +88,22 @@ namespace ForgeAndLegacy
         }
         void FlightInput()
         {
-            if(Input.GetKeyDown(KeyCode.Escape)){StopFlight();return;}
+            if(Down(KeyCode.Escape)){StopFlight();return;}
             if(!captured || Cursor.lockState!=CursorLockMode.Locked)
             {
-                Capture(Input.GetMouseButtonDown(1));
+                Capture(Down(KeyCode.Mouse1));
                 return;
             }
             var mouse=UnityEngine.InputSystem.Mouse.current;
             if(mouse!=null)
             {
-                var d=mouse.delta.ReadValue();
+                var d=Look(mouse.delta.ReadValue());
                 yaw+=d.x*.11f; pitch=Mathf.Clamp(pitch-d.y*.11f,-80,80);
             }
             flightRate=Mathf.Clamp(flightRate*Mathf.Pow(1.22f,Input.mouseScrollDelta.y),1,90);
-            float axis(KeyCode a,KeyCode b)=>(Input.GetKey(a)?1:0)-(Input.GetKey(b)?1:0);
-            var dir=Quaternion.Euler(pitch,yaw,0)*new Vector3(axis(KeyCode.D,KeyCode.A),0,axis(KeyCode.W,KeyCode.S));
-            dir.y+=(Input.GetKey(KeyCode.Space)?1:0)-(ControlHeld?1:0);
-            float speed=flightRate*(Input.GetKey(KeyCode.LeftShift)?3:1);
+            var dir=Quaternion.Euler(pitch,yaw,0)*new Vector3(Axis(KeyCode.D,KeyCode.A),0,Axis(KeyCode.W,KeyCode.S));
+            dir.y+=(Held(KeyCode.Space)?1:0)-(ControlHeld?1:0);
+            float speed=flightRate*(Held(KeyCode.LeftShift)?3:1);
             FlyTo(Position+Vector3.ClampMagnitude(dir,1)*speed*Mathf.Min(.06f,Time.unscaledDeltaTime));
         }
         void FlyTo(Vector3 p)

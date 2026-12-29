@@ -11,14 +11,14 @@ namespace ForgeAndLegacy
             public int payment;
         }
         Legacy tale=new Legacy();
-        enum Sheet { None, Letter, Hunter, Journal, Epilogue, Admin }
+        enum Sheet { None, Letter, Hunter, Journal, Epilogue, Admin, Relations, News }
         Sheet sheet;
         bool Blocked => sheet!=Sheet.None || flying;
         bool Story => tale.started;
 #if CADIA_NO_ADMIN
-        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter      T   Dinlen";
+        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter    U   İlişkiler    T   Dinlen";
 #else
-        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter      F10   Admin";
+        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter    U   İlişkiler    F10   Admin";
 #endif
         static readonly string[] chapters={
             "Babandan kalanlar","Ustanın defteri","İlk müşteri","Eski stoklar",
@@ -94,37 +94,54 @@ namespace ForgeAndLegacy
         bool SpecialInput()
         {
             if(Testing || intro || menu || Resting || AtlasOpen)return false;
-            bool esc=Input.GetKeyDown(KeyCode.Escape);
-            bool enter=Input.GetKeyDown(KeyCode.Return);
-            bool journal=Input.GetKeyDown(KeyCode.L);
+            bool esc=Down(KeyCode.Escape);
+            bool enter=Down(KeyCode.Return);
+            bool journal=Down(KeyCode.L);
             if(sheet!=Sheet.None)
             {
-                if(sheet==Sheet.Admin)
+                if(sheet==Sheet.News)
                 {
-                    if(esc || Input.GetKeyDown(KeyCode.F10))ShowSheet(Sheet.None);
-                    else if(Input.GetKeyDown(KeyCode.F8))ToggleFlight();
+                    if(esc || Down(KeyCode.P))ShowSheet(Sheet.None);
+                    else if(Down(KeyCode.U))ShowSheet(Sheet.Relations);
+                }
+                else if(sheet==Sheet.Relations)
+                {
+                    if(Down(KeyCode.P)){OpenNews();return true;}
+                    if(esc || Down(KeyCode.U))ShowSheet(Sheet.None);
+                }
+                else if(sheet==Sheet.Admin)
+                {
+                    if(esc || Down(KeyCode.F10))ShowSheet(Sheet.None);
+                    else if(Down(KeyCode.F8))ToggleFlight();
                 }
                 else if(sheet==Sheet.Hunter && !tale.accepted && enter)AcceptJob();
                 else if(sheet==Sheet.Epilogue && (enter || esc))EndLesson();
                 else if(esc || enter || (journal && sheet==Sheet.Journal))ShowSheet(Sheet.None);
-                else if(Input.GetKeyDown(KeyCode.B))StoryLedger();
+                else if(Down(KeyCode.B))StoryLedger();
                 return true;
             }
             if(LedgerOpen)return false;
 #if !CADIA_NO_ADMIN
-            if(Input.GetKeyDown(KeyCode.F10))
+            if(Down(KeyCode.F10))
             {
                 if(flying)StopFlight();
                 adminNote="";
                 ShowSheet(Sheet.Admin);
                 return true;
             }
-            if(Input.GetKeyDown(KeyCode.F8)){ToggleFlight();return true;}
+            if(Down(KeyCode.F8)){ToggleFlight();return true;}
             if(flying){FlightInput();return true;}
 #endif
             if(Story && Chapter==11 && !tale.readEnding && !tale.quiet)
             {
                 ShowSheet(Sheet.Epilogue);
+                return true;
+            }
+            if(Down(KeyCode.P)){OpenNews();return true;}
+            if(Down(KeyCode.U))
+            {
+                trustOffset=0;
+                ShowSheet(Sheet.Relations);
                 return true;
             }
             if(Story && journal){ShowSheet(Sheet.Journal);return true;}

@@ -17,7 +17,7 @@ namespace ForgeAndLegacy
             if(index<0)
             {
                 if(portraitKey) portraitKey.enabled=false;
-                view.fieldOfView=67;
+                view.fieldOfView=options.fov;
                 AimTitle();
                 return;
             }
@@ -53,11 +53,11 @@ namespace ForgeAndLegacy
         {
             if(!Testing)
             {
-                if(Input.GetKeyDown(KeyCode.Escape)||Input.GetKeyDown(KeyCode.K)){ShowPortrait(-1);return;}
-                if(Input.GetKeyDown(KeyCode.LeftArrow)||Input.GetKeyDown(KeyCode.RightArrow))ShowPortrait(1-portraitIndex);
-                if(Input.GetKeyDown(KeyCode.Space))desiredFraming=desiredFraming<.5f?1:0;
+                if(Down(KeyCode.Escape)||Down(KeyCode.K)){ShowPortrait(-1);return;}
+                if(Down(KeyCode.LeftArrow)||Down(KeyCode.RightArrow))ShowPortrait(1-portraitIndex);
+                if(Down(KeyCode.Space))desiredFraming=desiredFraming<.5f?1:0;
                 if(Input.GetMouseButton(0) && Input.mousePosition.x>Screen.width*.35f)
-                    desiredOrbit+=Input.GetAxisRaw("Mouse X")*3;
+                    desiredOrbit+=Input.GetAxisRaw("Mouse X")*3*options.sensitivity*.01f;
                 desiredOrbit=Mathf.Clamp(desiredOrbit,-42,42);
                 desiredFraming=Mathf.Clamp01(desiredFraming-Input.mouseScrollDelta.y*.14f);
             }

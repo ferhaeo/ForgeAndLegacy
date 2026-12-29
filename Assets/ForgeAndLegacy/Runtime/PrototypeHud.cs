@@ -23,16 +23,6 @@ namespace ForgeAndLegacy
         void OnGUI()
         {
             if (!room) return;
-            if (Event.current.type == EventType.KeyDown && Event.current.keyCode == KeyCode.Tab)
-            {
-                room.Toggle();
-                Event.current.Use();
-            }
-            if (Event.current.type == EventType.KeyDown && (Event.current.keyCode == KeyCode.E || Event.current.keyCode == KeyCode.Q || Event.current.keyCode == KeyCode.F || Event.current.keyCode == KeyCode.G))
-            {
-                room.HandleOreKey(Event.current.keyCode);
-                Event.current.Use();
-            }
             room.DrawJourney();
         }
     }

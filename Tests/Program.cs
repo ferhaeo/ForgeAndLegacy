@@ -261,3 +261,5 @@ Check(trialStore.WithdrawOre(Ware.Iron,testPack) && testPack.Weight==15000 && te
 Check(new OreBag().Capacity==12000 && !new OreBag().Expanded, "admin settings remain local");
 
 WorldTests.Run(Check);
+SocialTests.Run(Check);
+NewsTests.Run(Check);

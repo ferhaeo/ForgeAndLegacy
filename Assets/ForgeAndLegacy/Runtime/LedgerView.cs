@@ -261,17 +261,23 @@ namespace ForgeAndLegacy
         void Requests(Item it,float x,float y)
         {
             int slot=entries.IndexOf(it.Id);
+            if((uint)slot>=3)return;
             bool done=Book.Delivered(hud.Clock.Day,slot);
             Label(x+18,y+197,434,slot==0?"Pazar Kervanı":slot==1?"Şehir Muhafızları":"Kale Levazımcısı",gold,29,Face.Hand);
             Label(x+18,y+249,430,done?"Teslim edildi":"1 adet   /   "+Ledger.Quote(it.Id)+" gümüş",done?sage:linen,25);
             Label(x+18,y+311,426,done?"Yeni talepler yarın gelecek.":"Talepler yalnız satış rafından karşılanır.",muted,18,Face.Prose);
             Label(x+18,y+345,426,"Teklife %25 prim dâhil. Küsurat hesaba katılmaz.",muted,16,Face.Prose);
+            var graph=hud.Clock.Events.Relations;
+            Party buyer=Fellowship.Buyer(slot);
+            string standing=Fellowship.Name(buyer)+"   "+Signed(graph.Value(buyer,Party.Smith));
+            bool known=graph.Preview(slot);
+            Label(x+18,y+387,430,standing+(known?"    •    Yarın   "+Catalog.Get(Ledger.Request(hud.Clock.Day+1,slot)).Name:
+                "    •    Yarınki talep için "+Fellowship.RequiredTrust(slot)+" güven"),known?sage:gold,17,Face.Prose);
             if(Press(x+18,y+435,162,45,"Planı incele"))Browse(Page.Plan,it.Id);
             if(done || Outside)return;
             if(Book.Offered(it.Id)>0)
             {
-                if(Press(x+187,y+435,261,45,"Raftan teslim et",true) && Book.Deliver(it.Id,hud.Clock.Day,hud.Purse))
-                    { StorySale(it.Id);Report(it.Name+" teslim edildi.    /    +"+Ledger.Quote(it.Id)+" gümüş"); }
+                if(Press(x+187,y+435,261,45,"Raftan teslim et",true))DeliverOffer(it.Id);
             }
             else if(Press(x+187,y+435,261,45,"Depodan rafa koy",true,Book.Count(it.Id)>0))Offer(it.Id,true);
         }
@@ -395,7 +401,7 @@ namespace ForgeAndLegacy
             if(page==Page.Merchant && !Outside)hint="Madenler tüccardan satın alınamaz. Cevher kaynaklarını katalogda bulabilirsin.";
             if(page==Page.Requests && !Outside)hint="Günün üç talebi gece yarısında yenilenir. Üretirken süreyi hesaba kat.";
             Label(x+20,y+626,862,Time.unscaledTime<receiptUntil?receipt:hint,Time.unscaledTime<receiptUntil?gold:muted,16,Face.Prose);
-            Label(x+847,y+626,170,"CADIA    /    0.7.0",gold,15,Face.Hud,Right);
+            Label(x+847,y+626,170,"CADIA    /    0.7.2",gold,15,Face.Hud,Right);
         }
     }
 }

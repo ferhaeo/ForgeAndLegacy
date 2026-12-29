@@ -65,8 +65,8 @@ namespace ForgeAndLegacy
         }
         bool TrailInput()
         {
-            if(Input.GetKeyDown(KeyCode.M) && swing<=0) { Atlas(true);return true; }
-            if(Input.GetKeyDown(KeyCode.N))
+            if(Down(KeyCode.M) && swing<=0) { Atlas(true);return true; }
+            if(Down(KeyCode.N))
             {
                 if(++headingIndex==Cadia.Places.Length)headingIndex=-1;
                 Tell(headingIndex<0?"Yön işareti kapalı":"Hedef    /    "+Cadia.Names[headingIndex]);

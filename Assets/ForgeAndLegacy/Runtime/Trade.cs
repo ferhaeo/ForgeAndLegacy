@@ -126,11 +126,23 @@ namespace ForgeAndLegacy
             Report(Catalog.Get(id).Name+(list?" satış rafına kondu.":" depoya geri alındı."));
             RefreshBook();
         }
+        bool DeliverOffer(Ware id)
+        {
+            int slot=Book.Demand(id,hud.Clock.Day);
+            if(Outside || slot<0 || !Book.Deliver(id,hud.Clock.Day,hud.Purse))return false;
+            StorySale(id);
+            int previous=hud.Clock.Events.Relations.Value(Fellowship.Buyer(slot),Party.Smith);
+            bool bond=hud.Clock.Events.Relations.RecordDelivery(slot);
+            Report(Catalog.Get(id).Name+" teslim edildi.    /    +"+Ledger.Quote(id)+" gümüş"+(bond?"    •    "+Fellowship.Name(Fellowship.Buyer(slot))+" "+Signed(hud.Clock.Events.Relations.Value(Fellowship.Buyer(slot),Party.Smith)-previous):""));
+            return true;
+        }
         void SellOffer(Ware id)
         {
             if(Outside || !Book.Sell(id,hud.Purse))return;
             StorySale(id);
-            Report($"{Catalog.Get(id).Name} satıldı    /    +{Catalog.Get(id).Value} gümüş");
+            int previous=hud.Clock.Events.Relations.Value(Party.People,Party.Smith);
+            bool bond=hud.Clock.Events.Relations.RecordSale();
+            Report($"{Catalog.Get(id).Name} satıldı    /    +{Catalog.Get(id).Value} gümüş"+(bond?"    •    Halk "+Signed(hud.Clock.Events.Relations.Value(Party.People,Party.Smith)-previous):""));
             RefreshBook();
         }
     }

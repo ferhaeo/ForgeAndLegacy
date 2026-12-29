@@ -26,6 +26,7 @@ namespace ForgeAndLegacy
         {
             if(!InTour)return;
             InTour=false;
+            view.fieldOfView=options.fov;
             Warp(returnPoint,returnHeading,returnPitch);
             Capture(!intro);
             if(intro)AimTitle();
@@ -35,7 +36,7 @@ namespace ForgeAndLegacy
         {
             if(Testing)return;
             tourTime+=Time.unscaledDeltaTime;
-            if(Input.GetKeyDown(KeyCode.Space)||Input.GetKeyDown(KeyCode.Escape)||tourTime>=Takes*SecondsPerTake)
+            if(Down(KeyCode.Space)||Down(KeyCode.Escape)||tourTime>=Takes*SecondsPerTake)
             {
                 StopTour();return;
             }

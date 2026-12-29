@@ -195,6 +195,8 @@ namespace ForgeAndLegacy
                 case Sheet.Journal:Journal(w,h);break;
                 case Sheet.Epilogue:Finale(w,h);break;
                 case Sheet.Admin:AdminPanel(w,h);break;
+                case Sheet.Relations:SocialPanel(w,h);break;
+                case Sheet.News:NewsPanel(w,h);break;
             }
         }
     }

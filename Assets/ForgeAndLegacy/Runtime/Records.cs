@@ -37,18 +37,22 @@ namespace ForgeAndLegacy
             public double[] returns;
         }
         public bool Testing;
-        string Slot(string name,int generation=5)
+        const int SaveGeneration=7;
+        string Slot(string name,int generation=SaveGeneration)
         {
             if(name!="auto" && name!="quick" && name!="slot1" && name!="slot2" && name!="slot3" && name!="test")
                 throw new ArgumentException();
             return name=="test" ? Path.GetFullPath("Logs/TestRun.json") :
-                Path.Combine(Application.persistentDataPath,"Cadia",admin?(generation==5?"Admin070":"Admin"):generation==5?"Chronicles":generation==4?"Foundry":generation==3?"Trade":generation==2?"Valley":"",name+".json");
+                Path.Combine(Testing?Path.GetFullPath("Logs"):Application.persistentDataPath,"Cadia",
+                    admin?(generation==7?"Admin072":generation==6?"Admin071":generation==5?"Admin070":"Admin"):
+                    generation==7?"Couriers":generation==6?"Bonds":generation==5?"Chronicles":generation==4?"Foundry":
+                    generation==3?"Trade":generation==2?"Valley":"",name+".json");
         }
         Snapshot SnapshotNow()
         {
             var bag=Ores.Bag;
             return new Snapshot {
-                version=5,world=hud.Clock.Events.Capture(),story=tale,trial=admin,expanded=bag.Expanded,bodyHeight=player.height,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
+                version=SaveGeneration,world=hud.Clock.Events.Capture(),story=tale,trial=admin,expanded=bag.Expanded,bodyHeight=player.height,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
                 fine=Ores.Forge.Fine,air=Ores.Forge.Air,wagon=Wagon,orientation=room.Handcart.rotation,
                 hitched=Hitched,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
                 veins=Array.ConvertAll(Cadia.Mines,m=>m.id),discovered=discovered,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
@@ -68,8 +72,16 @@ namespace ForgeAndLegacy
                 string file=Slot(name);
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 File.WriteAllText(file+".tmp",JsonUtility.ToJson(record,true));
-                if(File.Exists(file)) File.Replace(file+".tmp",file,file+".bak");
+                // Never rotate an unreadable primary over a known-good recovery file.
+                Read(file+".tmp");
+                if(File.Exists(file))
+                {
+                    bool valid=TryRead(file,out _);
+                    File.Replace(file+".tmp",file,valid?file+".bak":null);
+                }
                 else File.Move(file+".tmp",file);
+                nextSummary=0;
+                pendingRecovery=null;
                 if(name!="auto") Tell("Kaydedildi");
                 return true;
             }
@@ -78,7 +90,7 @@ namespace ForgeAndLegacy
         Snapshot Read(string file)
         {
             var r=JsonUtility.FromJson<Snapshot>(File.ReadAllText(file));
-            if(r==null || (r.version<1 || r.version>5) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
+            if(r==null || (r.version<1 || r.version>SaveGeneration) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
                 r.returns==null || r.returns.Length!=r.hits.Length || r.rocks==null || r.ingots==null ||
                 !Enum.IsDefined(typeof(Stage),r.craft.stage) || r.money<0 || r.craft.strikes<0 ||
                 r.craft.strikes>5 || r.craft.good<0 || r.craft.good>r.craft.strikes ||
@@ -152,33 +164,57 @@ namespace ForgeAndLegacy
             new Furnace().Restore(r.state,r.remaining,r.fine,r.air);
             new WorldClock().Restore(r.elapsed);
             long minute=(long)(r.elapsed/2);
+            if(r.version>=5 && r.world?.schema!=r.version-4)throw new InvalidDataException("Missing relationship journal");
             r.restored=r.version<5 ? new WorldEvents(minute) : WorldEvents.Restore(r.world,minute);
             return r;
         }
-        string SourceSlot(string name)
+        string pendingRecovery;
+        float confirmBefore;
+        bool TryRead(string path,out Snapshot record)
         {
-            var file=Slot(name);
-            if(File.Exists(file)||File.Exists(file+".bak"))return file;
-            file=Slot(name,4);
-            if(admin)return file;
-            if(File.Exists(file)||File.Exists(file+".bak"))return file;
-            file=Slot(name,3);
-            if(File.Exists(file)||File.Exists(file+".bak"))return file;
-            file=Slot(name,2);
-            return File.Exists(file)||File.Exists(file+".bak") ? file : Slot(name,1);
+            record=null;
+            if(!File.Exists(path))return false;
+            try {record=Read(path);return true;}
+            catch(Exception ex) when(ex is IOException || ex is InvalidDataException || ex is ArgumentException ||
+                ex is InvalidOperationException || ex is ArithmeticException || ex is UnauthorizedAccessException ||
+                ex is NullReferenceException || ex is IndexOutOfRangeException)
+            {
+                return false;
+            }
+        }
+        Snapshot FindSave(string name,out bool backup,out bool damaged,out string path)
+        {
+            backup=damaged=false;
+            int last=name=="test"?SaveGeneration:admin?4:1;
+            for(int gen=SaveGeneration;gen>=last;gen--)
+            {
+                path=Slot(name,gen);
+                if(TryRead(path,out var primary))return primary;
+                if(TryRead(path+".bak",out var spare))
+                {
+                    backup=true;
+                    path+=".bak";
+                    return spare;
+                }
+                if(File.Exists(path) || File.Exists(path+".bak"))damaged=true;
+            }
+            path=null;
+            return null;
         }
         public bool Load(string name)
         {
-            Snapshot r;
-            bool backup=false;
-            try { r=Read(SourceSlot(name)); }
-            catch
+            var r=FindSave(name,out bool backup,out bool damaged,out string path);
+            if(r==null){Tell("Geçerli kayıt bulunamadı");return false;}
+            if(damaged && (pendingRecovery!=path || Time.unscaledTime>confirmBefore))
             {
-                try { r=Read(SourceSlot(name)+".bak"); backup=true; }
-                catch { Tell("Geçerli kayıt bulunamadı"); return false; }
+                pendingRecovery=path;
+                confirmBefore=Time.unscaledTime+8;
+                Tell($"Yeni kayıt hasarlı. Gün {1+(long)(r.elapsed/2880)} için tekrar yükle.");
+                return false;
             }
+            pendingRecovery=null;
             RestoreSnapshot(r);
-            Tell(backup?"Yedek kayıt yüklendi":"Kayıt yüklendi");
+            Tell(backup?"Yedek kayıt yüklendi":damaged?"Önceki sürümün kaydı yüklendi":"Kayıt yüklendi");
             return true;
         }
         void RestoreSnapshot(Snapshot r)
@@ -189,7 +225,8 @@ namespace ForgeAndLegacy
             Book=r.ledger; Journey=r.craft; discovered=r.discovered|1; headingIndex=0;
             hits=r.hits; returns=r.returns; energy=r.energy;
             hud.Clock.Restore(r.elapsed,r.restored ?? WorldEvents.Restore(r.world,(long)(r.elapsed/2)));
-            eventOffset=0; hud.Purse.Restore(r.money);
+            pendingRecovery=null;
+            newsOffset=trustOffset=eventOffset=0; hud.Purse.Restore(r.money);
             Ores.Bag.Restore(r.ore,r.bars,r.copper,Journey.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
             Ores.Bag.RestoreLots(r.pack);
             Mine=r.mine;
@@ -205,13 +242,10 @@ namespace ForgeAndLegacy
         }
         string Summary(string slot)
         {
-            if(!File.Exists(SourceSlot(slot)) && !File.Exists(SourceSlot(slot)+".bak")) return "Boş";
-            try
-            {
-                var r=Read(SourceSlot(slot));
-                return $"Gün {1+(long)(r.elapsed/2880)}   •   {r.money} Ag   •   {r.craft.sold+r.ledger.sold} satış";
-            }
-            catch { return "Hasarlı • yedeği dene"; }
+            var r=FindSave(slot,out bool backup,out bool damaged,out _);
+            if(r==null)return damaged?"Hasarlı • yedek yok":"Boş";
+            string prefix=damaged?"Eski sürüm  •  ":backup?"Yedek  •  ":"";
+            return $"{prefix}Gün {1+(long)(r.elapsed/2880)}   •   {r.money} Ag   •   {r.craft.sold+r.ledger.sold} satış";
         }
     }
 }

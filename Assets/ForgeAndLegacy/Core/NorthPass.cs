@@ -1,10 +1,11 @@
 namespace ForgeAndLegacy
 {
-    // 0.7.0 fixture. These two inputs will come from diplomacy and territorial rights later.
     public sealed class NorthPass : WorldRule
     {
         public const int Threshold=-70, TalkDays=2, EmbargoDays=7, CooldownDays=30;
-        public int Trust { get; private set; }=-75;
+        readonly Fellowship relations;
+        public int Trust=>relations.Value(Party.Draven,Party.Ravencroft);
+        internal int Incident { get; private set; }
         public bool Permit { get; private set; }=true;
         public bool Blocked => Phase==EventPhase.Active;
         public bool Eligible => Trust<=Threshold && Permit;
@@ -12,13 +13,14 @@ namespace ForgeAndLegacy
 
         internal NorthPass(WorldEvents world) : base(world)
         {
+            relations=world.Relations;
             Open(WorldAction.None);
         }
 
         void Add(string code,string title,EventPhase phase,string reason,string result,
-                 WorldAction action=WorldAction.None,int days=0,long until=0)
+                 WorldAction action=WorldAction.None,int days=0,long until=0,int cause=0)
         {
-            Record(new WorldEntry { code=code, title=title, phase=phase, reason=reason, result=result,
+            Record(new WorldEntry { parent=cause, code=code, title=title, phase=phase, reason=reason, result=result,
                 action=action, trust=Trust, permit=Permit, place="Kuzey yolu", parties="Draven · Ravencroft" },days,until);
         }
         void Open(WorldAction action)
@@ -26,6 +28,7 @@ namespace ForgeAndLegacy
             Add("D0","Geçiş anlaşmazlığı",EventPhase.Decision,
                 $"Güven {Trust} ≤ {Threshold}. Geçiş izni Ravencroft’ta.",
                 "İki gün içinde uzlaşma olmazsa ambargo başlar.",action,TalkDays);
+            Incident=Latest.id;
         }
         public bool Initiate()
         {
@@ -33,27 +36,30 @@ namespace ForgeAndLegacy
             Open(WorldAction.Initiate);
             return true;
         }
-        public bool Mediate()
+        public bool Mediate()=>Mediate(0);
+        internal bool Mediate(int cause)
         {
             if(Phase!=EventPhase.Decision)return false;
-            Trust=Threshold+10;
+            relations.PassTrust(Threshold+10,"Usta geçiş anlaşmasına aracılık etti.");
             Add("D0","Uzlaşma",EventPhase.Completed,"Usta geçiş anlaşmasına aracılık etti.",
-                "Geçiş açık kaldı. Örnek güven −60 oldu.",WorldAction.Mediate);
+                "Geçiş açık kaldı. Güven −60 oldu.",WorldAction.Mediate,cause:cause);
             Wait();
             return true;
         }
 
-        public bool SetConditions(int trust,bool permit)
+        public bool SetConditions(int trust,bool permit)=>SetConditions(trust,permit,0);
+        internal bool SetConditions(int trust,bool permit,int cause)
         {
             if(trust< -100 || trust>100 || (trust==Trust && permit==Permit))return false;
             var before=Phase;
             string old=Permit?"Ravencroft":"Kale";
             string change=$"Güven {Trust} → {trust} · İzin {old} → {(permit?"Ravencroft":"Kale")}";
-            Trust=trust; Permit=permit;
+            relations.PassTrust(trust,cause==0?"Geçiş koşulları değişti.":trust>Trust?"Geçiş ücreti kabul edildi.":"Garnizonun itirazı desteklendi.");
+            Permit=permit;
             if(before==EventPhase.Decision && !Eligible)
             {
                 Add("D0","Görüşme iptal edildi",EventPhase.Cancelled,change,
-                    "Gerekli koşul kalktı. Ambargo uygulanmadı.",WorldAction.Conditions);
+                    "Gerekli koşul kalktı. Ambargo uygulanmadı.",WorldAction.Conditions,cause:cause);
                 return true;
             }
             if(CanInitiate && Eligible){Open(WorldAction.Conditions);return true;}
@@ -62,7 +68,7 @@ namespace ForgeAndLegacy
                 before==EventPhase.Active?"Yürürlükteki ambargonun bitişi değişmedi.":
                 before==EventPhase.Cooldown?"Tekrar süresi değişmedi.":
                 before==EventPhase.Decision?"Görüşme süresi değişmedi.":"İki koşul birlikte sağlanmalı.",
-                WorldAction.Conditions,until:Due);
+                WorldAction.Conditions,until:Due,cause:cause);
             return true;
         }
 

@@ -50,7 +50,7 @@ namespace ForgeAndLegacy
             room.BuildJourney(view);
             room.Detail(view);
             SetupJourney();
-            SteadyCamera=PlayerPrefs.GetInt("Cadia.SteadyCamera",0)==1;
+            LoadSettings();
             SetMode(false);
         }
 
@@ -141,15 +141,16 @@ namespace ForgeAndLegacy
         }
         void Update()
         {
+            if(draft!=null){SettingsInput();return;}
             if(InTour){TourUpdate();return;}
             if(admin)frameSeconds=Mathf.Lerp(frameSeconds,Time.unscaledDeltaTime,.1f);
             if(SpecialInput())return;
             if(LedgerOpen)
             {
-                if(Input.GetKeyDown(KeyCode.B)||Input.GetKeyDown(KeyCode.Escape))OpenLedger(false);
+                if(Down(KeyCode.B)||Down(KeyCode.Escape))OpenLedger(false);
                 return;
             }
-            if(!intro && !menu && !Resting && !AtlasOpen && Input.GetKeyDown(KeyCode.B))
+            if(!intro && !menu && !Resting && !AtlasOpen && Down(KeyCode.B))
             {
                 if(Story && !tale.quiet && !tale.readEnding){StoryLedger();return;}
                 if(Outside)Browse(Page.Mining,Ware.Iron);
@@ -158,30 +159,28 @@ namespace ForgeAndLegacy
             }
             if(AtlasOpen)
             {
-                if(Input.GetKeyDown(KeyCode.M)||Input.GetKeyDown(KeyCode.Escape)) Atlas(false);
+                if(Down(KeyCode.M)||Down(KeyCode.Escape)) Atlas(false);
                 return;
             }
             if(!intro) Ores.Tick(Time.deltaTime);
             if (JourneyUpdate()) return;
-            var k = Keyboard.current;
-            var m = Mouse.current;
-            if ((k != null && k.tabKey.wasPressedThisFrame) || Input.GetKeyDown(KeyCode.Tab)) { Toggle(); return; }
+            if (Down(KeyCode.Tab)) { Toggle(); return; }
             if (Isometric) { Aim(); return; }
-            if (k != null && k.escapeKey.wasPressedThisFrame) Capture(false);
+            if (Down(KeyCode.Escape)) Capture(false);
             if (captured && Cursor.lockState != CursorLockMode.Locked) Capture(false);
             if (!captured)
             {
-                if (m != null && m.rightButton.wasPressedThisFrame) Capture(true);
+                if (Down(KeyCode.Mouse1)) Capture(true);
                 return;
             }
-            if (k == null) return;
-            if (k.eKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.E)) HandleOreKey(KeyCode.E);
-            else if (k.qKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.Q)) HandleOreKey(KeyCode.Q);
-            else if (k.fKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.F)) HandleOreKey(KeyCode.F);
-            else if (k.gKey.wasPressedThisFrame || Input.GetKeyDown(KeyCode.G)) HandleOreKey(KeyCode.G);
+            if (Down(KeyCode.E)) HandleOreKey(KeyCode.E);
+            else if (Down(KeyCode.Q)) HandleOreKey(KeyCode.Q);
+            else if (Down(KeyCode.F)) HandleOreKey(KeyCode.F);
+            else if (Down(KeyCode.G)) HandleOreKey(KeyCode.G);
             float dt=Mathf.Min(Time.deltaTime,.05f);
-            var intent=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue());
-            Step(EaseInput(intent,dt),m == null ? Vector2.zero : m.delta.ReadValue(),dt);
+            var intent=new Vector2(Axis(KeyCode.D,KeyCode.A),Axis(KeyCode.W,KeyCode.S));
+            var m=Mouse.current;
+            Step(EaseInput(intent,dt),m==null?Vector2.zero:Look(m.delta.ReadValue()),dt);
             BodyCamera();
         }
         void OnApplicationFocus(bool focus) { if (!focus) Capture(false); }

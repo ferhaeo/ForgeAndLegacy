@@ -148,12 +148,14 @@ namespace ForgeAndLegacy
             pass &= LedgerOpen && Time.timeScale==0;
             pass &= Book.SupplyPlan(Ware.Round,hud.Purse);
             pass &= CraftOrder(Ware.Round) && Book.Move(Ware.Round,true);
-            pass &= Book.Sell(Ware.Round,hud.Purse) && !Book.Sell(Ware.Round,hud.Purse);
+            SellOffer(Ware.Round);
+            pass &= hud.Clock.Events.Relations.SoldToday && !Book.Sell(Ware.Round,hud.Purse);
             pass &= Book.expenses==16 && Book.receipts==42 && hud.Purse.Balance==beforeTrade+26;
             Debug.Log("CADIA LEDGER DELTA "+(hud.Purse.Balance-beforeTrade));
             long beforePremium=hud.Purse.Balance;
             pass &= Book.SupplyPlan(Ware.Round,hud.Purse) && CraftOrder(Ware.Round) && Book.Move(Ware.Round,true);
-            pass &= Book.Deliver(Ware.Round,hud.Clock.Day,hud.Purse) && !Book.Deliver(Ware.Round,hud.Clock.Day,hud.Purse);
+            pass &= DeliverOffer(Ware.Round) && !DeliverOffer(Ware.Round);
+            pass &= hud.Clock.Events.Relations.DeliveredToday(0);
             pass &= hud.Purse.Balance==beforeTrade+62 && Book.receipts==94 && Book.expenses==32;
             Debug.Log("CADIA PREMIUM DELTA "+(hud.Purse.Balance-beforePremium));
             OpenLedger(false);

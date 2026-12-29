@@ -20,7 +20,7 @@ namespace ForgeAndLegacy
         {
             Stride=Gait=Running=Lean=Settle=verticalKick=kickVelocity=0;
             locomotion=ToolLag=Vector2.zero;
-            stepTarget=.48f;view.fieldOfView=67;
+            stepTarget=.48f;view.fieldOfView=options.fov;
         }
         void Motion(Vector3 worldStep,Vector2 input,Vector2 look,float dt)
         {
@@ -47,22 +47,23 @@ namespace ForgeAndLegacy
         {
             if(Isometric || Intro)return;
             Aim();
-            if(SteadyCamera){view.fieldOfView=67;return;}
+            if(SteadyCamera){view.fieldOfView=options.fov;return;}
             float beat=Stride*2;
             float exertion=1-.32f*Running;
             float sway=Mathf.Sin(Stride)*Gait;
             float bob=(Mathf.Sin(beat-.54f)*.006f)*Gait*exertion;
             float breath=Mathf.Sin(Time.time*2.16f)*.003f*(1-Gait);
             var head=view.transform;
-            head.position+=player.transform.right*(.006f*sway+.009f*Lean)+Vector3.up*(bob+breath-.007f*Settle);
-            head.rotation*=Quaternion.Euler(.055f*Gait*Mathf.Sin(beat+.4f)+verticalKick*.55f+.12f*Settle,0,
-                -.085f*sway-.28f*Lean-.09f*ToolLag.x);
-            view.fieldOfView=67+Running*1.6f;
+            float amount=options.shake*.01f;
+            head.position+=amount*(player.transform.right*(.006f*sway+.009f*Lean)+Vector3.up*(bob+breath-.007f*Settle));
+            head.rotation*=Quaternion.Euler(amount*new Vector3(.055f*Gait*Mathf.Sin(beat+.4f)+verticalKick*.55f+.12f*Settle,0,
+                -.085f*sway-.28f*Lean-.09f*ToolLag.x));
+            view.fieldOfView=options.fov+Running*1.6f*amount;
         }
         public void SetSteady(bool steady)
         {
             SteadyCamera=steady;
-            if(!Testing)PlayerPrefs.SetInt("Cadia.SteadyCamera",steady?1:0);
+            options.shake=steady?0:100;
             if(!Isometric && !Intro)BodyCamera();
         }
         Vector2 EaseInput(Vector2 intent,float dt)

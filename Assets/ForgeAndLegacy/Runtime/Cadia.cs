@@ -12,7 +12,7 @@ namespace ForgeAndLegacy
     public static class Cadia
     {
         public const float Origin=2000, Water=6, Half=500;
-        public const string Build="0.7.0";
+        public const string Build="0.7.2";
         public static Vector3 Point(float x,float y,float z)=>new Vector3(x+Origin,y,z);
         public static Vector3 Door=>Point(-61,17,-5.7f);
         public static Vector3 Start=>Point(-61,17.08f,-3.15f);

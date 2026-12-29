@@ -88,6 +88,7 @@ namespace ForgeAndLegacy
                 int amount=c.Sell(Ores.Bag,hud.Purse);
                 room.Reach();room.Respond(true);
                 if(amount==0) return false;
+                bool bond=hud.Clock.Events.Relations.RecordHunter();
                 if(Story && tale.payment==0)
                 {
                     tale.payment=amount;
@@ -97,7 +98,7 @@ namespace ForgeAndLegacy
                         ShowSheet(Sheet.Hunter);
                     }
                 }
-                Sound("Ring");Tell("Avcı  •  İşte ödemen!   +"+amount+" gümüş");
+                Sound("Ring");Tell("Avcı  •  İşte ödemen!   +"+amount+" gümüş"+(bond?"   •   Maceracılar +10":""));
                 if(!Testing) Save("auto");
                 return true;
             }
@@ -185,9 +186,9 @@ namespace ForgeAndLegacy
             if(intro)
             {
                 if(portraitIndex>=0){PortraitInput();return true;}
-                if(!menu && Input.GetKeyDown(KeyCode.K)){ShowPortrait(0);return true;}
+                if(!menu && Down(KeyCode.K)){ShowPortrait(0);return true;}
                 AimTitle();
-                if(Input.GetKeyDown(KeyCode.Return) && !menu) StartTale();
+                if(Down(KeyCode.Return) && !menu) StartTale();
                 return true;
             }
             StepVisitor(dt);
@@ -196,37 +197,37 @@ namespace ForgeAndLegacy
             if(Outside) { RefreshVeins(); if(Underground<0)VisitDistrict(); }
             target=AimVein();
             crouchHeld=captured && !Isometric && ControlHeld;
-            bool run=!Low && !Hitched && captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
-                (Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D)) && energy>1;
+            bool run=!Low && !Hitched && captured && !Isometric && Held(KeyCode.LeftShift) &&
+                (Held(KeyCode.W)||Held(KeyCode.A)||Held(KeyCode.S)||Held(KeyCode.D)) && energy>1;
             pace=run?1.55f:1;
             energy=endless?100:Mathf.Clamp(energy+dt*(run?-12/Ores.Bag.SpeedFactor:7),0,100);
             if(Testing) return true;
             if(Resting){ RestStep(dt); return true; }
-            if(!menu && Input.GetKeyDown(KeyCode.F2)) HideHud=!HideHud;
-            if(!menu && captured && Input.GetKeyDown(KeyCode.T) && TakeBreak())return true;
-            InspectTool(captured && Input.GetKey(KeyCode.C),dt);
-            if(!menu && Input.GetKeyDown(KeyCode.F5)) Save("quick");
-            if(!menu && Input.GetKeyDown(KeyCode.F9)) { Load("quick"); return true; }
-            if(Input.GetKeyDown(KeyCode.F1)) SetMenu(!menu);
+            if(!menu && Down(KeyCode.F2)) HideHud=!HideHud;
+            if(!menu && captured && Down(KeyCode.T) && TakeBreak())return true;
+            InspectTool(captured && Held(KeyCode.C),dt);
+            if(!menu && Down(KeyCode.F5)) Save("quick");
+            if(!menu && Down(KeyCode.F9)) { Load("quick"); return true; }
+            if(Down(KeyCode.F1)) SetMenu(!menu);
             if(!Testing && !menu && !Isometric && Application.isFocused && (autoTime+=dt)>=90)
             { autoTime=0; Save("auto"); }
             if(menu) return true;
             if(Outside && TrailInput())return true;
-            if(captured && Outside && Input.GetKeyDown(KeyCode.Z))SwapPick();
-            if(captured && Outside && Input.GetKeyDown(KeyCode.J))Hitch();
+            if(captured && Outside && Down(KeyCode.Z))SwapPick();
+            if(captured && Outside && Down(KeyCode.J))Hitch();
             if(captured && !Isometric)
             {
                 if(Ores.AtForge(Position) && Ores.Forge.State==HeatState.Smelting)
                 {
-                    if(Input.GetKeyDown(KeyCode.X))Ores.Cancel();
-                    else if(Input.GetKeyDown(KeyCode.V) && Ores.Forge.Pump()){BreathSound();room.Blow();}
+                    if(Down(KeyCode.X))Ores.Cancel();
+                    else if(Down(KeyCode.V) && Ores.Forge.Pump()){BreathSound();room.Blow();}
                 }
-                if(Input.GetKeyDown(KeyCode.R)){Interact();if(Blocked)return true;}
-                if(Input.GetKeyDown(KeyCode.H) && !HeatIron()) Tell("Ocakta boş kalıp ve külçe gerekiyor");
-                bool space=Input.GetKeyDown(KeyCode.Space);
+                if(Down(KeyCode.R)){Interact();if(Blocked)return true;}
+                if(Down(KeyCode.H) && !HeatIron()) Tell("Ocakta boş kalıp ve külçe gerekiyor");
+                bool space=Down(KeyCode.Space);
                 bool striking=Anvil && Journey.stage==Stage.Anvil;
                 if(space && !striking)TryJump();
-                if((space && striking)||Input.GetMouseButtonDown(0))Hit();
+                if((space && striking)||Down(KeyCode.Mouse0))Hit();
             }
             return false;
         }

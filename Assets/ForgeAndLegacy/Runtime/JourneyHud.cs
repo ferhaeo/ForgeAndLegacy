@@ -66,11 +66,13 @@ namespace ForgeAndLegacy
         }
         void Label(float x,float y,float width,string text,Color color,int size=18,Face face=Face.Hud,TextAnchor align=TextAnchor.MiddleLeft)
         {
+            var original=text;
+            text=Hint(text);
             var style=styles[(int)face];
             style.fontSize=size;
             style.alignment=align;
             // Fit longer names without moving the control or its hit area.
-            if(face!=Face.Hud)
+            if(face!=Face.Hud || original!=text || draft!=null)
             {
                 measure.text=text;
                 float needed=style.CalcSize(measure).x;
@@ -121,8 +123,9 @@ namespace ForgeAndLegacy
             if(Btn(x,y+401,296,"Kayıtları yükle")) SetMenu(true);
             if(Btn(x,y+450,144,"Karakterler")) ShowPortrait(0);
             if(Btn(x+152,y+450,144,"Vadi turu"))StartTour();
-            if(Btn(x,y+499,296,"Çıkış")) Application.Quit();
-            Label(x,height-51,420,"PRE-ALPHA     /     0.7.0",muted,14,Face.Hud);
+            if(Btn(x,y+499,144,"Ayarlar"))OpenSettings();
+            if(Btn(x+152,y+499,144,"Çıkış")) Application.Quit();
+            Label(x,height-51,420,"PRE-ALPHA     /     0.7.2",muted,14,Face.Hud);
         }
         void Destination(float width)
         {
@@ -183,6 +186,7 @@ namespace ForgeAndLegacy
                 return;
             }
             Destination(width);
+            NewsNotice(width);
             var bag=Ores.Bag;
             var c=hud.Clock;
             Panel(27,25,235,72,ink);Panel(27,25,3,72,gold);
@@ -195,7 +199,7 @@ namespace ForgeAndLegacy
             Label(r+14,62,238,$"Yük    {bag.Weight/1000} / {bag.Capacity/1000} kg",gold,16);
             Panel(r+130,74,120,4,rule);Panel(r+130,74,120*bag.Weight/bag.Capacity,4,gold);
             Panel(r,104,268,35,ink);
-            Label(r+14,108,247,Book.pinned>=0?"B   /   "+Catalog.All[Book.pinned].Name+"    •    "+Book.stock[Book.pinned]:"B    /    Usta Defteri",gold,17);
+            Label(r+14,108,247,Book.pinned>=0?"B   /   "+Catalog.All[Book.pinned].Name+"    •    "+Book.stock[Book.pinned]:"B Defter   U İlişki   P Haber",gold,17);
             if(bag.Silver+bag.Gold+bag.Diamond>0)
             {
                 Panel(r,142,268,32,ink);
@@ -262,8 +266,7 @@ namespace ForgeAndLegacy
             Panel(x,y,600,494,new Color(.069f,.057f,.044f,.98f));
             Panel(x,y,600,2,gold);Gem(x+300,y,10,gold);
             Label(x+26,y+18,230,admin?"Test kayıtları":"Forge & Legacy",gold,26,Face.Logo);
-            if(Btn(x+256,y+17,184,SteadyCamera?"Kamera: Sabit":"Kamera: Doğal"))SetSteady(!SteadyCamera);
-            if(Btn(x+448,y+17,126,AudioListener.volume>0?"Sesi kapat":"Sesi aç")) AudioListener.volume=AudioListener.volume>0?0:1;
+            if(Btn(x+384,y+17,190,"Ayarlar"))OpenSettings();
             Label(x+27,y+67,564,"E   Al     F   Erit     H   Isıt / Maşa     R   Etkileşim     Sol tık   Vur",linen);
             Label(x+27,y+94,555,"Q   Cevher bırak      G   Külçe bırak      F5   Kaydet      F9   Yükle",muted,17);
             for(int i=0;i<slots.Length;i++)
@@ -285,7 +288,8 @@ namespace ForgeAndLegacy
             if(scale<=0)return;
             var old=GUI.matrix;GUI.matrix=Matrix4x4.Scale(new Vector3(scale,scale,1));
             float width=Screen.width/scale,height=Screen.height/scale;
-            if(sheet!=Sheet.None)DrawSheet(width,height);
+            if(draft!=null)SettingsPanel(width,height);
+            else if(sheet!=Sheet.None)DrawSheet(width,height);
             else if(LedgerOpen)LedgerView(width,height);
             else if(InTour)TourHud(width,height);
             else if(AtlasOpen) RouteSheet(width,height);

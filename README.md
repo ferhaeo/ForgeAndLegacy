@@ -1,4 +1,26 @@
-# Forge & Legacy · 0.7.0
+# Forge & Legacy · 0.7.2
+
+## Haber Defteri ve ayarlar
+
+[Windows 64 bit paketini indir](https://github.com/ferhaeo/ForgeAndLegacy/releases/download/v0.7.2/ForgeAndLegacy-0.7.2-Win64.zip) · [Sürüm notları](https://github.com/ferhaeo/ForgeAndLegacy/releases/tag/v0.7.2)
+
+ZIP’in tamamını bir klasöre çıkar ve **ForgeAndLegacy.exe** dosyasını çalıştır. Unity kurulumu gerekmez.
+
+**P** ile tanıkları, haberin uğradığı yerleri ve güven değişimlerini incele. Bir talep tesliminden sonra makbuzu Aldren’e gönderebilir veya atölyede Kül’e gizlice bir suret verebilirsin. **U** ile ilişkilere geç. Kuzey Yolu’ndaki haberin doğruluğunu kayıtlarla sınayabilirsin.
+
+**Ayarlar** ana menüde ve oyun sırasında **F1** altında. 38 eylemin tuşu, fare, görüş açısı, kamera sarsıntısı, görüntü ve ses tercihleri oyun kaydından ayrı tutulur. Aşağıdaki kısayollar varsayılan düzene aittir.
+
+[Deneme adımları ve tercihler](Docs/Haber-Defteri-072.md) · [Test raporu](Docs/Haber-Defteri-072-Test.md)
+
+## Arşiv · 0.7.1
+
+## İlişki Defteri
+
+**U** ile dört hanenin ve yedi topluluğun kime ne kadar güvendiğini gör. Kuzey Yolu görüşmesinde garnizonu destekle, geçiş ücretini savun veya ilk işini tamamladıktan sonra kefil ol. **B → Talepler** bölümünde yeterli güven kazandığın alıcının yarınki siparişini görebilirsin.
+
+[Deneme adımları ve kayıt geçişi](Docs/Iliski-Defteri-071.md) · [Test raporu](Docs/Iliski-Defteri-071-Test.md)
+
+## Arşiv · 0.7.0
 
 ## Kuzey yolu
 
@@ -108,7 +130,7 @@ Ana menüde **Karakterler** seçeneğine tıkla veya **K** tuşuna bas. Eren'i v
 
 - **C tuşuna basılı tut** ve elindeki çekici, kazmayı veya hançeri yakından incele. Maşa ve örs kullanırken bu hareket kapanır.
 - **F2** ile arayüzü gizle. Tekrar basarak geri getir.
-- **F1** menüsünde kamera hareketini Doğal veya Sabit olarak seç. Sabit modda yürürken kameranın adımla birlikte salınması ve koşuda görüş açısının değişmesi kapanır. Eller hareket etmeye devam eder.
+- **F1 → Ayarlar → Fare ve kamera** menüsünde sarsıntıyı sıfıra indir. Bu ayarda yürürken kameranın adımla birlikte salınması ve koşuda görüş açısının değişmesi kapanır. Eller hareket etmeye devam eder.
 - **T** ile dinlen. Kapının iki yanındaki taburelerden birine yaklaş. Üretim devam ediyorsa önce işi bitir. Gündüz 20.00’ye, gece 06.00’ya kadar zaman geçer. Oturup kalkma yaklaşık beş saniye sürer. Gün içinde güneşin yönü, pencerelerin ışığı ve dışarıdan gelen sesler değişir.
 - Avcı bazen sağ taraftaki raflara yürür. Yanına geldiğinde durup sana döner. Hançer hazır olduğunda üstteki işaret onun yerini gösterir.
 - Körük, eritme ve ısıtma sırasında çalışır. Örste metalin biçimini beş vuruşta değiştirebilir, suda soğutup bileme taşında bitirebilirsin.
@@ -126,8 +148,8 @@ Ana menüde **Karakterler** seçeneğine tıkla veya **K** tuşuna bas. Eren'i v
 
 - Q ile demir cevheri, G ile külçe bırak. E ile en yakın parçayı al. Bakırı avcıya satabilirsin.
 - Tab atölyede yönetim görünümünü açar. Üretim zamanı ilerler. Esc fareyi bırakır, sağ tık tekrar yakalar.
-- F1 menüyü açıp kapatır. Üç manuel yuva, hızlı ve otomatik kayıt bulunur. F5 hızlı kaydeder, F9 hızlı yükler. F1 menüsü zamanı durdurur. Sesi aynı menüden açıp kapatabilirsin.
-- Kayıtlar Windows’ta %USERPROFILE%\AppData\LocalLow\Cadia\ForgeAndLegacy\Cadia\Foundry klasöründedir. Her yuvada bir önceki yazım yedeklenir. Ana kayıt bozuksa yedek denenir.
+- F1 menüyü açıp kapatır. Üç manuel yuva, hızlı ve otomatik kayıt bulunur. F5 hızlı kaydeder, F9 hızlı yükler. F1 menüsü zamanı durdurur. Ses düzeylerini aynı menüdeki Ayarlar bölümünden değiştirebilirsin.
+- Kayıtlar Windows’ta %USERPROFILE%\AppData\LocalLow\Cadia\ForgeAndLegacy\Cadia\Couriers klasöründedir. Her yuvada bir önceki yazım yedeklenir. Ana kayıt bozuksa yedek denenir.
 - Oyundan çıkarken F1 menüsündeki Kaydet ve çık seçeneğini kullan. Play durduğunda veya uygulama tekrar açıldığında kaldığın kaydı kendin seç.
 
 Önce 0.6.0 ve 0.5.1 ortak yuvaları aranır. Bulunmazsa 0.5.0, 0.4.0 ve ardından 0.3.1 yuvaları okunur. Eski dosyalar yerinde kalır. 0.5.0 defteri korunur. Daha eski defterler boş başlar. Eski cevherler %72 saflıkla aktarılır. İki kazma 36 ve 18 vuruşla başlar. Eski açık alandaki oyuncu ve dışarı bıraktığı stok yeni atölye kapısına taşınır. Aynı isimde yeni kayıt varsa öncelik onundur. Kayıt yazıldığında bir önceki sürüm .bak dosyasında tutulur.

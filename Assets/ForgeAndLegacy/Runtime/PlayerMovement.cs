@@ -8,7 +8,7 @@ namespace ForgeAndLegacy
         float liftSpeed;
         bool crouchHeld;
         bool Low => crouchHeld || player.height<Standing-.01f;
-        bool ControlHeld => Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl);
+        bool ControlHeld => Held(KeyCode.LeftControl) || (secondaryCtrl && Input.GetKey(KeyCode.RightControl));
 
         void Stance(float height)
         {

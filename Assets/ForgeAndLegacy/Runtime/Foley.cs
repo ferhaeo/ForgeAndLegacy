@@ -42,18 +42,26 @@ namespace ForgeAndLegacy
             contact=true;
             delay=mine?.16f:.145f;
         }
+        float brookLevel, songLevel=.18f;
+        void Mix(CadiaOptions o)
+        {
+            float ambient=o.environment*.01f;
+            hearthLoop.volume=ambient*(Outside?0:Mathf.Clamp(.41f-Vector3.Distance(Position,new Vector3(0,0,2.4f))*.054f,.05f,.37f));
+            outdoorLoop.volume=ambient*(Underground>=0?.032f:Outside?.2f:.024f);
+            waterLoop.volume=ambient*brookLevel;
+            birds.volume=ambient*(Underground>=0?0:room.Daylight*(Outside?.13f:.039f));
+            score.volume=songLevel*o.music*.01f;
+        }
         public void Effects(float dt)
         {
-            hearthLoop.volume=Outside?0:Mathf.Clamp(.41f-Vector3.Distance(Position,new Vector3(0,0,2.4f))*.054f,.05f,.37f);
-            outdoorLoop.volume=Underground>=0?.032f:Outside?.2f:.024f;
-            waterLoop.volume=Mathf.MoveTowards(waterLoop.volume,Outside && Underground<0?room.StreamVolume(view.transform.position):0,dt*.28f);
-            birds.volume=Underground>=0?0:room.Daylight*(Outside?.13f:.039f);
+            brookLevel=Mathf.MoveTowards(brookLevel,Outside && Underground<0?room.StreamVolume(view.transform.position):0,dt*.28f);
             if(Time.time<pumpUntil && Time.time>=nextSigh && !Outside)
             {
                 Sound("Bellows",.24f);
                 nextSigh+=.95f;
             }
-            score.volume=Mathf.MoveTowards(score.volume,intro?.25f:.042f,dt*.16f);
+            songLevel=Mathf.MoveTowards(songLevel,intro?.25f:.042f,dt*.16f);
+            Mix(options);
             if(contact && (delay-=dt)<=0)
             {
                 contact=false;

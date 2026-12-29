@@ -6,7 +6,7 @@ namespace ForgeAndLegacy
     {
         int eventOffset;
         static readonly string[] PhaseNames={"Beklemede","Karar bekliyor","Aktif","Tamamlandı","İptal edildi","Tekrar kilidi"};
-        static readonly string[] ActionNames={"Dünya","Koşul ayarı","Usta arabulucu","Elle başlatıldı"};
+        static readonly string[] ActionNames={"Dünya","Koşul ayarı","Usta arabulucu","Elle başlatıldı","İlişkiler","Belge gönderildi","Gizli paylaşım"};
         static string DateOf(long m) => $"Gün {1+m/1440}  ·  {m/60%24:00}.{m%60:00}";
         static string DurationOf(long m) => $"{m/1440} gün  {m/60%24:00} sa  {m%60:00} dk";
 
@@ -50,7 +50,7 @@ namespace ForgeAndLegacy
                 if(pass.Eligible)pass.Initiate();
                 else pass.SetConditions(-75,true);
                 eventOffset=0;
-                adminNote="Örnek gerilim başlatıldı. İki gün içinde arabuluculuk yapabilirsin.";
+                adminNote="Yeni gerilim başlatıldı. İki gün içinde arabuluculuk yapabilirsin.";
             }
             if(Press(x,y+236,122,42,"+1 gün"))AdvanceWorld(1);
             if(Press(x+130,y+236,122,42,"+7 gün"))AdvanceWorld(7);
@@ -65,7 +65,7 @@ namespace ForgeAndLegacy
             Label(right,y+122,386,e.reason,linen,17,Face.Prose);
             Label(right,y+149,386,e.result,linen,17,Face.Prose);
             Label(right,y+181,386,ActionNames[(int)e.action]+(e.until>0?"    /    Bitiş  "+DateOf(e.until):""),gold,16,Face.Prose);
-            Label(right,y+207,386,(e.parent>0?"Neden  #"+e.parent:"İlk olay")+
+            Label(right,y+207,386,(e.parent>0?"Neden  #"+e.parent:"Bağımsız kayıt")+
                 (n+1<log.Count?"     →     Sonraki  #"+log[n+1].id:"     /     Son kayıt"),muted,15);
             if(Press(right,y+236,122,42,"Önceki",false,n>0))eventOffset++;
             if(Press(right+132,y+236,122,42,"Sonraki",false,n<log.Count-1))eventOffset--;
