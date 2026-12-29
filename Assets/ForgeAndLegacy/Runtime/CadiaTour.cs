@@ -76,8 +76,8 @@ namespace ForgeAndLegacy
             float t=(tourTime%SecondsPerTake)/SecondsPerTake;
             Panel(0,0,width,35,Color.black);
             Panel(0,height-51,width,51,Color.black);
-            Label(33,height-40,364,takeName,linen,19,true);
-            Label(width-293,height-38,262,"Boşluk   /   Turu bitir",muted,16,false,TextAnchor.MiddleRight);
+            Label(33,height-40,364,takeName,linen,19,Face.Book);
+            Label(width-293,height-38,262,"Boşluk   /   Turu bitir",muted,16,Face.Hud,TextAnchor.MiddleRight);
             Panel(0,height-3,width*tourTime/(SecondsPerTake*Takes),3,gold);
             float edge=Mathf.Min(t,1-t);
             if(edge<.067f)Panel(0,35,width,height-86,new Color(0,0,0,1-edge/.067f));

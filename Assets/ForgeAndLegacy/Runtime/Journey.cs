@@ -24,6 +24,8 @@ namespace ForgeAndLegacy
         void SetupJourney()
         {
             hud=GetComponent<PrototypeHud>();
+            // Start the fixture at the first playable minute, also for a loaded legacy world.
+            _=hud.Clock.Events;
             intro=!Application.isEditor && !System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-cadiaCheck");
             RenderSettings.fog=false;
             SoundSetup();
@@ -33,6 +35,7 @@ namespace ForgeAndLegacy
         {
             ResetMotion();
             player.enabled=false;
+            liftSpeed=0;crouchHeld=false;Stance(Standing);
             player.transform.position=pos;
             player.transform.rotation=Quaternion.Euler(0,heading,0);
             yaw=heading; pitch=tilt;
@@ -75,11 +78,25 @@ namespace ForgeAndLegacy
         {
             if(Isometric) return false;
             var c=Journey;
+            if(Buyer && Story && !tale.accepted)
+            {
+                ShowSheet(Sheet.Hunter);
+                return true;
+            }
             if(Buyer && c.stage==Stage.Finished)
             {
                 int amount=c.Sell(Ores.Bag,hud.Purse);
                 room.Reach();room.Respond(true);
                 if(amount==0) return false;
+                if(Story && tale.payment==0)
+                {
+                    tale.payment=amount;
+                    if(!tale.quiet)
+                    {
+                        headingIndex=3;
+                        ShowSheet(Sheet.Hunter);
+                    }
+                }
                 Sound("Ring");Tell("Avcı  •  İşte ödemen!   +"+amount+" gümüş");
                 if(!Testing) Save("auto");
                 return true;
@@ -126,6 +143,15 @@ namespace ForgeAndLegacy
             hits[i]++;
             if(hits[i]==3)
             {
+                if(Story)
+                {
+                    tale.mined=true;
+                    if(!tale.quiet && Chapter==9)
+                    {
+                        RefreshNeeds();
+                        if(!NeedOre || Ores.Bag.Capacity-Ores.Bag.Weight<3000)headingIndex=0;
+                    }
+                }
                 var mineral=Cadia.Mines[i].mineral;
                 returns[i]=hud.Clock.Elapsed+(mineral==Ware.Diamond?2880:mineral==Ware.Gold?1440:mineral==Ware.Silver?720:120);
                 Tell($"+3 kg   •   {Catalog.Get(mineral).Name}   •   %{grams/30}");
@@ -161,7 +187,7 @@ namespace ForgeAndLegacy
                 if(portraitIndex>=0){PortraitInput();return true;}
                 if(!menu && Input.GetKeyDown(KeyCode.K)){ShowPortrait(0);return true;}
                 AimTitle();
-                if(Input.GetKeyDown(KeyCode.Return) && !menu) Begin();
+                if(Input.GetKeyDown(KeyCode.Return) && !menu) StartTale();
                 return true;
             }
             StepVisitor(dt);
@@ -169,10 +195,11 @@ namespace ForgeAndLegacy
             AdvanceSwing(dt);
             if(Outside) { RefreshVeins(); if(Underground<0)VisitDistrict(); }
             target=AimVein();
-            bool run=!Hitched && captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
+            crouchHeld=captured && !Isometric && ControlHeld;
+            bool run=!Low && !Hitched && captured && !Isometric && Input.GetKey(KeyCode.LeftShift) &&
                 (Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.D)) && energy>1;
             pace=run?1.55f:1;
-            energy=Mathf.Clamp(energy+dt*(run?-12/Ores.Bag.SpeedFactor:7),0,100);
+            energy=endless?100:Mathf.Clamp(energy+dt*(run?-12/Ores.Bag.SpeedFactor:7),0,100);
             if(Testing) return true;
             if(Resting){ RestStep(dt); return true; }
             if(!menu && Input.GetKeyDown(KeyCode.F2)) HideHud=!HideHud;
@@ -194,9 +221,12 @@ namespace ForgeAndLegacy
                     if(Input.GetKeyDown(KeyCode.X))Ores.Cancel();
                     else if(Input.GetKeyDown(KeyCode.V) && Ores.Forge.Pump()){BreathSound();room.Blow();}
                 }
-                if(Input.GetKeyDown(KeyCode.R)) Interact();
+                if(Input.GetKeyDown(KeyCode.R)){Interact();if(Blocked)return true;}
                 if(Input.GetKeyDown(KeyCode.H) && !HeatIron()) Tell("Ocakta boş kalıp ve külçe gerekiyor");
-                if(Input.GetKeyDown(KeyCode.Space)||Input.GetMouseButtonDown(0)) Hit();
+                bool space=Input.GetKeyDown(KeyCode.Space);
+                bool striking=Anvil && Journey.stage==Stage.Anvil;
+                if(space && !striking)TryJump();
+                if((space && striking)||Input.GetMouseButtonDown(0))Hit();
             }
             return false;
         }
@@ -216,6 +246,7 @@ namespace ForgeAndLegacy
                 if(Door) return "R   Atölyeye gir     •     Doğuda pazar";
                 return District();
             }
+            if(Buyer && Story && !tale.accepted)return "R   Eren ile konuş";
             if(Buyer && c.stage==Stage.Finished) return $"R   {Grade} hançeri sat   •   {c.Price} gümüş";
             if(Buyer && Ores.Bag.Copper>0) return "R   Bakır sat   •   12 gümüş";
             if(c.stage==Stage.Heating) return c.heat>=1 ? "H   Ocaktan maşayla al" : $"Isınıyor   {c.heat:P0}";

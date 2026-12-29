@@ -6,7 +6,15 @@ namespace ForgeAndLegacy
     {
         private double elapsed;
         public double Elapsed => elapsed;
-        public void Restore(double time) { elapsed = 0; Advance(time); }
+        public WorldEvents Events { get; private set; } = new WorldEvents(0);
+
+        public void Restore(double time, WorldEvents restored = null)
+        {
+            if (!(time >= 0 && time < long.MaxValue) || (restored!=null && restored.Minute!=(long)(time/2)))
+                throw new ArgumentOutOfRangeException(nameof(time));
+            elapsed=time;
+            Events=restored ?? new WorldEvents(Minutes);
+        }
         private long Minutes => (long)(elapsed / 2);
         public long Day => 1 + Minutes / 1440;
         public int Hour => (int)(Minutes / 60 % 24);
@@ -16,7 +24,9 @@ namespace ForgeAndLegacy
         {
             if (seconds < 0 || double.IsNaN(seconds) || elapsed + seconds >= long.MaxValue)
                 throw new ArgumentOutOfRangeException(nameof(seconds));
+            long before=Minutes;
             elapsed += seconds;
+            if(Minutes!=before)Events.AdvanceTo(Minutes);
         }
     }
 

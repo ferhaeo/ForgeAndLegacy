@@ -10,6 +10,11 @@ namespace ForgeAndLegacy
         class Snapshot
         {
             public int version,discovered;
+            public Legacy story;
+            public WorldMemory world;
+            [NonSerialized] public WorldEvents restored;
+            public bool trial,expanded;
+            public float bodyHeight;
             public string[] veins;
             public Vector3 position;
             public float yaw,pitch,energy;
@@ -32,27 +37,34 @@ namespace ForgeAndLegacy
             public double[] returns;
         }
         public bool Testing;
-        static string Slot(string name,int generation=4)
+        string Slot(string name,int generation=5)
         {
             if(name!="auto" && name!="quick" && name!="slot1" && name!="slot2" && name!="slot3" && name!="test")
                 throw new ArgumentException();
             return name=="test" ? Path.GetFullPath("Logs/TestRun.json") :
-                Path.Combine(Application.persistentDataPath,"Cadia",generation==4?"Foundry":generation==3?"Trade":generation==2?"Valley":"",name+".json");
+                Path.Combine(Application.persistentDataPath,"Cadia",admin?(generation==5?"Admin070":"Admin"):generation==5?"Chronicles":generation==4?"Foundry":generation==3?"Trade":generation==2?"Valley":"",name+".json");
+        }
+        Snapshot SnapshotNow()
+        {
+            var bag=Ores.Bag;
+            return new Snapshot {
+                version=5,world=hud.Clock.Events.Capture(),story=tale,trial=admin,expanded=bag.Expanded,bodyHeight=player.height,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
+                fine=Ores.Forge.Fine,air=Ores.Forge.Air,wagon=Wagon,orientation=room.Handcart.rotation,
+                hitched=Hitched,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
+                veins=Array.ConvertAll(Cadia.Mines,m=>m.id),discovered=discovered,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
+                ore=bag.Count,bars=bag.Ingots,copper=bag.Copper,elapsed=hud.Clock.Elapsed,
+                remaining=Ores.Forge.Remaining,state=Ores.Forge.State,money=hud.Purse.Balance,
+                rocks=Ores.Ground(false),ingots=Ores.Ground(true),craft=Journey,hits=hits,returns=returns
+            };
         }
         public bool Save(string name)
         {
             try
             {
-                var bag=Ores.Bag;
-                var record=new Snapshot {
-                    version=4,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
-                    fine=Ores.Forge.Fine,air=Ores.Forge.Air,wagon=Wagon,orientation=room.Handcart.rotation,
-                    hitched=Hitched,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
-                    veins=Array.ConvertAll(Cadia.Mines,m=>m.id),discovered=discovered,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
-                    ore=bag.Count,bars=bag.Ingots,copper=bag.Copper,elapsed=hud.Clock.Elapsed,
-                    remaining=Ores.Forge.Remaining,state=Ores.Forge.State,money=hud.Purse.Balance,
-                    rocks=Ores.Ground(false),ingots=Ores.Ground(true),craft=Journey,hits=hits,returns=returns
-                };
+                if(flying || (Underground>=0 && Gallery.Index(Position)<0) ||
+                    (!Outside && (Mathf.Abs(Position.y)>=2 || Mathf.Abs(Position.x)>=5 || Mathf.Abs(Position.z)>=4)))
+                {Tell("Kaydetmek için güvenli bir yere in.");return false;}
+                var record=SnapshotNow();
                 string file=Slot(name);
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 File.WriteAllText(file+".tmp",JsonUtility.ToJson(record,true));
@@ -63,14 +75,16 @@ namespace ForgeAndLegacy
             }
             catch(Exception e) { Debug.LogWarning(e.Message); Tell("Kayıt yazılamadı"); return false; }
         }
-        static Snapshot Read(string file)
+        Snapshot Read(string file)
         {
             var r=JsonUtility.FromJson<Snapshot>(File.ReadAllText(file));
-            if(r==null || (r.version<1 || r.version>4) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
+            if(r==null || (r.version<1 || r.version>5) || r.craft==null || r.hits==null || r.hits.Length>4096 ||
                 r.returns==null || r.returns.Length!=r.hits.Length || r.rocks==null || r.ingots==null ||
                 !Enum.IsDefined(typeof(Stage),r.craft.stage) || r.money<0 || r.craft.strikes<0 ||
                 r.craft.strikes>5 || r.craft.good<0 || r.craft.good>r.craft.strikes ||
                 !(r.energy>=0 && r.energy<=100) || !(Mathf.Abs(r.pitch)<=80) || !float.IsFinite(r.yaw))
+                throw new InvalidDataException();
+            if(r.trial!=admin || (r.expanded && !admin) || (r.bodyHeight!=0 && !(r.bodyHeight>=Ducking-.001f && r.bodyHeight<=Standing+.001f)))
                 throw new InvalidDataException();
             var p=r.position;
             bool interior=Mathf.Abs(p.x)<5 && Mathf.Abs(p.z)<4 && Mathf.Abs(p.y)<2;
@@ -83,7 +97,7 @@ namespace ForgeAndLegacy
                     r.position=Cadia.Start;
                     r.yaw=84; r.pitch=3;
                 }
-                else if(r.version==4 && Gallery.Index(p)>=0) { /* saved inside a gallery */ }
+                else if(r.version>=4 && Gallery.Index(p)>=0) { /* saved inside a gallery */ }
                 else if(old || !Cadia.Inside(p.x,p.z) || !(p.y>5.7f && p.y<260)) throw new InvalidDataException();
             }
             if(old)
@@ -111,7 +125,7 @@ namespace ForgeAndLegacy
             }
             r.hits=mappedHits; r.returns=mappedTimes;
             if(r.version<3) { r.ledger=new Ledger(); r.silver=r.gold=r.diamond=0; }
-            var bag=new OreBag();
+            var bag=new OreBag{Expanded=r.expanded};
             bag.Restore(r.ore,r.bars,r.copper,r.craft.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
             if(r.ledger==null)throw new InvalidDataException();
             if(r.version<4)
@@ -137,11 +151,16 @@ namespace ForgeAndLegacy
             bag.RestoreLots(r.pack);
             new Furnace().Restore(r.state,r.remaining,r.fine,r.air);
             new WorldClock().Restore(r.elapsed);
+            long minute=(long)(r.elapsed/2);
+            r.restored=r.version<5 ? new WorldEvents(minute) : WorldEvents.Restore(r.world,minute);
             return r;
         }
-        static string SourceSlot(string name)
+        string SourceSlot(string name)
         {
             var file=Slot(name);
+            if(File.Exists(file)||File.Exists(file+".bak"))return file;
+            file=Slot(name,4);
+            if(admin)return file;
             if(File.Exists(file)||File.Exists(file+".bak"))return file;
             file=Slot(name,3);
             if(File.Exists(file)||File.Exists(file+".bak"))return file;
@@ -158,9 +177,19 @@ namespace ForgeAndLegacy
                 try { r=Read(SourceSlot(name)+".bak"); backup=true; }
                 catch { Tell("Geçerli kayıt bulunamadı"); return false; }
             }
+            RestoreSnapshot(r);
+            Tell(backup?"Yedek kayıt yüklendi":"Kayıt yüklendi");
+            return true;
+        }
+        void RestoreSnapshot(Snapshot r)
+        {
+            nextNeeds=0;
+            tale=r.story??new Legacy();
+            Ores.Bag.Expanded=r.expanded;
             Book=r.ledger; Journey=r.craft; discovered=r.discovered|1; headingIndex=0;
             hits=r.hits; returns=r.returns; energy=r.energy;
-            hud.Clock.Restore(r.elapsed); hud.Purse.Restore(r.money);
+            hud.Clock.Restore(r.elapsed,r.restored ?? WorldEvents.Restore(r.world,(long)(r.elapsed/2)));
+            eventOffset=0; hud.Purse.Restore(r.money);
             Ores.Bag.Restore(r.ore,r.bars,r.copper,Journey.stage!=Stage.Empty,r.silver,r.gold,r.diamond);
             Ores.Bag.RestoreLots(r.pack);
             Mine=r.mine;
@@ -169,10 +198,10 @@ namespace ForgeAndLegacy
             Ores.Forge.Restore(r.state,r.remaining,r.fine,r.air);
             Ores.RestoreGround(r.rocks,r.ingots,r.groundGrades);
             RefreshVeins(); intro=false; SetMenu(false); contact=false; swing=autoTime=0;
-            Warp(r.position,r.yaw,r.pitch); SetMode(r.iso);
+            Warp(r.position,r.yaw,r.pitch);
+            if(r.bodyHeight>0)Stance(r.bodyHeight);
+            SetMode(r.iso);
             UpdateTools();
-            Tell(backup?"Yedek kayıt yüklendi":"Kayıt yüklendi");
-            return true;
         }
         string Summary(string slot)
         {

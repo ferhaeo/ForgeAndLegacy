@@ -31,7 +31,7 @@ namespace ForgeAndLegacy
             Panel(x,y,w,h,!enabled?charcoal:over?gold:active?copperInk:raised);
             if(enabled)Panel(x,y,w,1,active?gold:hairline);
             if(active && enabled)Panel(x,y+h-2,w,2,gold);
-            Label(x,y+h/2-size*.78f,w,value,over?Color.black:enabled?linen:muted,size,false,Center);
+            Label(x,y+h/2-size*.78f,w,value,over?Color.black:enabled?linen:muted,size,Face.Hud,Center);
             return enabled && GUI.Button(box,GUIContent.none,GUIStyle.none);
         }
         static int Total(int[] counts)
@@ -44,17 +44,17 @@ namespace ForgeAndLegacy
         {
             if(page==Page.Catalog)
             {
-                Label(x+16,y+10,170,"ÜRÜN GRUPLARI",gold,15);
+                Label(x+16,y+10,170,"ÜRÜN GRUPLARI",gold,15,Face.Book);
                 for(int i=0;i<Catalog.Groups.Length;i++)
                 {
                     float line=y+43+i*46;
                     var rect=new Rect(x+6,line,176,42);
                     bool active=group==i;
                     if(active || rect.Contains(Event.current.mousePosition))Panel(rect.x,line,176,42,active?copperInk:raised);
-                    Label(x+17,line+6,142,Catalog.Groups[i],active?linen:muted,19);
+                    Label(x+17,line+6,142,Catalog.Groups[i],active?linen:muted,19,Face.Book);
                     int n=0;
                     foreach(var item in Catalog.All)if(item.Group==i)n++;
-                    Label(x+148,line+9,21,n.ToString(),gold,15,false,Right);
+                    Label(x+148,line+9,21,n.ToString(),gold,15,Face.Hud,Right);
                     if(GUI.Button(rect,GUIContent.none,GUIStyle.none))
                     {
                         trail.Clear();
@@ -66,7 +66,7 @@ namespace ForgeAndLegacy
                 return;
             }
             string[] titles={"","ATÖLYE","TEDARİK","SATIŞLAR","TAKİPTE","BUGÜN"};
-            Label(x+15,y+11,155,titles[(int)page],gold,16);
+            Label(x+15,y+11,155,titles[(int)page],gold,16,Face.Book);
             int pin=Book.pinned;
             Icon(page==Page.Requests?30:page==Page.Store?25:page==Page.Plan?(pin>=0?Catalog.All[pin].Icon:30):20,x+24,y+54,140);
             void Stat(int i,string title,string value)
@@ -88,7 +88,7 @@ namespace ForgeAndLegacy
             }
             else if(page==Page.Plan)
             {
-                Stat(0,"Seçili hedef",pin>=0?Catalog.All[pin].Name:"Seçilmedi");
+                Stat(0,"Seçili hedef",pin>=0?Catalog.All[pin].Name:Catalog.Get(focus).Name);
                 Stat(1,"Tamamlanan işler",Book.made.ToString());
                 if(pin>=0 && Press(x+12,y+378,164,42,"Hedefi göster"))Browse(Page.Plan,(Ware)pin);
             }
@@ -96,7 +96,7 @@ namespace ForgeAndLegacy
             {
                 Stat(0,"Depoda",Total(Book.stock)+" adet");
                 Stat(1,"Satışta",Total(Book.shelf)+" adet");
-                Stat(2,"Çanta",Ores.Bag.Weight/1000+" / 12 kg");
+                Stat(2,"Çanta",Ores.Bag.Weight/1000+" / "+Ores.Bag.Capacity/1000+" kg");
                 if(Press(x+11,y+431,165,44,"Depoya aktar",true,!Outside,17))
                     Report(DepositCargo()?"Çantadaki malzemeler depoya aktarıldı.":"Aktarılacak yük yok veya depo dolu.");
             }
@@ -123,13 +123,13 @@ namespace ForgeAndLegacy
         void BookList(float x,float y)
         {
             string title=page==Page.Catalog?Catalog.Groups[group]:page==Page.Plan?"Hedef seç":pages[(int)page];
-            Label(x+15,y+8,235,title,linen,21);
-            Label(x+230,y+12,67,entries.Count+" kayıt",muted,15,false,Right);
+            Label(x+15,y+8,235,title,linen,21,Face.Book);
+            Label(x+230,y+12,67,entries.Count+" kayıt",muted,15,Face.Hud,Right);
             if(entries.Count==0)
             {
                 Icon(25,x+86,y+110,140);
-                Label(x,y+275,312,page==Page.Store?"Depon boş":"Satış rafı boş",gold,21,false,Center);
-                Label(x,y+310,312,page==Page.Store?"Cevherleri E ile topla.":"Depodan ürün seçip rafa koy.",muted,17,false,Center);
+                Label(x,y+275,312,page==Page.Store?"Depon boş":"Satış rafı boş",gold,21,Face.Book,Center);
+                Label(x,y+310,312,page==Page.Store?"Cevherleri E ile topla.":"Depodan ürün seçip rafa koy.",muted,17,Face.Book,Center);
                 if(page==Page.Shelf && Press(x+38,y+368,236,42,"Depoya git"))Browse(Page.Store,focus);
                 return;
             }
@@ -143,7 +143,7 @@ namespace ForgeAndLegacy
                 if(active || rect.Contains(Event.current.mousePosition))Panel(rect.x,line,300,64,active?raised:paper);
                 if(active)Panel(rect.x,line,3,64,gold);
                 Icon(item.Icon,x+14,line+4,56);
-                Label(x+83,line+4,203,item.Name,active?gold:linen,20);
+                Label(x+83,line+4,203,item.Name,active?gold:linen,20,Face.Book);
                 Label(x+83,line+33,214,RowNote(item),Book.Ready(id)?sage:muted,16);
                 if(Book.pinned==(int)id)Gem(x+289,line+19,7,gold);
                 if(GUI.Button(rect,GUIContent.none,GUIStyle.none)){focus=id;quantity=1;trail.Clear();}
@@ -152,7 +152,7 @@ namespace ForgeAndLegacy
             {
                 bool prev=Press(x+10,y+456,86,34,"Önceki",false,offset>0,16);
                 bool next=Press(x+216,y+456,86,34,"Sonraki",false,offset+6<entries.Count,16);
-                Label(x+100,y+461,112,(offset/6+1)+" / "+((entries.Count+5)/6),gold,16,false,Center);
+                Label(x+100,y+461,112,(offset/6+1)+" / "+((entries.Count+5)/6),gold,16,Face.Hud,Center);
                 if(prev||next){offset+=prev?-6:6;focus=entries[offset];}
             }
             else if(page==Page.Catalog && trail.Count>0 && Press(x+10,y+455,292,35,"Geri   /   "+Catalog.Get(trail.Peek()).Name))
@@ -167,8 +167,8 @@ namespace ForgeAndLegacy
                 Panel(x+16+side*145,y+16+top*160,16,1,gold);
                 Panel(x+16+side*160,y+16+top*145,1,16,gold);
             }
-            Label(x+196,y+18,258,Catalog.Groups[it.Group].ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")),gold,15);
-            Label(x+195,y+39,274,it.Name,linen,28);
+            Label(x+196,y+18,258,Catalog.Groups[it.Group].ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")),gold,15,Face.Book);
+            Label(x+195,y+39,274,it.Name,linen,28,Face.Book);
             Label(x+196,y+86,278,it.Value+" gümüş    /    "+(it.Supplied?"alış":"satış"),gold,19);
             Label(x+196,y+119,278,"Depo   "+Book.Count(it.Id)+"       Raf   "+Book.Offered(it.Id),muted,17);
             Label(x+196,y+145,278,it.Minutes>0?it.Source+"    •    "+it.Minutes+" dk":it.Source,muted,16);
@@ -178,16 +178,16 @@ namespace ForgeAndLegacy
         {
             if(it.Inputs.Length==0)
             {
-                Label(x+19,y+212,422,it.Supplied?"TÜCCARDAN TEMİN":"MADEN BÖLGESİ",gold,15);
+                Label(x+19,y+212,422,it.Supplied?"TÜCCARDAN TEMİN":"MADEN BÖLGESİ",gold,15,Face.Book);
                 Label(x+18,y+253,423,it.Source,linen,23);
-                Label(x+18,y+300,428,it.Supplied?"Alınan malzemeler doğrudan depoya gider.":"Damara yaklaş ve kazmayla üç kez vur.",muted,18);
-                Label(x+18,y+329,428,it.Supplied?"Bu malzeme satış rafına konamaz.":"Her yük 3 kg. Atölyede depoya aktar.",muted,18);
+                Label(x+18,y+300,428,it.Supplied?"Alınan malzemeler doğrudan depoya gider.":"Damara yaklaş ve kazmayla üç kez vur.",muted,18,Face.Prose);
+                Label(x+18,y+329,428,it.Supplied?"Bu malzeme satış rafına konamaz.":"Her yük 3 kg. Atölyede depoya aktar.",muted,18,Face.Prose);
                 if(Press(x+18,y+434,430,46,it.Supplied?"Tüccara git":"Depo ve çanta",true))
                     Browse(it.Supplied?Page.Merchant:Page.Store,it.Id);
                 return;
             }
-            Label(x+18,y+201,344,"GEREKENLER    /    Ayrıntı için malzemeyi seç",gold,15);
-            Label(x+318,y+201,128,"Stok   /   Gerekli",muted,15,false,Right);
+            Label(x+18,y+201,344,"GEREKENLER    /    Ayrıntı için malzemeyi seç",gold,15,Face.Book);
+            Label(x+318,y+201,128,"Stok   /   Gerekli",muted,15,Face.Hud,Right);
             for(int j=0;j<it.Inputs.Length;j++)
             {
                 var need=it.Inputs[j];
@@ -197,8 +197,8 @@ namespace ForgeAndLegacy
                 var box=new Rect(x+18,row,430,36);
                 if(box.Contains(Event.current.mousePosition))Panel(x+18,row,430,36,raised);
                 Icon(part.Icon,x+19,row+1,34);
-                Label(x+66,row+3,245,part.Name,linen,18);
-                Label(x+309,row+4,129,n+"    /    "+need.Units,n>=need.Units?sage:rust,18,false,Right);
+                Label(x+66,row+3,245,part.Name,linen,18,Face.Book);
+                Label(x+309,row+4,129,n+"    /    "+need.Units,n>=need.Units?sage:rust,18,Face.Hud,Right);
                 if(GUI.Button(box,GUIContent.none,GUIStyle.none)){OpenPart(need.Id);return;}
             }
             bool ready=Book.Ready(it.Id);
@@ -210,17 +210,17 @@ namespace ForgeAndLegacy
             {
                 int units=Book.mill.Output(p);
                 Label(x+18,y+353,428,$"Saflık %{p.Percent}   •   Verim {p.Yield()} g   •   {units} adet",gold,18);
-                if(units==0)Label(x+18,y+383,428,"2.000 g dolana kadar metal potada kalır.",muted,16);
+                if(units==0)Label(x+18,y+383,428,"2.000 g dolana kadar metal potada kalır.",muted,16,Face.Prose);
             }
             if(Press(x+280,y+439,168,42,action,true,ready && AtWork))CraftOrder(it.Id);
         }
         void Supply(Item it,float x,float y)
         {
             int max=(int)System.Math.Min(Ledger.Limit-Book.Count(it.Id),hud.Purse.Balance/it.Value);
-            Label(x+18,y+211,430,"TEDARİK SİPARİŞİ",gold,15);
+            Label(x+18,y+211,430,"TEDARİK SİPARİŞİ",gold,15,Face.Book);
             Label(x+18,y+245,420,"Teslim yeri    /    Atölye deposu",linen,19);
             if(Press(x+18,y+295,60,44,"−",false,quantity>1,24))quantity--;
-            Label(x+81,y+294,168,quantity+" adet",gold,25,false,Center);
+            Label(x+81,y+294,168,quantity+" adet",gold,25,Face.Hud,Center);
             if(Press(x+253,y+295,60,44,"+",false,quantity<max,24))quantity++;
             if(Press(x+323,y+295,124,44,"En fazla",false,max>0))quantity=max;
             Label(x+18,y+363,430,"Toplam    "+it.Value*quantity+" gümüş",linen,22);
@@ -231,10 +231,16 @@ namespace ForgeAndLegacy
         void StoreItem(Item it,float x,float y)
         {
             bool listed=page==Page.Shelf;
-            Label(x+18,y+207,430,listed?"SABİT FİYATLI SATIŞ":"STOK HAREKETİ",gold,15);
+            Label(x+18,y+207,430,listed?"SABİT FİYATLI SATIŞ":"STOK HAREKETİ",gold,15,Face.Book);
             Label(x+18,y+251,430,listed?"Alıcı    /    Gezgin tüccar":"Çantada    "+Ores.Bag.Amount(it.Id)+" adet",linen,21);
-            Label(x+18,y+292,430,listed?"Yalnız raftaki ürünler satılır.":"Raftaki ürünler üretimde kullanılmaz.",muted,18);
-            Label(x+18,y+323,430,listed?"Gelir doğrudan kesene eklenir.":it.Supplied?"Sarf malzemesi yalnızca üretimde kullanılır.":"Tüccara satmak için ürünü rafa taşı.",muted,17);
+            Label(x+18,y+292,430,listed?"Yalnız raftaki ürünler satılır.":"Raftaki ürünler üretimde kullanılmaz.",muted,18,Face.Prose);
+            Label(x+18,y+323,430,listed?"Gelir doğrudan kesene eklenir.":it.Supplied?"Sarf malzemesi yalnızca üretimde kullanılır.":"Tüccara satmak için ürünü rafa taşı.",muted,17,Face.Prose);
+            if(!listed && Parcel.IsOre(it.Id) && Press(x+18,y+370,430,40,"Çantaya 1 cevher al",false,!Outside && Book.Count(it.Id)>0))
+            {
+                bool ok=Book.WithdrawOre(it.Id,Ores.Bag);
+                Report(ok?"Cevher çantaya alındı.":"Çantada 3 kg yer aç.",ok);
+                RefreshBook();
+            }
             if(!listed && it.Id==Ware.IronBar && Press(x+18,y+370,430,40,"Elle dövmek için çantaya 1 külçe al",false,!Outside && Book.Count(it.Id)>0))
                 {bool ok=Book.WithdrawBar(Ores.Bag);Report(ok?"Demir külçesi çantada.":"Çantada yer aç.",ok);RefreshBook();}
             if(listed)
@@ -256,16 +262,16 @@ namespace ForgeAndLegacy
         {
             int slot=entries.IndexOf(it.Id);
             bool done=Book.Delivered(hud.Clock.Day,slot);
-            Label(x+18,y+210,434,slot==0?"PAZAR KERVANI":slot==1?"ŞEHİR MUHAFIZLARI":"KALE LEVAZIMCISI",gold,15);
+            Label(x+18,y+197,434,slot==0?"Pazar Kervanı":slot==1?"Şehir Muhafızları":"Kale Levazımcısı",gold,29,Face.Hand);
             Label(x+18,y+249,430,done?"Teslim edildi":"1 adet   /   "+Ledger.Quote(it.Id)+" gümüş",done?sage:linen,25);
-            Label(x+18,y+311,426,done?"Yeni talepler yarın gelecek.":"Talepler yalnız satış rafından karşılanır.",muted,18);
-            Label(x+18,y+345,426,"Teklife %25 prim dâhil. Küsurat hesaba katılmaz.",muted,16);
+            Label(x+18,y+311,426,done?"Yeni talepler yarın gelecek.":"Talepler yalnız satış rafından karşılanır.",muted,18,Face.Prose);
+            Label(x+18,y+345,426,"Teklife %25 prim dâhil. Küsurat hesaba katılmaz.",muted,16,Face.Prose);
             if(Press(x+18,y+435,162,45,"Planı incele"))Browse(Page.Plan,it.Id);
             if(done || Outside)return;
             if(Book.Offered(it.Id)>0)
             {
                 if(Press(x+187,y+435,261,45,"Raftan teslim et",true) && Book.Deliver(it.Id,hud.Clock.Day,hud.Purse))
-                    Report(it.Name+" teslim edildi.    /    +"+Ledger.Quote(it.Id)+" gümüş");
+                    { StorySale(it.Id);Report(it.Name+" teslim edildi.    /    +"+Ledger.Quote(it.Id)+" gümüş"); }
             }
             else if(Press(x+187,y+435,261,45,"Depodan rafa koy",true,Book.Count(it.Id)>0))Offer(it.Id,true);
         }
@@ -273,26 +279,26 @@ namespace ForgeAndLegacy
         {
             var missing=Book.Shortages(it.Id,planSteps);
             int cost=Book.BasketCost(missing);
-            Label(x+18,y+202,430,Total(missing)>0?"1 ADET İÇİN EKSİK HAMMADDE":"ÜRETİM SIRASI",gold,15);
+            Label(x+18,y+202,430,Total(missing)>0?"1 ADET İÇİN EKSİK HAMMADDE":"ÜRETİM SIRASI",gold,15,Face.Book);
             int j=0;
             foreach(var raw in Catalog.All)
             {
                 int n=missing[(int)raw.Id];
                 if(n==0)continue;
                 float row=y+233+j++*31;
-                Label(x+18,row,230,n+" × "+raw.Name,linen,18);
-                Label(x+214,row+1,232,raw.Supplied?(raw.Value*n)+" g.":raw.Source,raw.Supplied?gold:rust,16,false,Right);
+                Label(x+18,row,230,n+" × "+raw.Name,linen,18,Face.Book);
+                Label(x+214,row+1,232,raw.Supplied?(raw.Value*n)+" g.":raw.Source,raw.Supplied?gold:rust,16,Face.Hud,Right);
             }
-            if(j==0)Label(x+18,y+258,430,Book.Ready(it.Id)?"Üretime hazır.":"Hammadde tamam. Önce ara parçaları üret.",sage,18);
-            if(j>0)Label(x+18,y+393,430,"Çanta ve satış rafı hesaba katılmaz.",muted,16);
+            if(j==0)Label(x+18,y+258,430,Book.Ready(it.Id)?"Üretime hazır.":"Hammadde tamam. Önce ara parçaları üret.",sage,18,Face.Prose);
+            if(j>0)Label(x+18,y+393,430,"Çanta ve satış rafı hesaba katılmaz.",muted,16,Face.Prose);
             else
             {
                 var next=Catalog.Get(planSteps[0]);
                 int minutes=0;
                 foreach(var step in planSteps)minutes+=Catalog.Get(step).Minutes;
                 Label(x+18,y+303,418,"Kalan   /   "+planSteps.Count+" adım   •   "+minutes+" dk",gold,18);
-                Label(x+18,y+340,418,"Sırada   /   "+next.Name,linen,22);
-                if(!AtWork)Label(x+18,y+388,430,Outside?"Atölyeye dön.":"Devam eden ocak veya örs işini bitir.",rust,17);
+                Label(x+18,y+340,418,"Sırada   /   "+next.Name,linen,22,Face.Book);
+                if(!AtWork)Label(x+18,y+388,430,Outside?"Atölyeye dön.":"Devam eden ocak veya örs işini bitir.",rust,17,Face.Prose);
             }
             if(Press(x+18,y+436,172,45,"Tarife dön"))Browse(Page.Catalog,it.Id);
             if(j==0)
@@ -321,9 +327,10 @@ namespace ForgeAndLegacy
             Panel(x,y+657,1040,1,rule);
             Panel(x+15,y+619,1010,1,hairline);
             Gem(x+33,y+36,17,gold);Gem(x+33,y+36,11,charcoal);Gem(x+33,y+36,5,gold);
-            Label(x+58,y+14,345,"Usta Defteri",linen,28,true);
+            Label(x+58,y+14,Story?158:345,"Usta Defteri",linen,28,Face.Book);
+            if(Story && Press(x+227,y+16,105,36,"Günlük",false,true,16)){ShowSheet(Sheet.Journal);return;}
             Label(x+340,y+22,330,$"Gün {hud.Clock.Day}    /    {hud.Clock.Hour:00}.{hud.Clock.Minute:00}     •     "+(Outside?"Cadia Vadisi":"Demirci Atölyesi"),muted,18);
-            Label(x+697,y+20,196,hud.Purse.Balance+" gümüş",gold,20,false,Right);
+            Label(x+697,y+20,196,hud.Purse.Balance+" gümüş",gold,20,Face.Hud,Right);
             if(Press(x+913,y+16,110,36,"Kapat   B",false,true,16)){OpenLedger(false);return;}
             for(int i=0;i<pages.Length;i++)
                 if(Press(x+16+i*145,y+68,141,41,pages[i],i==(int)page))
@@ -337,7 +344,7 @@ namespace ForgeAndLegacy
                 MiningBook(x+16,top);
                 string help=Underground>=0?"Sandık girişte. Arabaya erişmek için galeriden çık.":
                     Outside?"J ile çek veya bırak. Arabayı atölye kapısına park ederek içeriden boşalt.":"Öne aldığın yük önce işlenir. Ocak payı yalnızca elle eritmede kullanılır.";
-                Label(x+20,y+626,994,Time.unscaledTime<receiptUntil?receipt:help,Time.unscaledTime<receiptUntil?gold:muted,16);
+                Label(x+20,y+626,994,Time.unscaledTime<receiptUntil?receipt:help,Time.unscaledTime<receiptUntil?gold:muted,16,Face.Prose);
                 return;
             }
             Panel(x+16,top,188,498,paper);
@@ -356,19 +363,39 @@ namespace ForgeAndLegacy
                 else if(page==Page.Requests)Requests(item,right,top);
                 else StoreItem(item,right,top);
             }
+            else if(Story && !tale.quiet && !tale.readEnding)
+            {
+                Icon(Catalog.Get(Chapter<8?Ware.Dagger:Ware.LongSword).Icon,x+713,top+58,134);
+                Label(x+558,top+209,440,Chapter<8?"Babanın notu":"Ustanın notu",gold,36,Face.Hand,Center);
+                string hint1=Chapter<8?"Elindeki cevheri çantanda tut.":"Uzun kılıç için bakır ve demir topla.";
+                string hint2=Chapter<8?"Önce Eren’le konuş, sonra yerdeki demiri al.":"Çantandakileri depoya aktardıktan sonra planı aç.";
+                Label(x+559,top+291,440,hint1,linen,22,Face.Prose,Center);
+                Label(x+559,top+327,440,hint2,muted,18,Face.Prose,Center);
+                if(Press(x+650,top+384,260,44,Chapter<8?"Günlüğü oku":"Kılıç planını aç",true))
+                {
+                    if(Chapter<8)ShowSheet(Sheet.Journal);
+                    else Browse(Page.Plan,Ware.LongSword);
+                }
+            }
             else
             {
                 Icon(30,x+713,top+92,134);
-                Label(x+547,top+255,466,"Ustanın notu",gold,24,true,Center);
-                Label(x+547,top+307,466,"İlk iş için ahşap kalkanı dene.",linen,20,false,Center);
+                Label(x+547,top+242,466,"Ustanın notu",gold,35,Face.Hand,Center);
+                Label(x+547,top+301,466,"İlk iş için ahşap kalkanı dene.",linen,29,Face.Hand,Center);
                 if(Press(x+650,top+375,260,44,"Malzeme planını aç",true))Browse(Page.Plan,Ware.Round);
             }
             string hint=Outside?"Vadi   /   İnceleme açık. Üretim ve ticaret için atölyeye dön.":"Cevherlerini Depo ve çanta bölümünden aktar. Üretim, oyun saatini ilerletir.";
             if(page==Page.Plan && !Outside)hint="Tüccar yalnızca odun, kömür, deri ve kumaş satar. Madenleri kendin çıkar.";
+            if(Story && !tale.quiet && page==Page.Store && !Outside)
+            {
+                if(Chapter<8)hint="Eren’in hançeri için demiri çantanda tut. Yerdeki cevheri E ile al, ocakta F ile erit.";
+                else if(Chapter==9)hint="Depoya aktar, sonra Üretim planı sekmesinden uzun kılıcı seç.";
+                else if(Chapter==10)hint="Uzun kılıcı rafa koy ve Satış rafı sekmesini aç.";
+            }
             if(page==Page.Merchant && !Outside)hint="Madenler tüccardan satın alınamaz. Cevher kaynaklarını katalogda bulabilirsin.";
             if(page==Page.Requests && !Outside)hint="Günün üç talebi gece yarısında yenilenir. Üretirken süreyi hesaba kat.";
-            Label(x+20,y+626,862,Time.unscaledTime<receiptUntil?receipt:hint,Time.unscaledTime<receiptUntil?gold:muted,16);
-            Label(x+847,y+626,170,"CADIA    /    0.5.1",gold,15,true,Right);
+            Label(x+20,y+626,862,Time.unscaledTime<receiptUntil?receipt:hint,Time.unscaledTime<receiptUntil?gold:muted,16,Face.Prose);
+            Label(x+847,y+626,170,"CADIA    /    0.7.0",gold,15,Face.Hud,Right);
         }
     }
 }

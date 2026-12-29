@@ -152,6 +152,7 @@ namespace ForgeAndLegacy
             GUI.DrawTexture(rect,illustration?chart:survey,ScaleMode.ScaleToFit);
             if(!illustration)
             {
+                if(AdminMap(rect))return;
                 Vector2 Plot(Vector2 p)=>new(x+size*(.5f+p.x*.001f),y+size*(.5f-p.y*.001f));
                 void Mark(Vector2 a,Vector2 b,float w,Color c)
                 {
@@ -178,14 +179,14 @@ namespace ForgeAndLegacy
                     Gem(a.x,a.y,active?26:21,ink);
                     Gem(a.x,a.y,active?22:17,active?gold:known?linen:muted);
                     Gem(a.x,a.y,active?18:14,known?new Color(.44f,.19f,.063f):ink);
-                    Label(a.x-12,a.y-10,24,(i+1).ToString(),linen,13,false,TextAnchor.MiddleCenter);
+                    Label(a.x-12,a.y-10,24,(i+1).ToString(),linen,13,Face.Hud,TextAnchor.MiddleCenter);
                     if(GUI.Button(r,GUIContent.none,GUIStyle.none))selected=i;
                 }
                 var cart=Plot(new Vector2(Wagon.x-Cadia.Origin,Wagon.z));
                 if((cart-Plot(Here)).sqrMagnitude>18*18)
                 {
                     Panel(cart.x-10,cart.y-10,20,20,ink);
-                    Label(cart.x-10,cart.y-11,20,"A",sage,15,true,TextAnchor.MiddleCenter);
+                    Label(cart.x-10,cart.y-11,20,"A",sage,15,Face.Hud,TextAnchor.MiddleCenter);
                 }
                 Vector2 viewer=Plot(Here);
                 var compass=GUI.matrix;
@@ -197,11 +198,11 @@ namespace ForgeAndLegacy
                 for(int i=0;i<=9;i++)
                     Panel(viewer.x-i*.49f,viewer.y-8+i*1.23f,i*.98f+1,1.44f,new Color(.33f,1,.99f));
                 GUI.matrix=compass;
-                Panel(x+12,y+11,39,43,ink);Label(x+12,y+16,39,"K",gold,21,true,TextAnchor.MiddleCenter);
+                Panel(x+12,y+11,39,43,ink);Label(x+12,y+16,39,"K",gold,21,Face.Hud,TextAnchor.MiddleCenter);
                 Panel(x+11,y+size-54,230,42,ink);
                 Label(x+23,y+size-48,207,"Yol    /    "+Mathf.RoundToInt(len)+" m",linen,18);
                 Panel(x+size*.5f-1,y+size-32,size*.1f,2,linen);
-                Label(x+size*.5f,y+size-55,size*.1f,"100 m",linen,14,false,TextAnchor.MiddleCenter);
+                Label(x+size*.5f,y+size-55,size*.1f,"100 m",linen,14,Face.Hud,TextAnchor.MiddleCenter);
             }
             Panel(x+size-176,y+size-55,166,44,ink);
             if(Btn(x+size-172,y+size-52,158,illustration?"Yol haritası":"Kuşbakışı çizim"))illustration=!illustration;

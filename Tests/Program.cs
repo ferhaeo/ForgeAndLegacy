@@ -239,3 +239,25 @@ Check(batch.Move(Ware.Iron,false) && batch.Make(Ware.IronBar) && batch.Count(War
     batch.mill.residue[1]==538 && batch.Valid(),"residue carries to next cast");
 batch.stock[(int)Ware.Gold]=1;
 Check(!batch.Valid(),"unmatched raw counter rejected");
+
+// 0.6.0 - A forecast must not consume a single piece, or treat lean ore as rich ore.
+var testPack=new OreBag();
+var trialStore=new Ledger();
+Check(testPack.Pack(new Parcel(Ware.Iron,1250)) && testPack.Pack(new Parcel(Ware.Iron,2400))
+    && testPack.Pack(new Parcel(Ware.Copper,1080)), "assorted parcels for story preview");
+var forecast=trialStore.Shortages(Ware.LongSword,null,testPack);
+Check(testPack.Weight==9000 && trialStore.Count(Ware.Iron)==0 && forecast[(int)Ware.Iron]==1 &&
+    forecast[(int)Ware.Copper]==1,"sword forecast accounts for grades without moving cargo");
+Check(trialStore.Unload(testPack) && System.Linq.Enumerable.SequenceEqual(forecast,trialStore.Shortages(Ware.LongSword)),
+    "sword forecast matches real deposit");
+Check(trialStore.WithdrawOre(Ware.Iron,testPack) && testPack.Cargo.Peek(Ware.Iron).grams==1250 &&
+    trialStore.oreStock.Peek(Ware.Iron).grams==2400 && trialStore.Valid(), "withdraw starter ore keeps exact grade");
+Check(testPack.TryTake() && testPack.TryTake() && testPack.TryTake() &&
+    !trialStore.WithdrawOre(Ware.Iron,testPack) && trialStore.Count(Ware.Iron)==1 && trialStore.Valid(),
+    "full pack leaves store untouched");
+testPack.Expanded=true;
+Check(trialStore.WithdrawOre(Ware.Iron,testPack) && testPack.Weight==15000 && testPack.SpeedFactor==1 &&
+    trialStore.Valid(),"admin load ignores speed penalty");
+Check(new OreBag().Capacity==12000 && !new OreBag().Expanded, "admin settings remain local");
+
+WorldTests.Run(Check);

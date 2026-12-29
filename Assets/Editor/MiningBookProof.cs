@@ -19,11 +19,13 @@ static class MiningBookProof
         var cam=Camera.main;
         var money=w.GetComponent<PrototypeHud>().Purse;
         var book=w.Book;
+        var adminPanel=typeof(Workshop).GetMethod("AdminPanel",BindingFlags.Instance|BindingFlags.NonPublic);
+        bool worldPanel=false;
         try
         {
             void Snap(string name,Page page,Ware id,int width=1280,int height=720,EventType kind=EventType.Repaint,Vector2 mouse=default)
             {
-                if(name!=null)w.Browse(page,id);
+                if(name!=null && !worldPanel)w.Browse(page,id);
                 var hud=RenderTexture.GetTemporary(width,height,24);
                 var frame=new Texture2D(width,height,TextureFormat.RGB24,false);
                 if(name!=null){cam.targetTexture=hud;cam.Render();}
@@ -41,7 +43,8 @@ static class MiningBookProof
                     float k=scale/EditorGUIUtility.pixelsPerPoint;
                     GUI.matrix=Matrix4x4.Scale(new Vector3(k,k,1));
                     GUI.BeginGroup(new Rect(-mouse.x,-mouse.y,width/scale,height/scale));
-                    w.LedgerView(width/scale,height/scale);
+                    if(worldPanel)adminPanel.Invoke(w,new object[]{width/scale,height/scale});
+                    else w.LedgerView(width/scale,height/scale);
                     GUI.EndGroup();
                 }
                 finally {end.Invoke(null,null);}
@@ -99,6 +102,37 @@ static class MiningBookProof
                 (int)typeof(Workshop).GetField("headingIndex",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w)==3,
                 "set waypoint");
             w.OpenLedger(false);
+#if !CADIA_NO_ADMIN
+            var clock=w.GetComponent<PrototypeHud>().Clock;
+            clock.Restore(720);
+            worldPanel=true;
+            Click(630,515); // Enter the isolated admin session.
+            Click(935,208);
+            Verify((int)typeof(Workshop).GetField("adminTab",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w)==3,"world simulation tab");
+            Snap("WorldTalks",Page.Store,Ware.Iron);
+            Click(326,443);
+            Verify(clock.Events.Pass.Trust==-60 && !clock.Events.Pass.Blocked,"mediate");
+            Click(518,443);
+            Verify(clock.Events.Pass.Remaining==2880,"launch new dispute");
+            Click(301,499);
+            Click(301,499);
+            Verify(clock.Events.Pass.Blocked && clock.Events.Pass.Remaining==7*1440,"two daily jumps start embargo");
+            Click(300,499);
+            Snap("WorldEmbargo",Page.Store,Ware.Iron,1920,1080);
+            Click(716,499);
+            Verify((int)typeof(Workshop).GetField("eventOffset",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w)==1,"read previous event");
+            Click(970,499);
+            Click(432,499);
+            Verify(clock.Events.Pass.Phase==EventPhase.Cooldown,"seven day jump");
+            Click(570,499);
+            Verify(clock.Events.Pass.Phase==EventPhase.Waiting,"thirty day jump");
+            Click(537,395);
+            Verify(!clock.Events.Pass.Permit,"toggle permit");
+            Click(257,395);
+            Verify(clock.Events.Pass.Trust==-85,"lower trust");
+            Click(942,585);
+            Verify(clock.Elapsed==720 && clock.Events.History.Count==1 && clock.Events.Pass.Permit,"return to normal timeline");
+#endif
         }
         finally {cam.targetTexture=null;RenderTexture.active=old;Event.current=ev;}
     }

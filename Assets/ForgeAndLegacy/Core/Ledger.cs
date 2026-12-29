@@ -109,11 +109,14 @@ namespace ForgeAndLegacy
         }
         // Expand one more unit. Consume each available component at most once
         // even if several intermediate recipes share it. Never touch the shelf.
-        public int[] Shortages(Ware id,List<Ware> steps=null)
+        public int[] Shortages(Ware id,List<Ware> steps=null,OreBag incoming=null)
         {
             steps?.Clear();
             int[] remaining=(int[])stock.Clone(), missing=new int[stock.Length];
             int[] pool=(int[])mill.residue.Clone(),usedLots=new int[4];
+            // Preview a deposit without moving items or losing assay order.
+            if(incoming!=null)
+                foreach(var raw in Cargo)remaining[(int)raw]+=incoming.Amount(raw);
             void Plan(Ware part,int quantity)
             {
                 int use=Math.Min(remaining[(int)part],quantity);
@@ -127,7 +130,10 @@ namespace ForgeAndLegacy
                     pool[k]-=quantity*OreBag.IngotGrams;
                     while(pool[k]<0)
                     {
-                        var lot=oreStock.Peek(ore,usedLots[k]++);
+                        int index=usedLots[k]++;
+                        var lot=oreStock.Peek(ore,index);
+                        if(!lot.Valid && incoming!=null)
+                            lot=incoming.Cargo.Peek(ore,index-Count(ore));
                         pool[k]+=(lot.Valid?lot:new Parcel(ore,Parcel.Legacy)).Yield();
                         Plan(ore,1);Plan(Coal,1);steps?.Add(part);
                     }
@@ -182,6 +188,13 @@ namespace ForgeAndLegacy
             foreach(var id in Cargo)stock[(int)id]+=bag.Amount(id);
             oreStock.items.AddRange(bag.Cargo.items);
             bag.Restore(0,0,0,bag.Workpiece);
+            return true;
+        }
+        public bool WithdrawOre(Ware id,OreBag bag)
+        {
+            if(!Parcel.IsOre(id) || Count(id)==0 || !bag.Pack(oreStock.Peek(id)))return false;
+            oreStock.Pop(id);
+            stock[(int)id]--;
             return true;
         }
         public bool WithdrawBar(OreBag bag)

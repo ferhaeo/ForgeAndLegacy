@@ -96,7 +96,7 @@ namespace ForgeAndLegacy
             MapInset(x,y,size);
             float r=x+size+28;
             Panel(r-15,y,346,size,ink);
-            Label(r,y+12,308,"CADIA",gold,36,true);
+            Label(r,y+12,308,"CADIA",gold,36,Face.Book);
             int knownCount=0;
             for(int j=0;j<Cadia.Names.Length;j++)if((discovered&(1<<j))!=0)knownCount++;
             Label(r,y+66,320,"1 km²      •      Keşif     "+knownCount+" / "+Cadia.Names.Length,muted,16);
@@ -109,18 +109,18 @@ namespace ForgeAndLegacy
                 if(i==selected || box.Contains(Event.current.mousePosition))
                     Panel(r,row,310,35,new Color(.72f,.46f,.16f,i==selected?.38f:.14f));
                 Gem(r+14,row+18,known?7:4,known?gold:muted);
-                Label(r+32,row+3,192,(i+1)+"    "+Cadia.Names[i],i==selected?gold:linen,19);
-                Label(r+221,row+6,78,Mathf.RoundToInt(Road(i))+" m",muted,16,false,TextAnchor.MiddleRight);
+                Label(r+32,row+3,192,(i+1)+"    "+Cadia.Names[i],i==selected?gold:linen,19,Face.Prose);
+                Label(r+221,row+6,78,Mathf.RoundToInt(Road(i))+" m",muted,16,Face.Hud,TextAnchor.MiddleRight);
                 if(GUI.Button(box,GUIContent.none,GUIStyle.none))selected=i;
             }
             bool canTravel=Underground<0 && !Hitched && (discovered&(1<<selected))!=0 && Range(selected)>=15;
             string status=canTravel?"Yolculuk süresi   /   "+Mathf.CeilToInt(Mathf.Ceil(Road(selected)*.31f)*.5f)+" dk":
                 Underground>=0?"Önce galeriden çık":Hitched?"Önce yük arabasını bırak":Range(selected)<15?"Buradasın":"Hızlı yolculuk için önce burayı keşfet";
-            Label(r,y+470,325,status,muted,17);
+            Label(r,y+470,325,status,muted,17,Face.Prose);
             if(Btn(r,y+511,canTravel?147:310,"Hedef seç",true)){headingIndex=selected;Atlas(false);return;}
             if(canTravel && Btn(r+158,y+511,152,"Yola çık")){Ride(selected);return;}
             if(Btn(r,y+562,310,"Haritayı kapat     /     M"))Atlas(false);
-            Label(r,y+606,322,"Turkuaz ok   /   Konum       A   /   Araba",muted,15);
+            Label(r,y+606,322,admin && !illustration?"TEST   /   Sağ tıkla ışınlan":"Turkuaz ok   /   Konum       A   /   Araba",muted,15);
         }
     }
 }

@@ -24,6 +24,7 @@ namespace ForgeAndLegacy
             LedgerOpen=open;
             if(open)
             {
+                if(Story)tale.opened=true;
                 restoreMouse=captured;
                 Time.timeScale=0;
                 Capture(false);
@@ -33,6 +34,7 @@ namespace ForgeAndLegacy
             }
             else
             {
+                nextNeeds=0;
                 Time.timeScale=1;
                 Capture(restoreMouse && !Isometric);
             }
@@ -89,6 +91,7 @@ namespace ForgeAndLegacy
             int before=Book.Count(id);
             if(!AtWork || !Book.Make(id))return false;
             int amount=Book.Count(id)-before;
+            if(Story && id==Ware.LongSword && amount>0)tale.forged=true;
             Report(amount==0?"Metal potada birikti. Bir sonraki yükle dökümü tamamla.":
                 $"{amount} × {Catalog.Get(id).Name} depoya eklendi    /    {Catalog.Get(id).Minutes} dk geçti.");
             float seconds=Catalog.Get(id).Minutes*2;
@@ -119,12 +122,14 @@ namespace ForgeAndLegacy
         void Offer(Ware id,bool list)
         {
             if(Outside || !Book.Move(id,list))return;
+            if(Story && list && id==Ware.LongSword && tale.forged)tale.listed=true;
             Report(Catalog.Get(id).Name+(list?" satış rafına kondu.":" depoya geri alındı."));
             RefreshBook();
         }
         void SellOffer(Ware id)
         {
             if(Outside || !Book.Sell(id,hud.Purse))return;
+            StorySale(id);
             Report($"{Catalog.Get(id).Name} satıldı    /    +{Catalog.Get(id).Value} gümüş");
             RefreshBook();
         }

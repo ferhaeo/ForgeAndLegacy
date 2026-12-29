@@ -9,11 +9,11 @@ namespace ForgeAndLegacy
         Workshop room;
         void Start()
         {
-            Clock.Advance(720);
+            Clock.Restore(720);
             Purse.Credit(95);
             room = gameObject.AddComponent<Workshop>();
         }
-        void Update() { if(room && !room.Intro && !room.Resting) Clock.Advance(Time.deltaTime); }
+        void Update() { if(room && !room.Intro && !room.Resting) Clock.Advance(Time.deltaTime*room.ClockRate); }
         public void AdvanceDay()
         {
             Clock.Advance(2880);

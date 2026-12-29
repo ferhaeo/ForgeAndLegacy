@@ -15,7 +15,7 @@ namespace ForgeAndLegacy
             Panel(x,y,232,490,paper);
             Panel(x+242,y,389,490,new Color(.042f,.033f,.026f));
             Panel(x+641,y,367,490,paper);
-            Label(x+15,y+10,210,"KAZMALAR    /    Z",gold,16);
+            Label(x+15,y+10,210,"KAZMALAR    /    Z",gold,16,Face.Book);
             for(int j=0;j<2;j++)
             {
                 float top=y+46+j*72;
@@ -34,7 +34,7 @@ namespace ForgeAndLegacy
                 Book.stock[(int)Ware.Pick]--;Mine.durability[Mine.active]=Mine.Capacity;
                 Report("Eski kazmanın yerine depodaki kazmayı aldın.");
             }
-            Label(x+15,y+286,209,"YOL HEDEFİ",gold,16);
+            Label(x+15,y+286,209,"YOL HEDEFİ",gold,16,Face.Book);
             for(int i=0;i<3;i++)
             {
                 int place=Gallery.Waypoint(i);
@@ -56,18 +56,18 @@ namespace ForgeAndLegacy
             lotIndex=Mathf.Clamp(lotIndex,0,Mathf.Max(n-1,0));
             int start=lotIndex/5*5;
             string load=source switch {
-                Bin.Pack=>bag.Weight/1000+" / 12 kg",
+                Bin.Pack=>bag.Weight/1000+" / "+bag.Capacity/1000+" kg",
                 Bin.Wagon=>3*n+" / 60 kg",
                 Bin.Chest=>3*n+" / 36 kg",
                 _=>3*n+" kg"
             };
-            Label(a,y+62,205,"CEVHER    /    "+n+" yük",gold,16);
-            Label(a+193,y+60,169,load,linen,18,false,Right);
+            Label(a,y+62,205,"CEVHER    /    "+n+" yük",gold,16,Face.Book);
+            Label(a+193,y+60,169,load,linen,18,Face.Hud,Right);
             if(n==0)
             {
                 Icon(32,a+129,y+133,103);
-                Label(a,y+251,365,"Burada cevher yok",linen,23,false,Center);
-                Label(a,y+292,365,"Bir damara yaklaş ve üç kez vur.",muted,18,false,Center);
+                Label(a,y+251,365,"Burada cevher yok",linen,23,Face.Hud,Center);
+                Label(a,y+292,365,"Bir damara yaklaş ve üç kez vur.",muted,18,Face.Prose,Center);
             }
             for(int i=start;i<n && i<start+5;i++)
             {
@@ -76,29 +76,29 @@ namespace ForgeAndLegacy
                 var box=new Rect(a,top,365,59);
                 Panel(a,top,365,59,lotIndex==i?copperInk:box.Contains(Event.current.mousePosition)?raised:paper);
                 Icon(Catalog.Get(lot.ore).Icon,a+4,top+3,51);
-                Label(a+63,top+4,226,Catalog.Get(lot.ore).Name,linen,19);
+                Label(a+63,top+4,226,Catalog.Get(lot.ore).Name,linen,19,Face.Book);
                 Label(a+63,top+30,230,"3 kg    /    "+lot.grams+" g saf",muted,15);
-                Label(a+275,top+11,75,"%"+lot.Percent,gold,21,false,Right);
+                Label(a+275,top+11,75,"%"+lot.Percent,gold,21,Face.Hud,Right);
                 if(GUI.Button(box,GUIContent.none,GUIStyle.none))lotIndex=i;
             }
             if(Press(a,y+438,99,35,"Önceki",false,start>0,16))lotIndex=start-5;
             if(Press(a+265,y+438,99,35,"Sonraki",false,start+5<n,16))lotIndex=start+5;
-            Label(a+102,y+442,157,n==0?"—":(start/5+1)+" / "+((n+4)/5),muted,16,false,Center);
+            Label(a+102,y+442,157,n==0?"—":(start/5+1)+" / "+((n+4)/5),muted,16,Face.Hud,Center);
 
             float b=x+657;
-            Label(b,y+11,331,"USTANIN HESABI",gold,16);
+            Label(b,y+11,331,"USTANIN HESABI",gold,16,Face.Book);
             Label(b,y+48,331,$"Kömür   {Book.Count(Ware.Coal)}    •    Ocak payı   {mill.starterFuel}",linen,18);
             Label(b,y+78,331,$"Cüruf   {mill.slag} g    /    Kayıp   {mill.loss} g",muted,16);
             Panel(b,y+114,332,1,hairline);
             if(n==0)
             {
-                Label(b,y+138,331,"Kalan saf metal",linen,21);
+                Label(b,y+138,331,"Kalan saf metal",linen,21,Face.Book);
                 for(int k=0;k<4;k++)
-                    Label(b,y+181+k*32,331,Catalog.Get(Ware.CopperBar+k).Name+"    /    "+mill.residue[k]+" g",muted,17);
-                Label(b,y+323,331,"2.000 g birikince külçe dökülür.",gold,17);
-                Label(b,y+369,331,"Galerinin girişinde sandığa eriş.",linen,17);
-                Label(b,y+399,331,"Atölye önünde J ile arabayı çek.",linen,17);
-                Label(b,y+429,331,"Yükleri kaynaktan seçip aktar.",linen,17);
+                    Label(b,y+181+k*32,331,Catalog.Get(Ware.CopperBar+k).Name+"    /    "+mill.residue[k]+" g",muted,17,Face.Book);
+                Label(b,y+323,331,"2.000 g birikince külçe dökülür.",gold,17,Face.Prose);
+                Label(b,y+369,331,"Galerinin girişinde sandığa eriş.",linen,17,Face.Prose);
+                Label(b,y+399,331,"Atölye önünde J ile arabayı çek.",linen,17,Face.Prose);
+                Label(b,y+429,331,"Yükleri kaynaktan seçip aktar.",linen,17,Face.Prose);
                 return;
             }
             var chosen=lots.items[lotIndex];
@@ -114,7 +114,7 @@ namespace ForgeAndLegacy
             {lots.Prioritize(lotIndex);lotIndex=0;Report("Bu yük ilk işlenecek.");return;}
             if(Press(b+169,y+268,162,38,"Harmanla",false,!gem && lots.Count(chosen.ore)>1,17))
             {lots.Blend(chosen.ore);Report("Seçili yerdeki aynı tür cevherlerin saflığı dengelendi.");return;}
-            Label(b,y+322,330,"SEÇİLİ 3 KG YÜKÜ AKTAR",gold,15);
+            Label(b,y+322,330,"SEÇİLİ 3 KG YÜKÜ AKTAR",gold,15,Face.Book);
             for(int i=0;i<4;i++)
             {
                 Bin to=(Bin)i;

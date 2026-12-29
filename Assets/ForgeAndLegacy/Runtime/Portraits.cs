@@ -11,7 +11,7 @@ namespace ForgeAndLegacy
         Transform sitter;
         public void ShowPortrait(int index)
         {
-            if(!intro || menu) return;
+            if((!intro && sheet!=Sheet.Hunter) || menu) return;
             portraitIndex=index;
             ShowSmith(true,index==1);
             if(index<0)
@@ -73,10 +73,10 @@ namespace ForgeAndLegacy
             bool tracker=portraitIndex==0;
             Label(x,y-38,370,tracker?"C A D I A     /     01   /   02":"C A D I A     /     02   /   02",gold,16);
             Panel(x,y+1,292,1,rule);Gem(x+296,y+1,6,gold);
-            Label(x-3,y+14,450,tracker?"Eren":"Usta",linen,67,true);
-            Label(x,y+110,416,tracker?"Orman avcısı":"Kasaba demircisi",gold,25);
-            Label(x,y+166,448,tracker?"Sabah sisinde iz sürer.":"Atölyenin ateşini gün doğmadan yakar.",linen,19);
-            Label(x,y+195,448,tracker?"Bugün yeni bir hançere ihtiyacı var.":"İlk siparişi bir avcı hançeri.",linen,19);
+            Label(x-3,y+14,450,tracker?"Eren":"Usta",linen,67,Face.Menu);
+            Label(x,y+110,416,tracker?"Orman avcısı":"Kasaba demircisi",gold,25,Face.Prose);
+            Label(x,y+166,448,tracker?"Sabah sisinde iz sürer.":"Atölyenin ateşini gün doğmadan yakar.",linen,19,Face.Prose);
+            Label(x,y+195,448,tracker?"Bugün yeni bir hançere ihtiyacı var.":"İlk siparişi bir avcı hançeri.",linen,19,Face.Prose);
             if(Btn(x,y+261,292,tracker?"Demirciyi gör":"Avcıyı gör",true))ShowPortrait(1-portraitIndex);
             if(Btn(x,y+310,292,"Ana menü"))ShowPortrait(-1);
             Label(x,height-64,640,"Sürükle   Çevir       Tekerlek   Yakınlaştır       Boşluk   Kadraj",muted,16);

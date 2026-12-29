@@ -14,8 +14,11 @@ namespace ForgeAndLegacy
             t.localPosition=pos;
             return t;
         }
+        Font signFont;
         void Ink(TextMesh label)
         {
+            if(!signFont)signFont=Resources.Load<Font>("Cadia/MedievalSharp");
+            label.font=signFont;
             var ink=Custom("Lettering");
             ink.mainTexture=label.font.material.mainTexture;
             label.GetComponent<MeshRenderer>().sharedMaterial=ink;

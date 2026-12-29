@@ -5,7 +5,9 @@ namespace ForgeAndLegacy
     public sealed class OreBag
     {
         public const int PieceGrams = 3000;
-        public int Capacity { get; }
+        readonly int normalCapacity;
+        public bool Expanded { get; set; }
+        public int Capacity => Expanded?240000:normalCapacity;
         public int Count => Cargo.Count(Ware.Iron);
         public const int IngotGrams = 2000;
         public int Ingots { get; private set; }
@@ -57,12 +59,12 @@ namespace ForgeAndLegacy
             Ingots--;
             return true;
         }
-        public float SpeedFactor => 1f - .4f * Weight / Capacity;
+        public float SpeedFactor => Expanded?1f:1f - .4f * Weight / Capacity;
 
         public OreBag(int capacity = 12000)
         {
             if (capacity <= 0) throw new ArgumentOutOfRangeException(nameof(capacity));
-            Capacity = capacity;
+            normalCapacity = capacity;
         }
 
         public bool TryTake()=>Pack(new Parcel(Ware.Iron,Parcel.Legacy));

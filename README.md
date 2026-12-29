@@ -1,4 +1,24 @@
-# Forge & Legacy · 0.5.1
+# Forge & Legacy · 0.7.0
+
+## Kuzey yolu
+
+[Windows 64 bit paketini indir](https://github.com/ferhaeo/ForgeAndLegacy/releases/download/v0.7.0/ForgeAndLegacy-0.7.0-Win64.zip) · [Sürüm notları](https://github.com/ferhaeo/ForgeAndLegacy/releases/tag/v0.7.0) · [Test raporu](Docs/Kuzey-Yolu-070-Test.md)
+
+**F10 → Araçları etkinleştir → Dünya Simülasyonu** ile Draven ve Ravencroft arasındaki iki günlük görüşmeyi, yedi günlük ambargoyu ve 30 günlük tekrar kilidini dene. **Testi bitir ve dön** ile normal kaydına geri dön. Pazar fiyatları ve gerçek hane ilişkileri bu örneğe bağlı değil.
+
+[Olay motoru, deneme adımları ve kayıt uyumluluğu](Docs/Kuzey-Yolu-070.md)
+
+## Arşiv · 0.6.0
+
+## Sönmeyen Köz
+
+**Hikâye** veya **Enter** ile babanın mektubunu aç. Eren’in hançerini döv, ilk uzun kılıcını üret ve dükkânında sat. **L** günlüğü, **B** Usta Defteri’ni açar. **Serbest oyun** seçeneği öğreticiyi atlar.
+
+**Ctrl** ile eğil, **Boşluk** ile zıpla. Örste demir döverken Boşluk vuruş yapar. **F10** geçici Admin Modu’nu, **F8** uçuşu açar. **Testi bitir ve dön** deneme öncesi oyun durumunu geri getirir.
+
+[İlk gün, hareketler, kayıtlar ve Admin Modu](Docs/Sonmeyen-Koz-060.md)
+
+## Arşiv · 0.5.1
 
 ## Cadia · Usta ve Çarşı
 
@@ -16,9 +36,9 @@ Paket 0.5.1 madencilik sistemini, güncellenmiş çarşı ve atölyeyi ve ağaç
 
 Arşivdeki klasörün tamamını çıkar ve **ForgeAndLegacy.exe** dosyasını aç. Bu sürüm Windows 64 bit içindir. Unity kurmadan oynayabilirsin.
 
-- **İlk satış için** ana menüden Atölyeye gir. İki kez E ile önündeki iki demir cevherini al. B ile Usta Defteri’ni aç.
+- **İlk satış için** ana menüden **Serbest oyun** seçeneğine tıkla. İki kez E ile önündeki iki demir cevherini al. B ile Usta Defteri’ni aç.
 - **Vadi turu** kasabayı, köprüyü, değirmeni ve hisarı 36 saniyede gösterir. Boşluk veya Esc tuşuyla erken bitirebilirsin. Tur kayıt oluşturmaz.
-- **Vadiye çık** yeni oyunu saat 09.00’da demirci dükkânının önünde başlatır. **Atölyeye gir** veya **Enter** saat 06.00’da içeride başlatır.
+- **Vadiye çık** yeni oyunu saat 09.00’da demirci dükkânının önünde başlatır. **Serbest oyun** saat 06.00’da içeride başlatır. **Enter** hikâyeyi açar.
 - **Kayıtları yükle** eski bir oyuna dönmeni sağlar. Bu sürümün yeni kayıtları ayrı klasöre yazılır.
 
 ## Galeriye ilk yolculuk
@@ -41,7 +61,7 @@ Arşivdeki klasörün tamamını çıkar ve **ForgeAndLegacy.exe** dosyasını a
 ## Usta Defteri · B
 
 - **Katalog** dokuz gruba ayrılmış 38 kalem içerir. Tarifteki parçaya tıkla. Ara parçaları inceleyip **Geri** ile üst tarife dön. **Takip et** seçili ürünü ekranın sağında depo adediyle gösterir.
-- **Depo ve çanta** elde taşınan yükü, depodaki stoku ve rafa konmuş ürünleri ayırır. Çanta 12 kg alır. Atölyede tüm yükü tek seferde aktarabilirsin. Depodaki demir külçesini elle dövmek için geri alabilirsin. Her ürün için depoyla rafın toplam sınırı 999 adettir.
+- **Depo ve çanta** elde taşınan yükü, depodaki stoku ve rafa konmuş ürünleri ayırır. Çanta 12 kg alır. Atölyede tüm yükü tek seferde aktarabilirsin. Depodaki cevheri ve demir külçesini çantana geri alabilirsin. Her ürün için depoyla rafın toplam sınırı 999 adettir.
 - **Tüccar** yalnızca odun, odun kömürü, deri ve kumaş satar. Malzemeler doğrudan depoya girer. Gümüş para ile gümüş cevheri farklıdır. Defter tüm parayı gümüş cinsinden gösterir. 1 altın para 100 gümüş eder.
 - **Üretim planı** bir adet daha üretmek için gerekenleri hesaplar. Hazır parçaları düşer ve aynı malzemeyi iki defa saymaz. Çantayı ve satış rafını kullanmaz. Eksik sarf malzemelerini tek seferde satın alabilirsin. Eksik madenleri kendin toplaman gerekir.
 - **Satış rafı** üzerinden satabilir ya da ürünü depoya geri alabilirsin. Sarf malzemeleri satılamaz. Fiyatlar sabittir. Defterdeki nakit akışı sadece bu sayfalardaki alım ve satışları içerir.
@@ -110,7 +130,7 @@ Ana menüde **Karakterler** seçeneğine tıkla veya **K** tuşuna bas. Eren'i v
 - Kayıtlar Windows’ta %USERPROFILE%\AppData\LocalLow\Cadia\ForgeAndLegacy\Cadia\Foundry klasöründedir. Her yuvada bir önceki yazım yedeklenir. Ana kayıt bozuksa yedek denenir.
 - Oyundan çıkarken F1 menüsündeki Kaydet ve çık seçeneğini kullan. Play durduğunda veya uygulama tekrar açıldığında kaldığın kaydı kendin seç.
 
-Önce 0.5.1 yuvaları aranır. Bulunmazsa 0.5.0, 0.4.0 ve ardından 0.3.1 yuvaları okunur. Eski dosyalar yerinde kalır. 0.5.0 defteri korunur. Daha eski defterler boş başlar. Eski cevherler %72 saflıkla aktarılır. İki kazma 36 ve 18 vuruşla başlar. Eski açık alandaki oyuncu ve dışarı bıraktığı stok yeni atölye kapısına taşınır. Aynı isimde yeni kayıt varsa öncelik onundur. Kayıt yazıldığında bir önceki sürüm .bak dosyasında tutulur.
+Önce 0.6.0 ve 0.5.1 ortak yuvaları aranır. Bulunmazsa 0.5.0, 0.4.0 ve ardından 0.3.1 yuvaları okunur. Eski dosyalar yerinde kalır. 0.5.0 defteri korunur. Daha eski defterler boş başlar. Eski cevherler %72 saflıkla aktarılır. İki kazma 36 ve 18 vuruşla başlar. Eski açık alandaki oyuncu ve dışarı bıraktığı stok yeni atölye kapısına taşınır. Aynı isimde yeni kayıt varsa öncelik onundur. Kayıt yazıldığında bir önceki sürüm .bak dosyasında tutulur.
 
 ## Bu sürümde neler açık?
 
