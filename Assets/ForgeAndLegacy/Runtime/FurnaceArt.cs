@@ -90,6 +90,15 @@ namespace ForgeAndLegacy
         }
         void Emblem(Transform root,Vector3 point,float scale,Quaternion rot)
         {
+            var artwork=GameIdentity.Current.furnaceMark;
+            if(artwork)
+            {
+                var mount=Group("Maker mark",point,root);
+                mount.localScale=Vector3.one*scale;
+                mount.localRotation=rot;
+                UnityEngine.Object.Instantiate(artwork,mount,false);
+                return;
+            }
             var t=Group("Eight point maker's mark",point,root);
             t.localScale=Vector3.one*scale;t.localRotation=rot;
             Rod(t,U(0,0,.042f),U(0,0,0),.221f,black);

@@ -1,0 +1,818 @@
+{
+  "people": [
+    {
+      "id": 0,
+      "name": "Boran",
+      "age": 34,
+      "g": 4,
+      "job": "Dağ kılavuzu",
+      "story": "Bir kış kervanı çevirdim, paramı kestiler. O gece geçide çığ indi. Şimdi o yoldan geçenler sesimi tanır.",
+      "wish": "Geçide bir çan gerek. Fırtına bastığında bir vuruşla bir günlük yolu kurtarırız.",
+      "again": "Bugün gölgeler biraz daha erken uzuyor, usta.",
+      "lines": [
+        "Geçide mi? Şimdi çıkarsan gölgeler uzamadan dönersin.",
+        "İskele karışmış. Yaralı taşıyanlar için batı yolunu boş bırakalım.",
+        "Köprüde araba görmüşler. İçinde ne var, onu söyleyen yok.",
+        "Sicile göre bekleyen kale yüküymüş. Patika aramana gerek kalmadı."
+      ]
+    },
+    {
+      "id": 1,
+      "name": "Yaman",
+      "age": 27,
+      "g": 1,
+      "job": "Vardiya çavuşu",
+      "story": "Ağabeyim Baran’ı göçükten sırtımda çıkardım. O gün bir kişi eksiktik, bir tek ben saymıştım.",
+      "wish": "Kapıda iki kere sayacağım artık. Birini görmeden eve dönmem.",
+      "again": "Bir sen eksiktin. İyi ki geldin.",
+      "lines": [
+        "Önce adını söyle. İçeride kimin olduğunu bilmem gerek.",
+        "İki yaralı diyorlar. Bizimkilerden mi, isimlerini yazmışlar mı?",
+        "İşe gelmeyen üç taşıyıcı var. Yükle ilgisi var mı bilmem.",
+        "Demir bekliyorsa adamları da geri çağıralım. Boşuna nöbet tutmasınlar."
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Orhan",
+      "age": 45,
+      "g": 2,
+      "job": "Kervan hesapçısı",
+      "story": "Bir çizgiyi iki okudum. Başkasının borcunu bir kış ben ödedim. O günden beri iki kere toplarım.",
+      "wish": "Bir arabanın yükü iki kapıda iki ayrı ağırlık çıkmasın. Bütün ölçüleri bir defterde toplayacağım.",
+      "again": "Alacak mı, verecek mi? Şaka şaka, hoş geldin.",
+      "lines": [
+        "Bir kese dedin. Kaç dirhem geldiğini de yazalım mı?",
+        "Bir eksik dirhem yüzünden iki yaralı. Bu hesabı hangi sütuna geçireyim?",
+        "Kayıp yazmak için çıkış kaydı lazım. Bana getirdiler mi? Hayır.",
+        "Bekletilen malı zarardan düşüyorum. Şimdi iki sütun da tutuyor."
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Veli",
+      "age": 53,
+      "g": 0,
+      "job": "Ocak ve körük ustası",
+      "story": "Babanla karlı bir gece körüğün başında sabahladık. Ben yamadım, o çorba koydu. Hesap kapandı.",
+      "wish": "O ocağın başında bir çırak daha görsem gözüm arkada kalmaz.",
+      "again": "Sesini duymadan örsünden tanıdım seni.",
+      "lines": [
+        "Örsünü duydum dün. Baban da son vuruşu hep hafif bırakırdı.",
+        "Külçeye altı gümüş daha veriyorlar. Sen yine ateşin rengine bak.",
+        "Ocakta alev var diye bütün şehir yanıyor sanma evlat.",
+        "Köprü açılmadan da bizim ocak yanar. Kendi demirini getir."
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Emin",
+      "age": 22,
+      "g": 1,
+      "job": "Kandil bakıcısı",
+      "story": "Karanlıkta yolu bir kazmanın sesinden buldum. Duvarlar sesi geri verdi. O günü hâlâ duyarım.",
+      "wish": "Her galeriye ayrı sesli bir çan taksak gözümüz kapalı çıkışı buluruz.",
+      "again": "Bir an sustun da tanıdım. Adımların taşta başka çıkıyor.",
+      "lines": [
+        "Bir dinle. Şu fitil bile kötü yağı ele veriyor.",
+        "Revire kandil lazım mı acaba? İki tane dolu bıraktım.",
+        "Yukarıda herkes demir diyor. Aşağıya yalnızca uğultusu geliyor.",
+        "Demir oradaysa iyi. Benim derdim hâlâ şu sönüp duran lamba."
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Tunç",
+      "age": 31,
+      "g": 4,
+      "job": "İz sürücü",
+      "story": "Bir izi yanlış okudum, kolculuğum bitti. Şimdi gördüğüm her izi mumlu beze alırım.",
+      "wish": "Birinin hırsız olmadığını göstereceğim. Önce iz, sonra söz.",
+      "again": "Aynı taban, aynı adım. Yine sen.",
+      "lines": [
+        "Topuk dışa basmış. Ağır bir yükü solunda taşımış bu adam.",
+        "İki kişi yaralanmış. Kaç kişinin koştuğunu yerdeki izlerden çıkarırım.",
+        "Yol çamur. Yüklü bir araba buradan geçse iz bırakırdı.",
+        "Sicil de aynı şeyi söylüyor. Teker dönmemiş, mal yerinde."
+      ]
+    },
+    {
+      "id": 6,
+      "name": "İlyas",
+      "age": 36,
+      "g": 3,
+      "job": "Kapı nöbetçisi",
+      "story": "Bir yolcuyu çandan sonra içeri aldım. Annesine son kez yetişti. Ceza bana kesildi, pişman değilim.",
+      "wish": "Gece hasta taşıyanı kapıda bekletmeyen bir izin çıkarılsın istiyorum.",
+      "again": "Bu sefer yükün var mı, usta?",
+      "lines": [
+        "Yolcu musun, yük mü getiriyorsun? İkisinin sırası ayrı.",
+        "Yaralı taşıyan varsa öne buyursun. Çan bugün bekler.",
+        "Köprü başka nöbet, burası başka. Benim mührüm o arabada yok.",
+        "Sicili gördüm. Kendi cevherinle geçebilirsin, usta."
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Tan",
+      "age": 19,
+      "g": 0,
+      "job": "Bileme çırağı",
+      "story": "Panayırın ortasında kendi bilediğim bıçağı kırdım. Rauf beni kovmadı. Kırığı elime verip nedenini sordu.",
+      "wish": "Küçücük de olsa bir damga. Bir bıçağın üstünde kendi işaretimi görmek istiyorum.",
+      "again": "Yine geldin! Bu sefer elim titremiyor, bak.",
+      "lines": [
+        "Sana bir ağız göstereyim mi? Işığı hiç tutmuyor, bak.",
+        "Kavga çıktı diye bileme taşını sakladılar. Ben pansuman bezi kesebilirim.",
+        "Çelik de mi kayıp? Yok, dur, onu ben ekledim galiba.",
+        "Demir yerindeymiş. Ustam benden önce duyduysa vay hâlime!"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Usta Rauf",
+      "age": 58,
+      "g": 0,
+      "job": "Lonca ustası",
+      "story": "Babanla aynı örste çıraktık. O, çeliği dinlerdi. Ben ustamızın sözünü. Sence hangimiz daha çabuk öğrendik?",
+      "wish": "Bir gün bu damgayı birine bırakacağım. Eli sağlam çok kişi var. Peki ya sözü?",
+      "again": "Bir daha geldin demek. Son dövdüğün çeliği anlat.",
+      "lines": [
+        "Bir kılıcı teslim etmeden evvel kime söz verdiğini sorar mısın kendine?",
+        "Demirin pahası arttı. Dün verdiğin sözün pahası da arttı mı?",
+        "Kale bir yük kaybetmiş diyorlar. Peki kim saymış o yükü?",
+        "Sicile bakmakla iyi etmişsin. Bir ustanın alnına da böyle leke sürülür."
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Ocakçı Kaya",
+      "age": 39,
+      "g": 1,
+      "job": "Damar ustası",
+      "story": "Kardeşim madende kaldı. Paydos çalınca eski bacaya bir tas su bırakırım. Hepsi bu.",
+      "wish": "O damarı yine açmak isteyen var. Bir kürek demir için bir ev daha eksilmesin.",
+      "again": "Tavanı yokladın mı? Öyleyse konuşalım.",
+      "lines": [
+        "Önce tavana bak. Cevher kaçmaz.",
+        "Külçeye altı gümüş daha. Yatan adamın yevmiyesini kim verecek?",
+        "Kardeşimi de önce kayıp yazmışlardı. Kâğıda hemen inanma.",
+        "Demir güvendeymiş. Güzel. Şimdi bir de işçilerin adını sor."
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Tacir Cem",
+      "age": 47,
+      "g": 2,
+      "job": "Kervan tüccarı",
+      "story": "Bir kış yükümün tamamını geçitte kaybettim. Bir katırla tuz taşıdım. Şimdi şu tezgâha bak.",
+      "wish": "Bir daha bütün umudumu tek kervana bağlamam. İkinci bir tedarikçi bulursam rahat ederim.",
+      "again": "Çay hâlâ sıcak. Fiyatı soracaksan otur.",
+      "lines": [
+        "Bir çay içelim usta. Fiyata nasılsa sıra gelir.",
+        "Bugün külçeyi getiren kazanır. Yarın bu sözü benden duymamış ol.",
+        "Kayıp yükü bekleyeceğine benim stokuma bak. Beklemenin de bedeli var.",
+        "Mal yerinde ama yolda değil. Beklemenin bedelini konuşmaya devam edelim."
+      ]
+    },
+    {
+      "id": 11,
+      "name": "Çavuş Aras",
+      "age": 42,
+      "g": 3,
+      "job": "Meydan devriyesi",
+      "story": "Bir keresinde kavgayı keseyim derken yanlış adamı tuttum. Artık iki ayrı tanık bulmadan hüküm vermem.",
+      "wish": "İlk taşı kimin attığını her seferinde bulmak istemiyorum. O taş yerde kalsın yeter.",
+      "again": "Usta, bir ifade mi vereceksin?",
+      "lines": [
+        "Yolun ortasında durma usta. Geçişi açık tutalım.",
+        "İskeleyi boşaltın. Önce yaralılar geçecek, sonra ifadeler alınacak.",
+        "Kim gördü? Bir isim söyle. Aynı lafı beş ağızdan duymak yetmez.",
+        "Suçlama düştü. İlanı asın, gereksiz nöbeti de kaldırın."
+      ]
+    },
+    {
+      "id": 12,
+      "name": "İzci Deniz",
+      "age": 29,
+      "g": 4,
+      "job": "Haritacı",
+      "story": "Sel köy yolunu götürdü. Ben de kıyıyı adımla ölçüp dönüşü yeniden çizdim.",
+      "wish": "Güz gelmeden iki dönüş yolu işaretlemem gerek. Biri kapanırsa diğeri bizi eve götürür.",
+      "again": "Bu kez hangi yöne bakıyoruz?",
+      "lines": [
+        "Doğuyu güneşten bulursun. Dönüşü hangi ağaçtan bulacaksın?",
+        "İskeleden revire en kestirme yol çeşmenin kuzeyi. Çarşıyı dolaşma.",
+        "Köprüye iki yol çıkar. Haberi getiren hangisinden gelmiş?",
+        "Yük durmuş, yol değil. Haritadaki çizgiyi silmeme gerek yok."
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Salih",
+      "age": 50,
+      "g": 2,
+      "job": "Han erzakçısı",
+      "story": "Kuşatmada unu bölüştük. O günden beri kazanın dibinde hep bir kişilik daha bırakırım.",
+      "wish": "Han sofrası kışın da açık kalsın. Parası olmayan da bir tas sıcak çorba bulsun.",
+      "again": "Tası kaldırmamıştım daha. Otur.",
+      "lines": [
+        "Çorbayı sıcak iç. Hesabı soğuyunca görürüz.",
+        "İskeledekilere iki tas ayırdım. Kazanın dibini sen sıyırırsın artık.",
+        "Akşamdan beri üçüncü kayıp araba hikâyesi. Hepsinin sürücüsü başka.",
+        "Bir araba yerinde, üç hikâye çöpe. Çorba ister misin?"
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Alp",
+      "age": 33,
+      "g": 1,
+      "job": "Tahkimat işçisi",
+      "story": "Bir kiriş eğriydi, vardiyayı ben durdurdum. Ertesi gün paramdan kestiler. Yine olsa yine durdururum.",
+      "wish": "Direği masada oturan seçmesin. Altında duracak adam seçsin.",
+      "again": "Bak, aynı ölçü. Elimi unutmadın ya.",
+      "lines": [
+        "İki parmak boşluk var. Tavan için pek çok.",
+        "İki kişi revirdeyse iki kişi eksik demektir. O vardiya içeri girmez.",
+        "Köprüde durmuş olabilir. Ağırlık binince tahtanın ne dediğini dinlemek gerek.",
+        "Demir bekler. Kiriş beklemez. Şu ölçüye bir bak."
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Ozan",
+      "age": 25,
+      "g": 3,
+      "job": "Nöbet borucusu",
+      "story": "Bir gece iki işareti karıştırıp mahalleyi ayağa kaldırdım. Sabah herkes bana boruyla selam verdi.",
+      "wish": "Her kapı aynı çağrıyı kullansa nöbet de uyku da kolaylaşır.",
+      "again": "Bu defa çalmadan geldin, ne iyi!",
+      "lines": [
+        "İki kısa, bir uzun. Yok, o yemek çanıydı!",
+        "Bugün gülmek yok. İki kısa çağrı, sedyeye yol açın.",
+        "Ben hırsızlık çağrısı çalmadım. Kim çaldı diyorlar?",
+        "İyi ki beklemişim. Bu kez mahalle rahat uyur."
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Kadir",
+      "age": 40,
+      "g": 4,
+      "job": "Kervan muhafızı",
+      "story": "Eskiden para için kılıç taşırdım. Bir gün ücretimi bırakıp bir sürücüyü dağdan indirdim. Kervana öyle katıldım.",
+      "wish": "Yük boşaldı diye koruma bitmesin. Sürücü dönmeden iş tamam sayılmaz.",
+      "again": "Gidişi konuştuk. Ya dönüş?",
+      "lines": [
+        "Dönüş parasını da konuştuysak yola çıkarız.",
+        "Kavgayı izleyecek çok kişi bulunur. Sedye tutan eksikse beni çağır.",
+        "Sandığın başında ben yoktum. İçindekine kefil olmam.",
+        "Köprüde kalan arabanın sürücüsü de kayda girmiş mi?"
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Ferit",
+      "age": 37,
+      "g": 3,
+      "job": "Sicil muhafızı",
+      "story": "Yangından sonra yarım bir sicili tanıklarla yeniden yazdım. Artık defterde tek satır boş bırakmam.",
+      "wish": "Bir sözü düzeltirken eskisini okunur bırakırım. Yarın biri ikisini de soracak.",
+      "again": "Bugünün tarihiyle başlayalım mı?",
+      "lines": [
+        "Önce gününü söyle. Adını sonra bulurum.",
+        "İki yaralı yazıldı. Kavgayı kimin başlattığı hanesi hâlâ boş.",
+        "Kayıp dedikleri hangi saatin kaydı? İlk satırı bulalım.",
+        "İlk söz yerinde kalacak. Yanına düzeltmeyi düşerim."
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Baran",
+      "age": 32,
+      "g": 0,
+      "job": "Perçin ustası",
+      "story": "Kardeşim Yaman beni göçükten taşıdı. Sol elim eskisi gibi tutmuyor. Ben de tek elle kapanan bir mengene yaptım.",
+      "wish": "Hafif bir alet dövsek kaç adam işine döner, biliyor musun?",
+      "again": "Tut şu parçayı. Bu defa birlikte çevirelim.",
+      "lines": [
+        "Şunu bir tut. Yok, elimi değil, örsün ayağını.",
+        "Yaralılar dönünce ağır sap kullanamaz. İnce bir çift sap ayırdım.",
+        "Kayıp yük diye fiyatı artıracağına şu kırık demiri kullan.",
+        "Gecikmiş iş yine iştir. Mengene hazır oluncaya kadar zaman kazandık."
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Arda",
+      "age": 21,
+      "g": 1,
+      "job": "Cevher ayıklayıcısı",
+      "story": "Dere taşlarını Selka’ya götürdüm. İçlerinden birini seçti, ertesi sabah ilk vardiyama girdim.",
+      "wish": "Bir numuneyi baştan sona kendim sınamak istiyorum. Rengine aldanmadan.",
+      "again": "Dün kırmızıydı, bugün bakır gibi. Göstereyim mi?",
+      "lines": [
+        "Şu kırmızıyı gördün mü? Islandığında daha koyu duruyor.",
+        "Külçeye zam geldi diye şu taşı da demir sayacak değiller ya.",
+        "Hangi damarın malıymış? Kırığından bizimki mi anlarım.",
+        "Bekliyorsa örneği duruyordur. Bir bakmama izin çıkar mı?"
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Mahir",
+      "age": 38,
+      "g": 2,
+      "job": "Terazi ustası",
+      "story": "Ustalık sınavında eğri mili tek vuruşta düzelttim. Pazarın ilk ortak terazisini sonra kurdum.",
+      "wish": "Her ağırlığın altında benim damgam var sanıyorlar. Sahtesini ayırmanın yolunu bulacağım.",
+      "again": "Yine kefenin ince sesine mi geldin?",
+      "lines": [
+        "Şu kefeyi sustur da ötekini dinleyelim.",
+        "Terazi taş yemiş de ben duymamışım. İki yaralıyı hangi kefe kaldırır?",
+        "Demir eksikse önce tartan kimmiş diye sorarım.",
+        "Tamam, demir tam. Şimdi biri benim dirhemlerimi saysın."
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Efe",
+      "age": 24,
+      "g": 4,
+      "job": "Koşucu ulak",
+      "story": "İlk mektubumu bir gün geç götürdüm. Şimdi aynı yolu iki kez koşacak kadar erken çıkarım.",
+      "wish": "Bir gün balmumuna kendi mührümü basacağım.",
+      "again": "Sana da uğrayacaktım zaten!",
+      "lines": [
+        "Kapıda mısın? Dönüşte yine buradan geçerim!",
+        "Revirden hane kapılarına koştum. İsimleri ailelerinden önce benden duyamazsın.",
+        "Mektup bende ama mühür kapalı. Söylentiyi bana yazma.",
+        "İki satır düzeltme için üç sokak koştum. Bari şimdi doğru anlatsınlar."
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Suna",
+      "age": 41,
+      "g": 2,
+      "job": "Lonca veznedarı",
+      "story": "Bir hasat yılı tartıda eksik çıkanın parasını ben ödedim. Şimdi tek akçe bile şahitsiz el değiştirmez.",
+      "wish": "Küçük satıcının zararını ortak keseden karşılayalım. Gerekirse ilk akçeyi ben koyarım.",
+      "again": "Geçen hesabı kapattık. Yeni bir belge mi var?",
+      "lines": [
+        "Mühür burada. Önce neye bastığımı okuyayım.",
+        "İki yaralının masrafını ayırdım. Eksik tartının hesabı hâlâ açık.",
+        "Daha kayıp tutanağı yok. Bu söylentiye dayanıp avans kesmem.",
+        "Bekleme zararını ayrı yazacağım. Artık mala kayıp diyemeyiz."
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Selka",
+      "age": 44,
+      "g": 1,
+      "job": "Ocak ustabaşısı",
+      "story": "Çürük direkleri söktürdüm. İşletmeci beni mahkemeye verdi. O gün bütün vardiya benim için konuştu.",
+      "wish": "Galeriyi ben durdururum. Bir başkasının imzasını beklerken tavan beklemez.",
+      "again": "Vardiya çıkmadan konuşalım.",
+      "lines": [
+        "Ben izin vermeden o galeride kimse kazma sallamaz.",
+        "Teraziyi ben mühürlettim. Yaralılara bakmak da benim işim. Önce revir.",
+        "Demir ocaktan çıktı. Köprüden sonrasını görmedim, Orven’e sor.",
+        "Kayıt işçilerimi aklıyor. İlk iş bunu vardiyaya okuyacağım."
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Ayla",
+      "age": 30,
+      "g": 4,
+      "job": "Otacı ve yol rehberi",
+      "story": "Bir kış dağda kalan bir aileyi evime aldım. O günden beri çantamda fazladan bir örtü taşırım.",
+      "wish": "Yol uzundur. Herkesin güvenle oturabileceği bir yer olsun istiyorum.",
+      "again": "Yüzüne renk gelmiş. Yol iyi mi geçti?",
+      "lines": [
+        "Yüzün soluk. Otur, yolu sonra konuşuruz.",
+        "Revire iki kişi götürülmüş. Birinin ailesine ben haber vereyim.",
+        "Yük kayıp diyen çok. Sürücüyü soran oldu mu?",
+        "Yük bulunmuş sayılır. Sürücü de eve dönebildi mi?"
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Narin",
+      "age": 35,
+      "g": 3,
+      "job": "Köprü eri",
+      "story": "Bir arabacıya haksız yere suç atıldı. Ben de günlerce ifade verdim. Artık her tekerin izini çizerim.",
+      "wish": "Sicili iki hanenin de elinden uzak tutacağım. Köprüde ne gördüysem o yazılacak.",
+      "again": "Aynı yük mü, yeni sefer mi?",
+      "lines": [
+        "Geçen yükü yazarım. Geçiş parasını ben koymam.",
+        "İkisini de revire ben götürdüm. İlk yumruğu görmedim.",
+        "El kondu demedim. Benim gördüğüm arabalar hâlâ köprüde.",
+        "Mühür geldi. Şimdi benim gördüğümü bütün çarşı okuyabilir."
+      ]
+    },
+    {
+      "id": 26,
+      "name": "İdris",
+      "age": 56,
+      "g": 0,
+      "job": "Hurda taciri",
+      "story": "Bir değirmen yandı. Kalan demirle ilk tezgâhımı açtım. Bir parçasını da hâlâ saklarım.",
+      "wish": "Kırık demiri hurda diye yok pahasına vermesinler. Herkese aynı ölçüyü istiyorum.",
+      "again": "Bir şey kırdın da mı geldin yoksa?",
+      "lines": [
+        "Sen buna çöp diyorsun. Ben buna yarım menteşe derim.",
+        "Yeni külçeye altı gümüş fazla mı? Bugün eski demirin de yüzü güler.",
+        "Bana gelen hurdayı kayıp yüke sayma. Benimki kaleden yaşlı.",
+        "Güzel. Öyleyse kimse örsümün altını kazmaz artık."
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Usta Halim",
+      "age": 62,
+      "g": 2,
+      "job": "Kazma ustası ve alet tüccarı",
+      "story": "Bileğimi incitinceye dek yerin altında çalıştım. Sonra taşa göre uç seçmeyi öğrettim. Taşın öğretmeni olur mu sence?",
+      "wish": "Eski uçların hepsini bir çırağa bırakacağım. Hangisinin hangi taşı sevdiğini bilene.",
+      "again": "Bilmecenin cevabını buldun mu, usta?",
+      "lines": [
+        "İyi kazma önce nereden kırılır? Sapına bak da söyle.",
+        "O kavgada iki el incindiyse iki evin ocağı yavaş yanar.",
+        "Yükü kaybetmek kolay. Son gördüğün yeri unutmamak zor.",
+        "Sicil de kazma sapı gibi. Çatlak olsaydı şimdi anlardık."
+      ]
+    }
+  ],
+  "links": [
+    {
+      "a": 9,
+      "b": 8,
+      "kind": "Güven",
+      "ab": "Kardeşimden kalan kazmayı bir tek ona emanet ederim.",
+      "ba": "Kardeşinden kalan kazmanın sapını üç kez yeniledim. Demirine dokunmadım."
+    },
+    {
+      "a": 9,
+      "b": 23,
+      "kind": "Güven",
+      "ab": "Ben dur deyince vardiyayı durdurur. Önce nedenini sormaz.",
+      "ba": "Taşın sesini ondan iyi duyan adam görmedim."
+    },
+    {
+      "a": 9,
+      "b": 10,
+      "kind": "Gerilim",
+      "ab": "Bekleyen arabanın hesabını bilir. Taş altında kalanınkini bilmez.",
+      "ba": "Bir arabayı iki gün bekletir, bir de bana sabır der."
+    },
+    {
+      "a": 9,
+      "b": 27,
+      "kind": "Ustalık",
+      "ab": "Taşa vurup sonra dinlemeyi bana o öğretti.",
+      "ba": "İlk kazmasını benden aldı. Şimdi ben ona danışırım."
+    },
+    {
+      "a": 9,
+      "b": 1,
+      "kind": "Sır",
+      "ab": "",
+      "ba": ""
+    },
+    {
+      "a": 8,
+      "b": 3,
+      "kind": "Güven",
+      "ab": "Babanın ocağını birlikte kurduk. Körüğü hâlâ onun elinden çıkar.",
+      "ba": "Babanın ocağı kurulurken tuğlaları o taşıdı, harcı ben kardım."
+    },
+    {
+      "a": 7,
+      "b": 8,
+      "kind": "Ustalık",
+      "ab": "Bana ilk gün kör bıçak verdi. Ağzını görmeden keskinlik arama dedi.",
+      "ba": "Sabırsızdır benim çırak. Ama iyi bir çeliği dokununca tanır."
+    },
+    {
+      "a": 7,
+      "b": 3,
+      "kind": "Sır",
+      "ab": "",
+      "ba": ""
+    },
+    {
+      "a": 3,
+      "b": 18,
+      "kind": "Ustalık",
+      "ab": "Maşayı tek elle tutmayı öğrenene dek ikimiz de çok kömür yaktık.",
+      "ba": "Elim tutmazken bana önce ince tel büktürdü. Sonra maşayı verdi."
+    },
+    {
+      "a": 8,
+      "b": 26,
+      "kind": "Gerilim",
+      "ab": "Üstünde damga olan hurdanın kaydını istedim. Hâlâ bekliyorum.",
+      "ba": "Her eğri çivinin atasını sorar. Ocağa vakit kalmaz öyle."
+    },
+    {
+      "a": 26,
+      "b": 27,
+      "kind": "Ticaret",
+      "ab": "Kırık kazma uçlarını bana ayırır. Ucun gerisi sağlam çeliktir.",
+      "ba": "Dişi kırılmış kazmayı bile tartar, bedelini sayar."
+    },
+    {
+      "a": 26,
+      "b": 20,
+      "kind": "Ticaret",
+      "ab": "Hurda alırken onun dirhemini kullanırım.",
+      "ba": "Fiyatı kendi biçer, ölçüyü benden alır."
+    },
+    {
+      "a": 1,
+      "b": 18,
+      "kind": "Aile",
+      "ab": "Ağabeyimdir. O göçükten ikimiz de çıktık, gerisini ona sor.",
+      "ba": "Kardeşim hâlâ madene iner. Her akşam dönüşünü beklerim."
+    },
+    {
+      "a": 1,
+      "b": 4,
+      "kind": "Borç",
+      "ab": "Bir vardiyalık kandil yağı borcum var. Lafını bile etmedi.",
+      "ba": "Parasını sonra alırım dedim. Karanlıkta çalışılmaz."
+    },
+    {
+      "a": 1,
+      "b": 23,
+      "kind": "Gerilim",
+      "ab": "Yoklama defterimde tek çizik görse bütün vardiyayı yeniden saydırır.",
+      "ba": "Bir isim eksikse hesabını ondan sorarım."
+    },
+    {
+      "a": 14,
+      "b": 23,
+      "kind": "Güven",
+      "ab": "Eğri kirişi gösterdim, bir sözümle galeriyi boşalttı.",
+      "ba": "Bir kirişe iki kere bakarsa işçileri geri çağırırım."
+    },
+    {
+      "a": 14,
+      "b": 18,
+      "kind": "Ticaret",
+      "ab": "Dar yerde tek elle takacağım bir perçin istedim ondan.",
+      "ba": "Tünelin ölçüsünü elinde bir iple getirir. Tezgâhta işi kolaylaştırır."
+    },
+    {
+      "a": 14,
+      "b": 4,
+      "kind": "Güven",
+      "ab": "Dönüşte ışığım sönünce yedek kandilini verdi.",
+      "ba": "Herkes çıkar, bir o kalır. Onun için hep bir kandil ayırırım."
+    },
+    {
+      "a": 19,
+      "b": 23,
+      "kind": "Ustalık",
+      "ab": "İlk vardiyamı bana o verdi. Ellerimi öyle bir yıkadım ki…",
+      "ba": "Cevheri hızlı ayıklar. Bazen biraz fazla hızlı."
+    },
+    {
+      "a": 19,
+      "b": 27,
+      "kind": "Aile",
+      "ab": "Dedemdir. İlk taşımı ona götürdüm, cebinde taşır hâlâ.",
+      "ba": "Torunum taşı görür görmez tanır. Benim gençliğime çekmiş."
+    },
+    {
+      "a": 19,
+      "b": 20,
+      "kind": "Gerilim",
+      "ab": "Gözünün önünde pırıl pırıl damar var, o hâlâ dirhem sorar.",
+      "ba": "Renge bakıp fiyat ister. Ben terazide ışığı nasıl tartayım?"
+    },
+    {
+      "a": 23,
+      "b": 22,
+      "kind": "Gerilim",
+      "ab": "Bir kese eksik gümüşü kim tamamlayacak, onu sor kendisine.",
+      "ba": "Kantarı mühürlemek kolay. O günün zararını hesaplayan benim."
+    },
+    {
+      "a": 10,
+      "b": 2,
+      "kind": "Sır",
+      "ab": "",
+      "ba": ""
+    },
+    {
+      "a": 13,
+      "b": 10,
+      "kind": "Borç",
+      "ab": "Kışlık erzak için açık hesabım var. Vadesini kaçırmamam gerek.",
+      "ba": "Kışlık erzağını veresiye verdim. Han dolunca öder."
+    },
+    {
+      "a": 10,
+      "b": 16,
+      "kind": "Ticaret",
+      "ab": "Dağ yolunda arabalarımı ona bırakırım. Yükü nasıl verdiysem öyle alırım.",
+      "ba": "Yükü bana sayarak teslim eder. Dönüşte birlikte sayarız."
+    },
+    {
+      "a": 10,
+      "b": 22,
+      "kind": "Gerilim",
+      "ab": "Mühür vurulmadan tek akçe vermez. Kervan beklemeyi bilse keşke.",
+      "ba": "Daha kervan gelmeden avans ister. Kasa onun cebine benzemez."
+    },
+    {
+      "a": 2,
+      "b": 22,
+      "kind": "Güven",
+      "ab": "Akşam iki defteri yan yana açarız. Yanlış varsa o bulur.",
+      "ba": "Hesabı denk gelmezse gece yarısı bile kapımı çalar."
+    },
+    {
+      "a": 20,
+      "b": 22,
+      "kind": "Ticaret",
+      "ab": "Terazi sapınca başkasını çağırmam.",
+      "ba": "Her ay kefeleri birlikte sınarız. Dirhemleri kendi getirir."
+    },
+    {
+      "a": 2,
+      "b": 17,
+      "kind": "Aile",
+      "ab": "Kuzenimdir. Ben rakamı okurum, o tarihi.",
+      "ba": "Kuzenim sayıyı unutmaz. Bir de saati yazmayı öğrense."
+    },
+    {
+      "a": 13,
+      "b": 24,
+      "kind": "Güven",
+      "ab": "Yaralı getirirse hanın arka odası onundur.",
+      "ba": "Revire varamayacak olanları onun hanına taşırım."
+    },
+    {
+      "a": 4,
+      "b": 13,
+      "kind": "Ticaret",
+      "ab": "Kandil yağımı handan alırım. Duman yaparsa yüzünden anlar.",
+      "ba": "Yağı koklayıp hangi küpten doldurduğumu bilir."
+    },
+    {
+      "a": 24,
+      "b": 25,
+      "kind": "Güven",
+      "ab": "Yaralıyı ona yetiştirdim mi içim rahat nöbete dönerim.",
+      "ba": "Önce yaralıyı taşır, sonra ifadesini alır. İyi nöbetçidir."
+    },
+    {
+      "a": 25,
+      "b": 17,
+      "kind": "Ticaret",
+      "ab": "Köprü kaydının ikinci suretini ona veririm.",
+      "ba": "Akşam kayıtlarını getirince birlikte saatleri karşılaştırırız."
+    },
+    {
+      "a": 25,
+      "b": 11,
+      "kind": "Gerilim",
+      "ab": "Bir gün biri boğulsa da yerinde dur der bana.",
+      "ba": "İyi niyetle de olsa köprüyü boş bırakmayacaksın. Bunu anlatamıyorum."
+    },
+    {
+      "a": 11,
+      "b": 6,
+      "kind": "Güven",
+      "ab": "Gece kapısının anahtarını ona bırakırım.",
+      "ba": "Kapıyı bana emanet eder. Sabah ilk iş mühre bakar."
+    },
+    {
+      "a": 15,
+      "b": 11,
+      "kind": "Ustalık",
+      "ab": "İlk işareti yanlış çaldım. Bütün meydan toplandı, o gülmedi bile.",
+      "ba": "İşareti ona ben öğrettim. Bugün sesi benimkinden uzağa gider."
+    },
+    {
+      "a": 17,
+      "b": 11,
+      "kind": "Güven",
+      "ab": "İfade istediğimde önce saati sorar. İyi ki sorar.",
+      "ba": "Önce mührü ister. Ben önce tarihi yazarım."
+    },
+    {
+      "a": 15,
+      "b": 18,
+      "kind": "Sır",
+      "ab": "",
+      "ba": ""
+    },
+    {
+      "a": 15,
+      "b": 21,
+      "kind": "Aile",
+      "ab": "Kardeşim yol koşar, ben çalarım. Sesimi duyunca başını kaldırır.",
+      "ba": "Ağabeyimin çağrısını yarım fersahtan tanırım."
+    },
+    {
+      "a": 21,
+      "b": 25,
+      "kind": "Borç",
+      "ab": "Çantasını yenileyeceğime söz verdim. Biraz daha yol koşmam gerek.",
+      "ba": "Çantanın borcu bekler. Mektuplar kuru kalsın yeter."
+    },
+    {
+      "a": 21,
+      "b": 12,
+      "kind": "Ustalık",
+      "ab": "Sis basınca ağaç kabuğuna bakmayı o öğretti.",
+      "ba": "İlk geçidini birlikte aştık. Şimdi benden önce varıyor."
+    },
+    {
+      "a": 12,
+      "b": 0,
+      "kind": "Gerilim",
+      "ab": "Sığınakları haritama işletmiyor. Tipide kalan ne yapsın?",
+      "ba": "Her kulübeyi haritaya koysan gün gelir içinde odun bulamazsın."
+    },
+    {
+      "a": 12,
+      "b": 24,
+      "kind": "Sır",
+      "ab": "",
+      "ba": ""
+    },
+    {
+      "a": 12,
+      "b": 5,
+      "kind": "Güven",
+      "ab": "Haritaya bir iz koymadan önce ona gösteririm.",
+      "ba": "Ben toprağı okurum, o kâğıda geçirir."
+    },
+    {
+      "a": 5,
+      "b": 16,
+      "kind": "Gerilim",
+      "ab": "İz gördüm diye seferi döndü. Hâlâ bana kızgın.",
+      "ba": "Bir raporuna uyup geri döndük. Boşa giden günü bana yazdılar."
+    },
+    {
+      "a": 0,
+      "b": 16,
+      "kind": "Güven",
+      "ab": "Fırtınada geri dönelim dedim, yükünü bırakıp yardıma koştu.",
+      "ba": "Dağda dön derse tartışmam. Bizi bir kere kurtardı."
+    },
+    {
+      "a": 0,
+      "b": 6,
+      "kind": "Ticaret",
+      "ab": "Yolcu adlarını kapıya varmadan ona yollarım.",
+      "ba": "Listesini getirince dağda eksik kalan var mı bakarız."
+    },
+    {
+      "a": 24,
+      "b": 4,
+      "kind": "Aile",
+      "ab": "Kardeşimdir. Boş kandillerini ot kurutmak için alırım.",
+      "ba": "Ablamın çantası hep kekik kokar. Benim kandiller de artık öyle."
+    },
+    {
+      "a": 5,
+      "b": 25,
+      "kind": "Sır",
+      "ab": "",
+      "ba": ""
+    },
+    {
+      "a": 16,
+      "b": 6,
+      "kind": "Borç",
+      "ab": "Hasta sürücümü içeri aldı. O geceyi unutmam.",
+      "ba": "Bir gece kapıya hasta sürücü getirdi. Hâlâ borçlu hisseder kendini."
+    },
+    {
+      "a": 8,
+      "b": 27,
+      "kind": "Güven",
+      "ab": "Eski ustaların damgalarını benden iyi okur.",
+      "ba": "İkimiz de eski ocağın damgasını gözümüz kapalı tanırız."
+    },
+    {
+      "a": 22,
+      "b": 25,
+      "kind": "Güven",
+      "ab": "Revir masrafını ayırmadan önce onun kaydına bakarım.",
+      "ba": "Yaralının adını sorar ki ilacın parası doğru eve gitsin."
+    }
+  ]
+}

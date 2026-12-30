@@ -1,0 +1,91 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a8caaf8b3164173857feb527657908d, type: 3}
+  m_Name: GameIdentity
+  m_EditorClassIdentifier: Assembly-CSharp::ForgeAndLegacy.GameIdentity
+  firstLine: Forge
+  secondLine: '& Legacy'
+  subtitle: "C A D I A     /     D E M \u0130 R C \u0130"
+  chapterTitle: "S\xF6nmeyen K\xF6z"
+  windowsFile: ForgeAndLegacy
+  logo: {fileID: 0}
+  gazetteName: Cadia Havadisi
+  newspaper: {fileID: 0}
+  openBook: {fileID: 0}
+  engravings: {fileID: 0}
+  dravenSeal: {fileID: 0}
+  ravencroftSeal: {fileID: 0}
+  aldrenSeal: {fileID: 0}
+  valenSeal: {fileID: 0}
+  smiths:
+    title: "Demirciler Loncas\u0131"
+    shortName: 
+    sign: "K\u0131z\u0131l \xE7eki\xE7"
+    artwork: {fileID: 0}
+    symbol: 0
+    fabric: {r: 0.5647059, g: 0.17254902, b: 0.13725491, a: 1}
+  miners:
+    title: "Madenciler Loncas\u0131"
+    shortName: 
+    sign: "\xC7apraz kazmalar"
+    artwork: {fileID: 0}
+    symbol: 1
+    fabric: {r: 0.38039216, g: 0.25490198, b: 0.16078432, a: 1}
+  merchants:
+    title: "T\xFCccarlar Loncas\u0131"
+    shortName: 
+    sign: "Ye\u015Fil terazi"
+    artwork: {fileID: 0}
+    symbol: 2
+    fabric: {r: 0.10980392, g: 0.3882353, b: 0.3529412, a: 1}
+  guard:
+    title: "\u015Eehir Muhaf\u0131zlar\u0131"
+    shortName: 
+    sign: Mavi kule
+    artwork: {fileID: 0}
+    symbol: 3
+    fabric: {r: 0.13725491, g: 0.24313726, b: 0.45490196, a: 1}
+  adventurers:
+    title: "Macerac\u0131lar Loncas\u0131"
+    shortName: 
+    sign: Mor pusula
+    artwork: {fileID: 0}
+    symbol: 4
+    fabric: {r: 0.34901962, g: 0.20784314, b: 0.3764706, a: 1}
+  workshopSign: {fileID: 0}
+  furnaceMark: {fileID: 0}
+  ambience:
+    sunlight: 1
+    fogDensity: 1
+    streetLights: 1
+    interiorLights: 1
+    sunDay: {r: 1, g: 0.93, b: 0.81, a: 1}
+    sunNight: {r: 0.46, g: 0.61, b: 1, a: 1}
+    sunset: {r: 1, g: 0.7, b: 0.395, a: 1}
+    exteriorDay: {r: 0.86, g: 0.906, b: 0.98, a: 1}
+    exteriorNight: {r: 0.235, g: 0.297, b: 0.398, a: 1}
+    interiorDay: {r: 0.557, g: 0.582, b: 0.66, a: 1}
+    interiorNight: {r: 0.255, g: 0.293, b: 0.398, a: 1}
+    fogDay: {r: 0.59, g: 0.674, b: 0.72, a: 1}
+    fogNight: {r: 0.055, g: 0.086, b: 0.15, a: 1}
+  fire:
+    clip: {fileID: 0}
+    gain: 1
+  wind:
+    clip: {fileID: 0}
+    gain: 1
+  birds:
+    clip: {fileID: 0}
+    gain: 1
+  brook:
+    clip: {fileID: 0}
+    gain: 1

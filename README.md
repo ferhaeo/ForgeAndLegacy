@@ -1,4 +1,24 @@
-# Forge & Legacy · 0.7.2
+# Forge & Legacy · 0.7.4
+
+## Meydanın insanları
+
+[Windows 64 bit paketini indir](https://github.com/ferhaeo/ForgeAndLegacy/releases/download/v0.7.4/ForgeAndLegacy-0.7.4-Win64.zip) · [Sürüm notları](https://github.com/ferhaeo/ForgeAndLegacy/releases/tag/v0.7.4)
+
+ZIP’in tamamını bir klasöre çıkar ve **ForgeAndLegacy.exe** dosyasını çalıştır. Unity kurulumu gerekmez.
+
+Pazardaki 28 kişiden biriyle **R** ile konuş. Geçmişini ve ne istediğini sor. **Kimi tanıyorsun?** ile bir isim öğren ve pusulada işaretle. Önce Rauf’tan Kaya’yı, sonra Kaya’dan Rauf’u dinle. Günlüğünde ikisinin de sözlerini bulabilirsin.
+
+[Oynanış ve kayıtlar](Docs/Meydan-074.md) · [Testler ve performans](Docs/Meydan-074-Test.md)
+
+## Arşiv · 0.7.3
+
+## Cadia Havadisi
+
+Sabah yedide atölyenin dışındaki ilanı **R** ile oku. **L** ile günlüğünü açıp kendi notlarını yazabilir, **U** ile haneleri tanıyabilir ve **P** ile Kuzey Yolu görüşmelerini takip edebilirsin. Şehirde sen karışmadan da olaylar gelişir. Pazardaki fiyatlar değiştiğinde tezgâhta yeni tutarı görürsün.
+
+[İlk gün](Docs/Ilk-Gun.md) · [Gazete, günlük ve kronikler](Docs/Havadis-073.md)
+
+## Arşiv · 0.7.2
 
 ## Haber Defteri ve ayarlar
 

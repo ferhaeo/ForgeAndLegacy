@@ -42,16 +42,16 @@ namespace ForgeAndLegacy
             Panel(x,y+14,391,526,charcoal);
             Panel(x,y+14,386,2,gold);
             Label(x+33,y+53,300,"CADIA KRALLIĞI      /      1287",gold,16);
-            Label(x+31,y+87,319,"Sönmeyen Köz",linen,51,Face.Menu);
+            Label(x+31,y+87,319,GameIdentity.Current.chapterTitle,linen,51,Face.Menu);
             Panel(x+34,y+179,288,1,rule);Gem(x+324,y+179,6,gold);
             string[] opening={
-                "Yıllar sonra Cadia’ya döndün.",
+                "Cadia’ya ilk kez geldin.",
                 "Babanın cenazesine yetişemedin.",
-                "Yirmi yıl boyunca her sabah",
-                "yaktığı ocak şimdi soğuk.",
-                "Tezgâhta doksan beş gümüş,",
-                "eski bir defter ve sana yazılmış",
-                "bir mektup duruyor."
+                "Babanın dükkânı artık senin.",
+                "Kasada 95 gümüş var.",
+                "Amacın ocağı yeniden yakıp",
+                "ilk uzun kılıcını satmak.",
+                "Avcı Eren seni içeride bekliyor."
             };
             for(int i=0;i<opening.Length;i++)
                 Label(x+33,y+201+i*29+(i>3?15:0),316,opening[i],linen,19,Face.Prose);
@@ -73,41 +73,73 @@ namespace ForgeAndLegacy
             Label(x+305,y+362,226,"Baban",ochre,44,Face.Hand,Right);
             Gem(x+71,y+398,27,new Color(.44f,.099f,.04f));Gem(x+71,y+398,17,gold);Gem(x+71,y+398,14,ochre);
             Panel(x+55,y+448,486,1,ochre);
-            if(Press(x+53,y+467,489,48,"Mektubu katla     /     Enter",true,true,20))ShowSheet(Sheet.None);
+            if(Press(x+53,y+467,489,48,"Eren’i bul     /     Enter",true,true,20))ShowSheet(Sheet.None);
         }
         void Dialogue(float w,float h)
         {
             GUI.DrawTexture(new Rect(0,0,w,h),curtain);
-            float x=w*.066f,y=h*.5f-231;
-            bool paid=tale.payment>0;
-            Label(x,y,392,paid?"İLK KAZANÇ      /      ORMAN AVCISI":"İLK MÜŞTERİ      /      ORMAN AVCISI",gold,16);
-            Panel(x,y+40,350,1,rule);Gem(x+352,y+40,7,gold);
-            Label(x,y+49,410,"Eren",linen,64,Face.Menu);
-            if(paid)
+            float x=w*.057f,y=h/2-290;
+            bool job=Story && !tale.accepted;
+            var pass=hud.Clock.Events.Pass;
+            bool paid=tale.payment>0 || Journey.sold>0;
+            GUI.DrawTexture(new Rect(x,y+7,50,62),room.Crest(4));
+            Label(x+69,y+4,395,GameIdentity.Current.adventurers.title.ToUpper(GameIdentity.Turkish)+"    /    AVCI",gold,16,Face.Prose);
+            Label(x+67,y+26,395,"Eren",linen,41,Face.Menu);
+            Panel(x,y+93,440,1,rule);Gem(x+441,y+93,6,gold);
+            string[] words;
+            if(erenTopic==1)
+                words=new[]{"Krallığın yönetimi Valen Hanesi’nde.","Kayıtları tutar, anlaşmazlıklara bakarlar.",
+                    "Draven kaleyi korur. Ravencroft madenlerden","çıkan yüklerin geçişini yönetir. Aldren ise","kervanları yola çıkarır. Biz lonca üyeleriyiz.","Ben yolları gezer, duyduklarımı getiririm."};
+            else if(erenTopic==2)
             {
-                string[] reply={
-                    "Kabzayı avucuma tam oturtmuşsun.",
-                    "Baban da son törpüyü bana tuttururdu.",
-                    "Kılıç döveceksen kuzeydeki madene git.",
-                    "Aynı galeride hem demir hem bakır bulursun."
-                };
-                for(int i=0;i<reply.Length;i++)Label(x,y+161+32*i,449,reply[i],linen,21,Face.Prose);
-                Label(x,y+309,448,"Hançer teslim edildi     /     +"+tale.payment+" gümüş",gold,19);
-                if(Btn(x,y+365,395,"Sağ ol, Eren.    /    Enter",true))ShowSheet(Sheet.None);
-                Label(x,y+425,465,"Vadiye çıkınca M ile haritayı aç. Kuzey yolu işaretli.",muted,17);
+                if(pass.Blocked)words=new[]{"Kuzeyden geliyorum. Kaleye giden demir","sevkiyatını durdurmuşlar. Ambargonun","bitmesine "+DurationOf(pass.Remaining)+" kaldı.",
+                    "İnsanlar yüke el konduğunu söylüyor.","P ile Kronikler’i aç. Narin’in kaydını","araştırabilirsin. Madene hâlâ gidebilirsin."};
+                else if(pass.Phase==EventPhase.Decision)
+                    words=new[]{"Draven kaleye demir bekliyor. Ravencroft","geçiş ücreti istiyor. Draven parayı vermeyince","demir yolda kalabilir. Senin yolun açık.",
+                        "Karar için "+DurationOf(pass.Remaining)+" kaldı.",hud.Clock.Events.Relations.Pending?"Önce işini öğren. P ile sonradan söz alabilir,":"Garnizona destek verdin. Şimdi görüşmenin",
+                        hud.Clock.Events.Relations.Pending?"istersen bu işe hiç karışmayabilirsin.":"sonucunu bekleyeceğiz."};
+                else words=new[]{"Kuzey yolu açık. Kale demir alabiliyor.","Hanelerin sana nasıl baktığını",
+                    "U ile Haneler sayfasında görebilirsin.","Bir de duyduklarına hemen inanma.","P ile aç, mektuplarına bak.","Söylentiyle mühürlü kayıt aynı şey değil."};
+            }
+            else if(job)words=new[]{"Cadia’ya hoş geldin. Babanın dostuydum.","Buraları bilmiyorsun. İlk müşterin ben olayım.",
+                "Av hançerim kırıldı. Yenisini döver misin?","Yerdeki demirden bir parça yeter.","İşçiliğine göre 45 ile 105 gümüş öderim.","Sonra kendi kılıcını yapıp satarsın."};
+            else if(paid)words=new[]{tale.payment>0?$"Hançer için sana {tale.payment} gümüş ödedim.":"Hançer elime tam oturdu, sağ ol.","Kendi kılıcın için kuzeydeki madene git.","Aynı galeride hem demir hem bakır var.",
+                "Şu sancağı ara    /    "+GameIdentity.Current.adventurers.sign,"Loncamızdan birini bulursun. Meydanda","her topluluğun ayrı bir sancağı vardır."};
+            else words=new[]{"Babanın ocağı uzun süredir soğuktu.","Şimdi onu yeniden yakmak sana düşüyor.",
+                "Bir demir parçasını ocakta erit. Külçeyi","kızdır, örste döv, su ver ve ağzını bile.","İlk hançerini bana getir. Satıştan sonra","uzun kılıç için malzeme toplayabilirsin."};
+            for(int i=0;i<words.Length;i++)Label(x,y+111+30*i,464,words[i],linen,19,Face.Prose);
+            if(erenTopic!=0)
+            {
+                if(Press(x,y+332,441,43,"Başka bir şey soracağım",true))erenTopic=0;
+                if(Press(x,y+385,441,43,"Meydanı ve sancakları göster"))OpenCity();
+                if(Press(x,y+438,441,43,"Görüşürüz    Esc"))ShowSheet(Sheet.None);
                 return;
             }
-            string[] dialogue={
-                "Demek geri döndün… Babanın kaybına çok",
-                "üzüldüm. İyi adamdı. Yıllardır av hançerlerimi",
-                "ona yaptırırdım. Dün ormanda sonuncusunu",
-                "kırdım. Bana yeni bir tane yapabilir misin?"
-            };
-            for(int i=0;i<dialogue.Length;i++)Label(x,y+161+32*i,449,dialogue[i],linen,21,Face.Prose);
-            Label(x,y+309,448,"Demir hançer     /     İşçiliğine göre 45 – 105 gümüş",gold,17);
-            if(Btn(x,y+365,395,"Yaparım, Eren.    /    Enter",true))AcceptJob();
-            if(Btn(x,y+414,395,"Önce atölyeye bir göz atayım."))ShowSheet(Sheet.None);
-            Label(x,y+464,410,"Daha sonra R ile yeniden konuşabilirsin.",muted,16);
+            if(Press(x,y+321,441,46,job?"Hançeri yaparım    /    Enter":"İşimin başına döneyim    /    Enter",true))
+            {
+                if(job)AcceptJob();else ShowSheet(Sheet.None);
+                return;
+            }
+            if(Press(x,y+378,441,42,"Krallığı kim yönetiyor?"))
+            {
+                erenTopic=1;
+                Remember("Eren’e göre Valen sicili tutar, Draven kaleyi korur. Geçiş hakkı Ravencroft’ta, kervanlar Aldren’de.","kingdom");
+            }
+            if(Press(x,y+429,441,42,"Kuzeyden ne haber var?"))
+            {
+                erenTopic=2;
+                string heard=pass.Blocked?"Eren, köprüdeki yük hakkında bir söylenti duymuş. Narin’in siciline bakmalıyım.":
+                    pass.Phase==EventPhase.Decision?"Eren’in dediğine göre kale, demiri için istenen geçiş akçesini ödememiş.":
+                    "Eren kuzeyde arabaların yeniden geçtiğini söyledi.";
+                Remember(heard,"road"+pass.Latest.id);
+            }
+            if(Press(x,y+480,441,42,"Loncaları nerede bulabilirim?"))OpenCity();
+            if(!job && Journey.stage==Stage.Empty && Ores.Bag.Copper>0)
+            {
+                if(Press(x,y+531,441,42,"1 bakır sat    /    +12 gümüş")){ShowSheet(Sheet.None);Interact();}
+                return;
+            }
+            Label(x,y+543,457,job?"Esc    Sonra konuşalım. R ile tekrar gelebilirsin.":"Esc    Hoşça kal. Yeni haberler için yine gel.",muted,16,Face.Prose);
         }
         void ChapterTracker()
         {
@@ -117,86 +149,36 @@ namespace ForgeAndLegacy
             float x=27,y=124;
             Panel(x,y,266,124,ink);
             Panel(x,y,2,124,gold);
-            Label(x+15,y+7,231,$"GÖREV   {s+1:00} / 12                    L   Günlük",gold,15);
-            Label(x+15,y+29,232,chapters[s],linen,21,Face.Book);
+            Label(x+15,y+7,231,"L   Günlük   •   Hikâyem",gold,15);
+            Label(x+15,y+29,232,SeekingGuild && Underground<0 && !Hitched?"Meydanda tanış":chapters[s],linen,21,Face.Book);
             Label(x+15,y+64,236,a,linen,17,Face.Prose);
             Label(x+15,y+88,236,b,muted,17,Face.Prose);
-            for(int i=0;i<12;i++)Panel(x+2+i*22,y+122,20,2,i<=s?gold:hairline);
-        }
-        void Journal(float w,float h)
-        {
-            int s=Chapter;
-            float x=(w-922)/2,y=(h-582)/2;
-            Panel(0,0,w,h,new Color(.012f,.007f,.004f,.68f));
-            Panel(x,y,922,582,charcoal);Panel(x,y,922,2,gold);
-            Label(x+30,y+16,300,"Sönmeyen Köz",gold,36,Face.Menu);
-            Label(x+344,y+34,400,"U S T A N I N   N O T L A R I",muted,14);
-            if(Press(x+776,y+20,116,36,"Kapat   L"))ShowSheet(Sheet.None);
-            Panel(x+30,y+82,862,1,rule);
-            for(int i=0;i<12;i++)
-            {
-                float v=y+97+i*34;
-                if(i==s)Panel(x+26,v,280,33,copperInk);
-                Gem(x+43,v+16,i==s?8:5,i<s?sage:i==s?gold:rule);
-                Label(x+59,v+2,235,$"{i+1:00}     {chapters[i]}",i<=s?linen:muted,17,Face.Prose);
-            }
-            float r=x+342;
-            Panel(x+320,y+99,1,397,hairline);
-            Label(r,y+100,506,chapters[s],linen,30,Face.Book);
-            var (a,b)=Lesson();
-            Label(r,y+157,503,a+"   "+b,gold,19,Face.Prose);
-            string[] tips=s<3?new[]{
-                "WASD ile yürü, Shift ile koş. Fareyle etrafına bak.",
-                "Boşluk zıplatır. Ctrl tuşunu basılı tutarak eğil.",
-                "B ile çanta ve depoya bak. Çantan normalde 12 kg alır.",
-                "R ile Eren’le konuş. İlk demiri yerde bulacaksın."
-            }:s<8?new[]{
-                "Bir demir al (E). Ocakta F ile erit, V ile körükle.",
-                "F ile külçeyi al. H ile ısıt, kızarınca H ile kaldır.",
-                "Örste R, ardından yeşilde beş vuruş. Soğursa H ile ısıt.",
-                "Suda R, bileme taşında R ve son olarak Eren’de R."
-            }:new[]{
-                "Kuzeydeki Demir Madeni’nde hem demir hem bakır var.",
-                "B ile çantayı depoya aktar. Üretim planında uzun kılıcı seç.",
-                "Malzemeleri al. Üret’e her basışında bir aşama biter.",
-                "Depodaki kılıcı rafa koy, Satış rafı sekmesinden sat."
-            };
-            for(int i=0;i<tips.Length;i++)Label(r,y+211+33*i,546,tips[i],linen,18,Face.Prose);
-            if(s>=8)
-            {
-                var missing=Book.Shortages(Ware.LongSword);
-                Label(r,y+361,538,tale.forged?"Uzun kılıç dövüldü.":$"Depoda eksik    /    {missing[(int)Ware.Iron]} demir     {missing[(int)Ware.Copper]} bakır     {Book.BasketCost(missing)} g. tedarik",sage,17);
-                Label(r,y+395,530,"Eren’in ödemesi    +"+tale.payment+" gümüş",gold,18,Face.Book);
-            }
-            if(Press(r,y+452,253,43,s==9 && !Outside && !HasSwordCargo?"Kılıç planına git":"Usta Defteri’ni aç",true))StoryLedger();
-            if(Press(r+266,y+452,281,43,"Mektubu tekrar oku"))ShowSheet(Sheet.Letter);
-            Panel(x+30,y+514,860,1,rule);
-            if(Press(x+30,y+528,276,36,tale.quiet?"Rehberi göster":"Rehberi gizle"))tale.quiet=!tale.quiet;
-            Label(r,y+533,548,"Rehberi gizlesen de ilerlemen kaydedilir.",muted,17);
+            Panel(x,y+122,266,1,rule);
         }
         void Finale(float w,float h)
         {
             Panel(0,0,w,h,new Color(.02f,.01f,.005f,.66f));
             float x=w/2-311,y=h/2-220;
             Paper(x,y,622,440);
-            Label(x,y+45,622,"XII     /     SÖNMEYEN KÖZ",ochre,16,Face.Hud,Center);
+            Label(x,y+45,622,"XII     /     "+GameIdentity.Current.chapterTitle.ToUpper(GameIdentity.Turkish),ochre,16,Face.Prose,Center);
             Label(x,y+84,622,"Ustanın mirası",sepia,47,Face.Menu,Center);
             Label(x+49,y+188,524,"Defterde babanın yazısı burada bitiyor.",sepia,22,Face.Prose,Center);
-            Label(x+49,y+224,524,"İlk boş satıra kendi adını yazıyorsun.",sepia,22,Face.Prose,Center);
+            Label(x+49,y+224,524,"L ile günlüğünü aç. Loncalar sayfasında bir sancak seç.",sepia,22,Face.Prose,Center);
             Label(x+49,y+275,524,"Ocak bir gün daha yanacak.",ochre,32,Face.Hand,Center);
-            if(Press(x+93,y+346,436,46,"Atölyeye dön    /    Enter",true))EndLesson();
+            if(Press(x+93,y+346,436,46,"Serbestçe devam et    /    Enter",true))EndLesson();
         }
         void DrawSheet(float w,float h)
         {
+            if(IsBook(sheet)){Folio(w,h);return;}
             switch(sheet)
             {
                 case Sheet.Letter:Letter(w,h);break;
                 case Sheet.Hunter:Dialogue(w,h);break;
-                case Sheet.Journal:Journal(w,h);break;
                 case Sheet.Epilogue:Finale(w,h);break;
                 case Sheet.Admin:AdminPanel(w,h);break;
-                case Sheet.Relations:SocialPanel(w,h);break;
-                case Sheet.News:NewsPanel(w,h);break;
+                case Sheet.Graph:SocialPanel(w,h);break;
+                case Sheet.Member:MemberPage(w,h);break;
+                case Sheet.Council:CouncilPage(w,h);break;
             }
         }
     }

@@ -12,6 +12,11 @@ public static class CadiaBuild
         const string mask="Packages/com.unity.render-pipelines.core/Editor/Lighting/ProbeVolume/RenderingLayerMask/TraceRenderingLayerMask.urtshader";
         if(!AssetDatabase.LoadAssetAtPath<ComputeShader>(mask) || !AssetDatabase.LoadAssetAtPath<RayTracingShader>(mask))
             AssetDatabase.ImportAsset(mask,ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+        var identity=IdentityChecks.Validate();
+        string file=identity.windowsFile;
+        if(string.IsNullOrWhiteSpace(file) || file.Length>80 || file!=file.Trim() ||
+            file.IndexOfAny(Path.GetInvalidFileNameChars())>=0 || file.Contains(".") || file.Contains("/") || file.Contains("\\"))
+            throw new InvalidDataException("Windows için uzantısız bir dosya adı girin.");
         var dest=System.Environment.GetEnvironmentVariable("CADIA_BUILD");
         if(string.IsNullOrEmpty(dest)) dest=Path.GetFullPath("Builds/Windows");
         Directory.CreateDirectory(dest);
@@ -27,8 +32,13 @@ public static class CadiaBuild
         PlayerSettings.defaultScreenWidth=1280;
         PlayerSettings.defaultScreenHeight=720;
         PlayerSettings.resizableWindow=true;
-        var report=BuildPipeline.BuildPlayer(new[]{"Assets/Scenes/Workshop.unity"},
-            Path.Combine(dest,"ForgeAndLegacy.exe"),BuildTarget.StandaloneWindows64,BuildOptions.None);
+        var preview=System.Environment.GetEnvironmentVariable("CADIA_FIRST_DAY")=="1";
+        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions {
+            scenes=new[]{"Assets/Scenes/Workshop.unity"},
+            locationPathName=Path.Combine(dest,file+".exe"),
+            target=BuildTarget.StandaloneWindows64,
+            extraScriptingDefines=preview?new[]{"CADIA_FIRST_DAY"}:System.Array.Empty<string>()
+        });
         Debug.Log("CADIA BUILD "+report.summary.result+" "+report.summary.totalErrors);
         if(report.summary.result!=BuildResult.Succeeded) throw new System.Exception("Windows build failed");
     }

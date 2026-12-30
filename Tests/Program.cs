@@ -5,6 +5,19 @@ void Check(bool ok, string label)
     if (!ok) throw new Exception(label);
     Console.WriteLine("OK " + label);
 }
+var knownGuilds=0;
+var peopleNames=new System.Collections.Generic.HashSet<string>();
+var insigniaNames=new System.Collections.Generic.HashSet<string>();
+Check(Guilds.People==28 && Guilds.Known(0)==0,"newcomer starts without contacts");
+for(int i=0;i<Guilds.People;i++)
+{
+    int group=Guilds.Of(i);
+    Check(peopleNames.Add(Guilds.Name(i)) && group>=0 && group<Guilds.Count,"named citizen "+i);
+    if(!Guilds.IsHost(i))continue;
+    Check(group==i-Guilds.FirstHost && insigniaNames.Add(Guilds.Get(group).sign),"distinct standard "+group);
+    knownGuilds|=1<<group;
+}
+Check(Guilds.Known(knownGuilds)==Guilds.Count,"all groups have a host");
 var clock = new WorldClock();
 clock.Advance(1.5);
 Check(clock.Minute == 0, "partial minute");
@@ -263,3 +276,7 @@ Check(new OreBag().Capacity==12000 && !new OreBag().Expanded, "admin settings re
 WorldTests.Run(Check);
 SocialTests.Run(Check);
 NewsTests.Run(Check);
+
+GazetteTests.Run(Check);
+
+TownTests.Run(Check);

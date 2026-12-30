@@ -33,10 +33,12 @@ namespace ForgeAndLegacy
         }
         public bool Delivered(long day,int slot)=>marketDay==day && (fulfilled&(1<<slot))!=0;
         public static int Quote(Ware id)=>Catalog.Get(id).Value*5/4;
-        public bool Deliver(Ware id,long day,Wallet purse)
+        public bool Deliver(Ware id,long day,Wallet purse)=>DeliverAt(id,day,purse,Quote(id));
+        public bool DeliverNow(Ware id,WorldClock clock,Wallet purse)=>DeliverAt(id,clock.Day,purse,CityCalendar.Price(clock.Events.Minute,id,true));
+        bool DeliverAt(Ware id,long day,Wallet purse,int price)
         {
             int slot=Demand(id,day);
-            if(slot<0 || day<marketDay || !TransferSale(id,Quote(id),purse))return false;
+            if(slot<0 || day<marketDay || !TransferSale(id,price,purse))return false;
             if(day>marketDay){marketDay=day;fulfilled=0;}
             fulfilled|=1<<slot;
             return true;
@@ -77,6 +79,7 @@ namespace ForgeAndLegacy
             return true;
         }
         public bool Sell(Ware id,Wallet purse)=>TransferSale(id,Catalog.Get(id).Value,purse);
+        public bool SellNow(Ware id,WorldClock clock,Wallet purse)=>TransferSale(id,CityCalendar.Price(clock.Events.Minute,id,false),purse);
         bool TransferSale(Ware id,int price,Wallet purse)
         {
             if(Offered(id)<=0 || Catalog.Get(id).Supplied)return false;

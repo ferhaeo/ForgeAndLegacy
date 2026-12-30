@@ -37,7 +37,7 @@ namespace ForgeAndLegacy
                 float row=y+119+i*42;
                 bool same=source==trustTarget;
                 int value=graph.Value(source,trustTarget);
-                if(Press(x+26,row,178,36,Fellowship.Name(source),source==trustSource,!same,17))trustSource=source;
+                if(Press(x+26,row,178,36,GameIdentity.NameFor(source),source==trustSource,!same,17))trustSource=source;
                 Panel(x+217,row+17,82,3,hairline);
                 Panel(x+257,row+12,1,13,muted);
                 float amount=.4f*value;
@@ -58,7 +58,7 @@ namespace ForgeAndLegacy
                 trustTarget=Party.Ravencroft;
             }
             int score=graph.Value(trustSource,trustTarget);
-            Label(r,y+133,499,Fellowship.Name(trustSource)+"   →   "+Fellowship.Name(trustTarget),linen,26,Face.Book);
+            Label(r,y+133,499,GameIdentity.NameFor(trustSource)+"   →   "+GameIdentity.NameFor(trustTarget),linen,26,Face.Book);
             Label(r+508,y+133,126,Signed(score)+" / 100",TrustColor(score),21,Face.Hud,Right);
             Label(r,y+174,400,agents[(int)trustSource],muted,17,Face.Prose);
             if(admin)
@@ -69,11 +69,12 @@ namespace ForgeAndLegacy
             else Label(r+410,y+174,224,"Ters yönde    "+Signed(graph.Value(trustTarget,trustSource)),muted,16,Face.Hud,Right);
 
             Panel(r,y+216,634,1,rule);
-            Label(r,y+231,277,"KUZEY YOLU    /    "+pass.Trust,gold,17);
+            Label(r,y+231,166,"KUZEY YOLU   "+pass.Trust,gold,16);
+            if(Press(r+166,y+223,113,34,"Neden?",false,true,16)){ExplainPass(Sheet.Relations);return;}
             Label(r+275,y+231,359,pass.Due>0?PhaseNames[(int)pass.Phase]+"    ·    "+DurationOf(pass.Remaining):"Geçiş açık",rust,16,Face.Prose,Right);
             if(graph.Pending)
             {
-                Label(r,y+262,634,"Garnizon geçiş ücretine itiraz ediyor. Bu görüşmede tek söz hakkın var.",linen,17,Face.Prose);
+                Label(r,y+262,634,"İstersen karışma. Bir seçeneğe tıklarsan önce sonucunu görürsün.",linen,17,Face.Prose);
                 if(Press(r,y+300,193,39,"Garnizonu destekle",false,true,16))Choose(Deed.Garrison);
                 Label(r+208,y+307,426,"Draven +10, Ravencroft −10. Ambargo riski sürer.",muted,16,Face.Prose);
                 if(Press(r,y+347,193,39,"Ücreti savun",false,true,16))Choose(Deed.Toll);
@@ -88,14 +89,14 @@ namespace ForgeAndLegacy
                     "Yol açık. Yeni bir anlaşmazlık için koşulların değişmesi gerekiyor.",linen,18,Face.Prose);
                 Label(r,y+313,634,"ATÖLYENİN İTİBARI",gold,15);
                 Label(r,y+347,634,"Günün ilk raf satışı   •   Halk +2"+(graph.SoldToday?"    /    İşlendi":""),graph.SoldToday?sage:linen,17,Face.Prose);
-                Label(r,y+375,634,$"Talep teslimi   •   İlgili taraf +4    /    Bugün {graph.DeliveriesToday} / 3",graph.DeliveriesToday>0?sage:linen,17,Face.Prose);
-                Label(r,y+403,634,"Eren’e ilk hançer   •   Maceracılar +10",linen,17,Face.Prose);
+                Label(r,y+375,634,$"Talep teslimi   •   İlgili taraf +4",graph.DeliveriesToday>0?sage:linen,17,Face.Prose);
+                Label(r,y+403,634,"Eren’e ilk hançer   •   "+GameIdentity.NameFor(Party.Adventurers)+" +10",linen,17,Face.Prose);
             }
             Panel(r,y+453,634,1,rule);
             var list=graph.Changes;
             trustOffset=Mathf.Clamp(trustOffset,0,Mathf.Max(0,list.Count-1));
             int index=list.Count-1-trustOffset;
-            Label(r,y+472,326,"GÜVEN GEÇMİŞİ     /     "+(index+1)+" / "+list.Count,gold,16);
+            Label(r,y+472,326,"GÜVEN GEÇMİŞİ",gold,16);
             if(index<0)
             {
                 Label(r,y+523,630,"Henüz değişiklik yok. İlk satışın halkın güvenini artırır.",muted,18,Face.Prose);
@@ -105,14 +106,14 @@ namespace ForgeAndLegacy
             if(Press(r+410,y+466,106,34,"Önceki",false,index>0,16))trustOffset++;
             if(Press(r+528,y+466,106,34,"Sonraki",false,trustOffset>0,16))trustOffset--;
             var change=list[index];
-            Label(r,y+511,634,Fellowship.Name(change.Source)+"   →   "+Fellowship.Name(change.Target)+
+            Label(r,y+511,634,GameIdentity.NameFor(change.Source)+"   →   "+GameIdentity.NameFor(change.Target)+
                 "       "+Signed(change.Before)+"    →    "+Signed(change.After),TrustColor(change.After-change.Before),20,Face.Book);
             Label(r,y+549,634,change.Reason,linen,18,Face.Prose);
-            Label(r,y+584,634,DateOf(change.Minute)+"    /    Olay #"+change.Id,muted,16);
+            Label(r,y+584,634,DateOf(change.Minute),muted,16);
         }
         void Choose(Deed choice)
         {
-            if(hud.Clock.Events.Relations.Decide(choice))trustOffset=eventOffset=0;
+            ExplainPass(Sheet.Relations,choice);
         }
     }
 }

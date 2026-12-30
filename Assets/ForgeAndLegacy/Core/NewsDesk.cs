@@ -51,9 +51,15 @@ namespace ForgeAndLegacy
         readonly List<Report> reports=new List<Report>();
         readonly Dictionary<int,Report> byId=new Dictionary<int,Report>();
         public IReadOnlyList<Report> Reports {get;}
+        public TownSignals Town {get;}=new TownSignals();
         public int Pending=>mail.Count;
         public int Revision {get;private set;}
-        public string LastHeadline {get;private set;}
+        Report latestReport;
+        Party latestRecipient;
+        int latestChange;
+        public string LastHeadline=>Headline(Fellowship.Name);
+        public string Headline(Func<Party,string> name)=>latestReport==null?null:
+            latestReport.Title+"    •    "+name(latestRecipient)+(latestChange==0?"":latestChange>0?" +"+latestChange:" "+latestChange);
         internal NewsDesk(WorldEvents world)
         {
             this.world=world;
@@ -110,7 +116,8 @@ namespace ForgeAndLegacy
             if(previous<70 && a.Confidence>=70 && a.Evidence!=Evidence.Rumor && a.Change!=0)
                 change=world.Relations.React(a.To,a.Change,r.Title,letter.Cause);
             r.Accept(new Arrival(world.Minute,a.From,a.To,a.Confidence,a.Evidence,change));
-            LastHeadline=r.Title+"    •    "+Fellowship.Name(a.To)+(change==0?"":change>0?" +"+change:" "+change);
+            Town.Receive(r.Kind,r.Id,a);
+            latestReport=r;latestRecipient=a.To;latestChange=change;
             Revision++;
         }
         internal void Observe(WorldEntry e)

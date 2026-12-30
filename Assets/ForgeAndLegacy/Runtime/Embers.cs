@@ -8,20 +8,23 @@ namespace ForgeAndLegacy
         sealed class Legacy
         {
             public bool started, opened, accepted, mined, forged, listed, sold, quiet, readEnding;
-            public int payment;
+            public int payment, introductions, tracking;
+            public TownContacts contacts=new();
+            public long lastIssue;
+            public System.Collections.Generic.List<Memo> notes=new();
         }
         Legacy tale=new Legacy();
-        enum Sheet { None, Letter, Hunter, Journal, Epilogue, Admin, Relations, News }
+        enum Sheet { None, Letter, Hunter, Journal, Epilogue, Admin, Relations, News, City, Member, Council, Press, StoryBook, Dispatches, Graph }
         Sheet sheet;
         bool Blocked => sheet!=Sheet.None || flying;
         bool Story => tale.started;
 #if CADIA_NO_ADMIN
-        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter    U   İlişkiler    T   Dinlen";
+        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter    U   Haneler    T   Dinlen";
 #else
-        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter    U   İlişkiler    F10   Admin";
+        const string ControlsHint="Ctrl   Eğil      Boşluk   Zıpla      B   Defter    U   Haneler    F10   Admin";
 #endif
         static readonly string[] chapters={
-            "Babandan kalanlar","Ustanın defteri","İlk müşteri","Eski stoklar",
+            "Babandan kalanlar","Eren’le tanış","Çantanı kontrol et","Eski stoklar",
             "Ocağı yeniden yak","İlk çekiç darbesi","Çeliğe can ver","İlk kazanç",
             "Dağın derinlikleri","İlk kılıcın","Dükkânı aç","Ustanın mirası"
         };
@@ -29,8 +32,8 @@ namespace ForgeAndLegacy
         {
             get
             {
-                if(!tale.opened)return 1;
-                if(!tale.accepted)return 2;
+                if(!tale.accepted)return 1;
+                if(!tale.opened && tale.payment==0)return 2;
                 if(tale.payment>0)
                 {
                     if(!tale.mined)return 8;
@@ -52,26 +55,31 @@ namespace ForgeAndLegacy
         {
             Begin();
             tale=new Legacy{started=true};
+            RestoreJournal();
+            Remember("Cadia’ya ilk kez geldim. Babamın ocağı soğuk, mektubu hâlâ örsün üstünde.","begin");
             ShowSheet(Sheet.Letter);
         }
         void ShowSheet(Sheet next)
         {
             if(LedgerOpen)OpenLedger(false);
+            if(sheet==Sheet.Member)room.EndTalk(view);
             if(sheet==Sheet.Hunter)
             {
                 ShowPortrait(-1);
                 ShowSmith(false,true);
                 Aim();
             }
+            if(sheet!=next)EnterFolio(next);
             sheet=next;
-            if(sheet==Sheet.Hunter)ShowPortrait(0);
+            if(sheet==Sheet.Hunter){erenTopic=0;ShowPortrait(0);}
             Time.timeScale=next==Sheet.None?1:0;
             Capture(next==Sheet.None && !Isometric);
         }
         void AcceptJob()
         {
+            Remember("Eren’e bir av hançeri yapacağıma söz verdim. İlk demiri atölyenin zemininde bulabilirim.","job");
             tale.accepted=true;
-            tale.opened=true;
+            tale.opened=false;
             ShowSheet(Sheet.None);
             Tell("Eren’in siparişi   /   Bir av hançeri");
         }
@@ -99,14 +107,23 @@ namespace ForgeAndLegacy
             bool journal=Down(KeyCode.L);
             if(sheet!=Sheet.None)
             {
-                if(sheet==Sheet.News)
+                if(IsBook(sheet))
                 {
-                    if(esc || Down(KeyCode.P))ShowSheet(Sheet.None);
+                    if(writing)
+                    {
+                        if(esc)EndWriting(false);
+                        return true;
+                    }
+                    if(esc || (journal && sheet==Sheet.Journal) || (sheet==Sheet.News && Down(KeyCode.P)) ||
+                        (sheet==Sheet.Relations && Down(KeyCode.U)))ShowSheet(Sheet.None);
+                    else if(journal)ShowSheet(Sheet.Journal);
                     else if(Down(KeyCode.U))ShowSheet(Sheet.Relations);
+                    else if(Down(KeyCode.P))OpenNews();
+                    else if(Down(KeyCode.B))StoryLedger();
+                    return true;
                 }
-                else if(sheet==Sheet.Relations)
+                if(sheet==Sheet.Graph)
                 {
-                    if(Down(KeyCode.P)){OpenNews();return true;}
                     if(esc || Down(KeyCode.U))ShowSheet(Sheet.None);
                 }
                 else if(sheet==Sheet.Admin)
@@ -114,7 +131,21 @@ namespace ForgeAndLegacy
                     if(esc || Down(KeyCode.F10))ShowSheet(Sheet.None);
                     else if(Down(KeyCode.F8))ToggleFlight();
                 }
-                else if(sheet==Sheet.Hunter && !tale.accepted && enter)AcceptJob();
+                else if(sheet==Sheet.Council)
+                {
+                    if(esc || Down(KeyCode.U))ShowSheet(councilBack);
+                }
+                else if(sheet==Sheet.Member)
+                {
+                    if(esc)ShowSheet(Sheet.None);
+                    else if(journal)ShowSheet(Sheet.City);
+                }
+                else if(sheet==Sheet.Hunter && enter)
+                {
+                    if(erenTopic>0)erenTopic=0;
+                    else if(Story && !tale.accepted)AcceptJob();
+                    else ShowSheet(Sheet.None);
+                }
                 else if(sheet==Sheet.Epilogue && (enter || esc))EndLesson();
                 else if(esc || enter || (journal && sheet==Sheet.Journal))ShowSheet(Sheet.None);
                 else if(Down(KeyCode.B))StoryLedger();
@@ -144,13 +175,15 @@ namespace ForgeAndLegacy
                 ShowSheet(Sheet.Relations);
                 return true;
             }
-            if(Story && journal){ShowSheet(Sheet.Journal);return true;}
+            if(journal){ShowSheet(Sheet.Journal);return true;}
             return false;
         }
         // The lesson follows real work, including a dropped bar or a cold blade.
         (string,string) Lesson()
         {
             int step=Chapter;
+            if(SeekingGuild && Underground<0 && !Hitched)
+                return Outside?(tale.contacts.follow>0?("Pusulada gösterilen kişiyi bul.","R    "+Guilds.Name(tale.contacts.follow-1)):("Sancağı bul, üyeyle konuş.","R    "+GameIdentity.Current.Group(tale.tracking-1).sign)):("Atölye kapısına git.","R ile çık. Sancağı takip et.");
             if(step==9)
             {
                 if(Time.unscaledTime>=nextNeeds)RefreshNeeds();
@@ -167,14 +200,16 @@ namespace ForgeAndLegacy
                     ("M ile atölyeyi hedefle.","Batı kapısında R ile içeri gir.");
             switch(step)
             {
-                case 1:return ("B ile Usta Defteri’ni aç.","Çanta ve depoyu incele.");
-                case 2:return ("Avcı Eren’e yaklaş.","R ile siparişini dinle.");
+                case 1:return ("Avcı Eren’e yaklaş.","R ile siparişini dinle.");
+                case 2:return ("B ile çantanı kontrol et.","Hançer için bir demir gerek.");
                 case 3:
                     if(Ores.Bag.Capacity-Ores.Bag.Weight<3000)return ("Çantan dolu.","B ile fazlalığı depoya aktar.");
                     if(Outside)return ("Demir damarını hedefle.","Üç sol tıkla cevher çıkar.");
                     if(Book.Count(Ware.IronBar)>0)return ("B   Depo ve çanta","Demir külçesini çantaya al.");
                     if(Book.Count(Ware.Iron)>0)return ("B   Depo ve çanta","Demir cevherini çantaya al.");
-                    return Ores.GroundCount>0?("Yerdeki demire yaklaş.","E ile bir parça al."):
+                    if(Ores.FirstStock(Position,out _,out bool bar))
+                        return (bar?"Yerdeki külçeye yaklaş.":"Yerdeki demire yaklaş.","E ile bir parça al.");
+                    return
                         ("Kapıda R ile vadiye çık.","Kuzeyde demir çıkar.");
                 case 4:
                     if(Journey.stage==Stage.Cold)return ("Demir soğudu. Ocağa dön.","H ile yeniden ısıt.");

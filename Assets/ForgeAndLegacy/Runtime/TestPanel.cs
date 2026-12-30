@@ -207,7 +207,7 @@ namespace ForgeAndLegacy
             var p=Cadia.Places[i];
             if(i==1)p.y-=6;
             bool ok=Go(new Mark(SurfacePoint(p.x,p.y),i==0?180:i==9?-63:0,6));
-            if(ok)headingIndex=i;
+            if(ok){seekPost=false;tale.tracking=0;headingIndex=i;}
             return ok;
         }
         bool AdminMap(Rect rect)
@@ -262,6 +262,8 @@ namespace ForgeAndLegacy
             if(!admin)
             {
                 Icon(Catalog.Get(Ware.Hammer).Icon,x+377,y+110,108);
+                Label(x,y+142,862,"Hedefini bulmak için oyunda L tuşuna bas.",gold,23,Face.Book,Center);
+                Label(x,y+184,862,"Buradaki araçlar yalnızca deneme içindir. Hikâyede ilerlemek için kullanman gerekmez.",linen,18,Face.Prose,Center);
                 Label(x,y+234,862,"Test oturumuna geç",linen,31,Face.Menu,Center);
                 Label(x,y+307,862,"Bu noktadan sonra tüm kayıtlar ayrı bir klasöre yazılır.",linen,20,Face.Prose,Center);
                 Label(x,y+342,862,"Testi bitirdiğinde bu ana geri döneceksin.",muted,20,Face.Prose,Center);
@@ -270,7 +272,7 @@ namespace ForgeAndLegacy
                 return;
             }
             string[] tabs={"Işınlanma","Zaman ve oyuncu","Envanter","Dünya Simülasyonu"};
-            for(int i=0;i<tabs.Length;i++)if(Press(x+30+i*203,y+107,191,44,tabs[i],adminTab==i))adminTab=i;
+            for(int i=0;i<tabs.Length;i++)if(Press(x+30+i*203,y+107,191,44,tabs[i],adminTab==i)){adminTab=i;adminNote="";}
             if(adminTab==0)
             {
                 Label(x+30,y+167,800,"BÖLGELER    /    M haritasında yol görünümüne sağ tıklayarak da ışınlanabilirsin.",gold,16);
@@ -340,7 +342,8 @@ namespace ForgeAndLegacy
                 for(int i=0;i<8;i++)if(Press(x+30+i*101,y+401,94,39,names[i],adminItem==quick[i]))adminItem=quick[i];
             }
             Panel(x+30,y+469,800,1,rule);
-            Label(x+30,y+488,585,adminNote==""?"Testi bitirince önceki oyununa dönersin.":adminNote,gold,17,Face.Prose);
+            string hint=adminTab==3?WorldHint(x+30,y+161):null;
+            Label(x+30,y+488,585,hint??(adminNote!=""?adminNote:"Testi bitirince önceki oyununa dönersin."),gold,17,Face.Prose);
             if(Press(x+632,y+483,199,43,"Testi bitir ve dön"))ExitTools();
         }
     }

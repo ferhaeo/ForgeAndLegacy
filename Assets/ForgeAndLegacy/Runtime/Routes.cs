@@ -56,6 +56,7 @@ namespace ForgeAndLegacy
             float y=place==7?10.18f:room.Height(p.x,p.y);
             // The market destination stands beside the fountain.
             if(place==1)p.y-=6;
+            seekPost=false;tale.tracking=0;
             headingIndex=place;
             if(AtlasOpen) Atlas(false);
             Warp(ClearLanding(Cadia.Point(p.x,y+.12f,p.y)),place==9?-63:place==0?180:place==8?-90:place==7?0:0,place==9?9:place==2||place==3?20:3);
@@ -68,6 +69,7 @@ namespace ForgeAndLegacy
             if(Down(KeyCode.M) && swing<=0) { Atlas(true);return true; }
             if(Down(KeyCode.N))
             {
+                seekPost=false;tale.tracking=0;
                 if(++headingIndex==Cadia.Places.Length)headingIndex=-1;
                 Tell(headingIndex<0?"Yön işareti kapalı":"Hedef    /    "+Cadia.Names[headingIndex]);
             }
@@ -117,7 +119,7 @@ namespace ForgeAndLegacy
             string status=canTravel?"Yolculuk süresi   /   "+Mathf.CeilToInt(Mathf.Ceil(Road(selected)*.31f)*.5f)+" dk":
                 Underground>=0?"Önce galeriden çık":Hitched?"Önce yük arabasını bırak":Range(selected)<15?"Buradasın":"Hızlı yolculuk için önce burayı keşfet";
             Label(r,y+470,325,status,muted,17,Face.Prose);
-            if(Btn(r,y+511,canTravel?147:310,"Hedef seç",true)){headingIndex=selected;Atlas(false);return;}
+            if(Btn(r,y+511,canTravel?147:310,"Hedef seç",true)){seekPost=false;tale.tracking=0;headingIndex=selected;Atlas(false);return;}
             if(canTravel && Btn(r+158,y+511,152,"Yola çık")){Ride(selected);return;}
             if(Btn(r,y+562,310,"Haritayı kapat     /     M"))Atlas(false);
             Label(r,y+606,322,admin && !illustration?"TEST   /   Sağ tıkla ışınlan":"Turkuaz ok   /   Konum       A   /   Araba",muted,15);

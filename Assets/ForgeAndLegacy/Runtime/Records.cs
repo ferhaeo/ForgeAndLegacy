@@ -37,15 +37,22 @@ namespace ForgeAndLegacy
             public double[] returns;
         }
         public bool Testing;
-        const int SaveGeneration=7;
+        const int SaveGeneration=8;
+#if CADIA_FIRST_DAY
+        const string SaveFolder="Cadia-IlkGun";
+        const string BuildCaption="0.7.2     /     İLK GÜN ÖNİZLEMESİ";
+#else
+        const string SaveFolder="Cadia";
+        const string BuildCaption=Cadia.Build;
+#endif
         string Slot(string name,int generation=SaveGeneration)
         {
             if(name!="auto" && name!="quick" && name!="slot1" && name!="slot2" && name!="slot3" && name!="test")
                 throw new ArgumentException();
             return name=="test" ? Path.GetFullPath("Logs/TestRun.json") :
-                Path.Combine(Testing?Path.GetFullPath("Logs"):Application.persistentDataPath,"Cadia",
-                    admin?(generation==7?"Admin072":generation==6?"Admin071":generation==5?"Admin070":"Admin"):
-                    generation==7?"Couriers":generation==6?"Bonds":generation==5?"Chronicles":generation==4?"Foundry":
+                Path.Combine(Testing?Path.GetFullPath("Logs"):Application.persistentDataPath,SaveFolder,
+                    admin?(generation==8?"Admin074":generation==7?"Admin072":generation==6?"Admin071":generation==5?"Admin070":"Admin"):
+                    generation==8?"Townfolk":generation==7?"Couriers":generation==6?"Bonds":generation==5?"Chronicles":generation==4?"Foundry":
                     generation==3?"Trade":generation==2?"Valley":"",name+".json");
         }
         Snapshot SnapshotNow()
@@ -77,7 +84,13 @@ namespace ForgeAndLegacy
                 if(File.Exists(file))
                 {
                     bool valid=TryRead(file,out _);
-                    File.Replace(file+".tmp",file,valid?file+".bak":null);
+                    // A Windows reader can briefly hold the destination after recovery.
+                    for(int retry=0;;retry++)
+                    {
+                        try {File.Replace(file+".tmp",file,valid?file+".bak":null);break;}
+                        catch(IOException) when(retry<2 && File.Exists(file+".tmp") && File.Exists(file))
+                        {System.Threading.Thread.Sleep(15*(retry+1));}
+                    }
                 }
                 else File.Move(file+".tmp",file);
                 nextSummary=0;
@@ -164,7 +177,7 @@ namespace ForgeAndLegacy
             new Furnace().Restore(r.state,r.remaining,r.fine,r.air);
             new WorldClock().Restore(r.elapsed);
             long minute=(long)(r.elapsed/2);
-            if(r.version>=5 && r.world?.schema!=r.version-4)throw new InvalidDataException("Missing relationship journal");
+            if(r.version>=5 && r.world?.schema!=Math.Min(7,r.version)-4)throw new InvalidDataException("Missing relationship journal");
             r.restored=r.version<5 ? new WorldEvents(minute) : WorldEvents.Restore(r.world,minute);
             return r;
         }
@@ -221,8 +234,11 @@ namespace ForgeAndLegacy
         {
             nextNeeds=0;
             tale=r.story??new Legacy();
+            RestoreJournal();
+            if(!SeekingGuild)tale.tracking=0;
+            guideIndex=0;
             Ores.Bag.Expanded=r.expanded;
-            Book=r.ledger; Journey=r.craft; discovered=r.discovered|1; headingIndex=0;
+            Book=r.ledger; Journey=r.craft; discovered=r.discovered|1; headingIndex=SeekingGuild?1:0;
             hits=r.hits; returns=r.returns; energy=r.energy;
             hud.Clock.Restore(r.elapsed,r.restored ?? WorldEvents.Restore(r.world,(long)(r.elapsed/2)));
             pendingRecovery=null;

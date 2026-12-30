@@ -88,6 +88,23 @@ namespace ForgeAndLegacy
                 pieces.Add(art.Ore(new Vector3(i*.53f,.03f,-1.06f-.052f*i*i)));
         }
 
+        public bool FirstStock(Vector3 feet,out Vector3 point,out bool bar)
+        {
+            point=default;
+            bar=false;
+            float closest=float.PositiveInfinity;
+            foreach(var item in pieces)
+            {
+                if(!item.activeSelf)continue;
+                float d=(item.transform.position-feet).sqrMagnitude;
+                if(d>=closest)continue;
+                closest=d;
+                point=item.transform.position;
+                bar=bars.Contains(item);
+            }
+            return closest<float.PositiveInfinity;
+        }
+
         GameObject Nearby(Vector3 feet)
         {
             GameObject best = null;

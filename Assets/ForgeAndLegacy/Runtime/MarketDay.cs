@@ -10,7 +10,10 @@ namespace ForgeAndLegacy
             public Transform root;
             public Transform[] joints;
             public Vector3 a,b;
-            public float start,pace;
+            public float start,pace,length,stride;
+            public Quaternion facing;
+            public Bounds route;
+            public int interval=1;
             public int role;
         }
         readonly List<Citizen> townfolk=new();
@@ -158,7 +161,15 @@ namespace ForgeAndLegacy
                 if(gown)anchor.localScale=U(.858f+.022f*dress,.975f+.009f*dress,.964f);
                 var person=new Citizen{root=anchor,joints=joints,a=anchor.localPosition,b=anchor.localPosition+U(dx,0,dz),
                     start=PickRange(0,90),pace=PickRange(.82f,1.18f),role=i};
+                person.length=(person.b-person.a).magnitude;
+                if(person.length>0)person.facing=Quaternion.LookRotation(person.b-person.a);
+                person.stride=1.475f*anchor.localScale.z;
+                person.route=new Bounds(person.a,Vector3.zero);
+                person.route.Encapsulate(person.b);
+                if(i==0)marketArea=person.route;
+                else marketArea.Encapsulate(person.route);
                 townfolk.Add(person);
+                DressMember(person);
                 foreach(var mesh in anchor.GetComponentsInChildren<SkinnedMeshRenderer>())mesh.updateWhenOffscreen=false;
             }
             // Open paths avoid stall counters, the fountain and the workshop threshold.
@@ -186,32 +197,70 @@ namespace ForgeAndLegacy
             Person(-28.341f,-4.976f,-6,merchant:true);
             Person(-49.46f,4.918f,191,merchant:true);
         }
+        Bounds marketArea;
+        bool sleeping;
+        Vector3 lastEye;
+        bool FarFromMarket(Vector3 eye,float range,out Vector3 local)
+        {
+            local=townfolk[0].root.parent.InverseTransformPoint(eye);
+            return marketArea.SqrDistance(local)>range*range;
+        }
+
+        // Reconstruct position from absolute time so waking, teleporting and skipping
+        // animation frames never accumulate path drift. Used by the compass too.
+        static Vector3 WalkAt(Citizen p,float tick,out float at,out float span,out bool back)
+        {
+            float len=p.length;
+            span=Mathf.Repeat(tick,2*(len+2));
+            back=span>=len+2;
+            at=Mathf.Min(back?span-len-2:span,len);
+            return Vector3.Lerp(p.a,p.b,back?1-at/len:at/len);
+        }
+
         void Shoppers(Vector3 eye)
         {
-            foreach(var person in townfolk)
+            if(townfolk.Count==0 || talkingTo!=null)return;
+            if(Daylight<=.13f || FarFromMarket(eye,100,out var here))
             {
-                var t=person.root;
-                float tick=person.start+Time.time*person.pace;
-                var route=person.b-person.a;
-                float len=route.magnitude;
-                float cycle=0,moving=0;
-                if(len>0)
+                if(!sleeping)
+                    foreach(var p in townfolk)p.root.gameObject.SetActive(false);
+                sleeping=true;
+                return;
+            }
+            float now=Time.time;
+            int frame=Time.frameCount;
+            bool jump=sleeping || (eye-lastEye).sqrMagnitude>9;
+            lastEye=eye;
+            sleeping=false;
+            foreach(var p in townfolk)
+            {
+                if(!jump && (frame+p.role)%p.interval!=0)continue;
+                var t=p.root;
+                if(p.route.SqrDistance(here)>=10000)
                 {
-                    float span=Mathf.Repeat(tick,2*(len+2));
-                    bool back=span>=len+2;
-                    float at=Mathf.Min(back?span-len-2:span,len);
-                    t.localPosition=Vector3.Lerp(person.a,person.b,back?1-at/len:at/len);
-                    float turn=Mathf.SmoothStep(0,180,Mathf.Clamp01((span%(len+2)-len)*.73f));
-                    t.localRotation=Quaternion.LookRotation(back?-route:route)*Quaternion.Euler(0,turn,0);
-                    cycle=at/(1.475f*t.localScale.z);
-                    moving=Mathf.SmoothStep(0,1,Mathf.Min(at,len-at)*2.9f);
+                    if(t.gameObject.activeSelf)t.gameObject.SetActive(false);
+                    p.interval=12;
+                    continue;
                 }
-                float sq=(eye-t.position).sqrMagnitude;
-                bool show=sq<100*100 && Daylight>.13f;
+                float tick=p.start+now*p.pace;
+                float at=0,span=0;
+                bool back=false;
+                var position=p.length>0?WalkAt(p,tick,out at,out span,out back):p.a;
+                float sq=(here-position).sqrMagnitude;
+                p.interval=sq>80*80?12:sq>32*32?4:1;
+                bool show=sq<10000;
                 if(show!=t.gameObject.activeSelf)t.gameObject.SetActive(show);
                 if(!show)continue;
-                if(sq>32*32 && ((Time.frameCount+person.role)&3)!=0)continue;
-                StreetMotion(person,tick,cycle,moving);
+                float cycle=0,moving=0;
+                if(p.length>0)
+                {
+                    t.localPosition=position;
+                    float turn=Mathf.SmoothStep(0,180,Mathf.Clamp01((span%(p.length+2)-p.length)*.73f));
+                    t.localRotation=p.facing*Quaternion.Euler(0,back?180+turn:turn,0);
+                    cycle=at/p.stride;
+                    moving=Mathf.SmoothStep(0,1,Mathf.Min(at,p.length-at)*2.9f);
+                }
+                StreetMotion(p,tick,cycle,moving);
             }
         }
     }

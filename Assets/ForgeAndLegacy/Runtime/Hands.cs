@@ -117,7 +117,7 @@ namespace ForgeAndLegacy
                 playerBones[k+5].localRotation=Quaternion.Euler(bend,0,0);
                 playerBones[k+6].localRotation=Quaternion.Euler(-step-bend,0,0);
             }
-            bool fp=!w.Intro && !w.Isometric;
+            bool fp=!w.Intro && !w.Isometric && !w.Talking;
             var s=w.Journey.stage;
             bool tongs=s==Stage.Tongs, blade=!outside && (s==Stage.Quenched || s==Stage.Finished || (s==Stage.Shaped && swing<=0));
             bool hammer=!outside&&!tongs&&!blade;
@@ -134,7 +134,7 @@ namespace ForgeAndLegacy
             left.gameObject.SetActive(fp && !w.Hitched);
             Held.SetActive(tongs);
             Hammer.SetActive(hammer);
-            Pick.SetActive(outside && !w.Hitched && w.Mine.Life>0);
+            Pick.SetActive(outside && !w.Talking && !w.Hitched && w.Mine.Life>0);
             float sway=Mathf.Sin(w.Stride)*w.Gait;
             float bob=Mathf.Cos(w.Stride*2)*w.Gait;
             float breath=.005f*Mathf.Sin(Time.time*2.18f);

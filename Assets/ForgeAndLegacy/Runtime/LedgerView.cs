@@ -112,9 +112,9 @@ namespace ForgeAndLegacy
         string RowNote(Item item)
         {
             int count=Book.Count(item.Id);
-            if(page==Page.Requests)return Book.Demand(item.Id,hud.Clock.Day)<0?"Teslim edildi":"Teklif   "+Ledger.Quote(item.Id)+" gümüş";
+            if(page==Page.Requests)return Book.Demand(item.Id,hud.Clock.Day)<0?"Teslim edildi":"Teklif   "+MarketPrice(item.Id,true)+" gümüş";
             if(page==Page.Merchant)return item.Value+" gümüş   /   adet";
-            if(page==Page.Shelf)return "Rafta  "+Book.Offered(item.Id)+"     •     "+(Book.Demand(item.Id,hud.Clock.Day)>=0?"Özel teklif":item.Value+" gümüş");
+            if(page==Page.Shelf)return "Rafta  "+Book.Offered(item.Id)+"     •     "+(Book.Demand(item.Id,hud.Clock.Day)>=0?"Özel teklif":MarketPrice(item.Id)+" gümüş");
             if(page==Page.Store)return "Depo  "+count+"     /     Çanta  "+Ores.Bag.Amount(item.Id);
             if(item.Supplied)return "Depo  "+count+"     •     Tüccar";
             if(item.Group==7)return "Depo  "+count+"     /     Çanta  "+Ores.Bag.Amount(item.Id);
@@ -169,7 +169,9 @@ namespace ForgeAndLegacy
             }
             Label(x+196,y+18,258,Catalog.Groups[it.Group].ToUpper(System.Globalization.CultureInfo.GetCultureInfo("tr-TR")),gold,15,Face.Book);
             Label(x+195,y+39,274,it.Name,linen,28,Face.Book);
-            Label(x+196,y+86,278,it.Value+" gümüş    /    "+(it.Supplied?"alış":"satış"),gold,19);
+            int price=MarketPrice(it.Id);
+            string deal=price>it.Value?"   •   +"+(price-it.Value)+" sabah yediye dek":"    /    "+(it.Supplied?"alış":"satış");
+            Label(x+196,y+86,278,price+" gümüş"+deal,gold,19,Face.Prose);
             Label(x+196,y+119,278,"Depo   "+Book.Count(it.Id)+"       Raf   "+Book.Offered(it.Id),muted,17);
             Label(x+196,y+145,278,it.Minutes>0?it.Source+"    •    "+it.Minutes+" dk":it.Source,muted,16);
             Panel(x+18,y+192,430,1,hairline);
@@ -250,7 +252,7 @@ namespace ForgeAndLegacy
                 {
                     if(Press(x+200,y+435,248,45,"Özel teklifi gör",true))Browse(Page.Requests,it.Id);
                 }
-                else if(Press(x+200,y+435,248,45,"1 adet sat    /    "+it.Value+" g.",true,!Outside))SellOffer(it.Id);
+                else if(Press(x+200,y+435,248,45,"1 adet sat    /    "+MarketPrice(it.Id)+" g.",true,!Outside))SellOffer(it.Id);
             }
             else
             {
@@ -263,16 +265,16 @@ namespace ForgeAndLegacy
             int slot=entries.IndexOf(it.Id);
             if((uint)slot>=3)return;
             bool done=Book.Delivered(hud.Clock.Day,slot);
-            Label(x+18,y+197,434,slot==0?"Pazar Kervanı":slot==1?"Şehir Muhafızları":"Kale Levazımcısı",gold,29,Face.Hand);
-            Label(x+18,y+249,430,done?"Teslim edildi":"1 adet   /   "+Ledger.Quote(it.Id)+" gümüş",done?sage:linen,25);
+            Label(x+18,y+197,434,slot==0?"Pazar Kervanı":slot==1?GameIdentity.Current.guard.title:"Kale Levazımcısı",gold,29,Face.Hand);
+            Label(x+18,y+249,430,done?"Teslim edildi":"1 adet   /   "+MarketPrice(it.Id,true)+" gümüş",done?sage:linen,25);
             Label(x+18,y+311,426,done?"Yeni talepler yarın gelecek.":"Talepler yalnız satış rafından karşılanır.",muted,18,Face.Prose);
             Label(x+18,y+345,426,"Teklife %25 prim dâhil. Küsurat hesaba katılmaz.",muted,16,Face.Prose);
             var graph=hud.Clock.Events.Relations;
             Party buyer=Fellowship.Buyer(slot);
-            string standing=Fellowship.Name(buyer)+"   "+Signed(graph.Value(buyer,Party.Smith));
+            string standing=GameIdentity.NameFor(buyer)+"   "+ReputationText(graph.Value(buyer,Party.Smith));
             bool known=graph.Preview(slot);
             Label(x+18,y+387,430,standing+(known?"    •    Yarın   "+Catalog.Get(Ledger.Request(hud.Clock.Day+1,slot)).Name:
-                "    •    Yarınki talep için "+Fellowship.RequiredTrust(slot)+" güven"),known?sage:gold,17,Face.Prose);
+                "    •    Yarınki talep henüz bilinmiyor"),known?sage:gold,17,Face.Prose);
             if(Press(x+18,y+435,162,45,"Planı incele"))Browse(Page.Plan,it.Id);
             if(done || Outside)return;
             if(Book.Offered(it.Id)>0)
@@ -373,8 +375,10 @@ namespace ForgeAndLegacy
             {
                 Icon(Catalog.Get(Chapter<8?Ware.Dagger:Ware.LongSword).Icon,x+713,top+58,134);
                 Label(x+558,top+209,440,Chapter<8?"Babanın notu":"Ustanın notu",gold,36,Face.Hand,Center);
-                string hint1=Chapter<8?"Elindeki cevheri çantanda tut.":"Uzun kılıç için bakır ve demir topla.";
-                string hint2=Chapter<8?"Önce Eren’le konuş, sonra yerdeki demiri al.":"Çantandakileri depoya aktardıktan sonra planı aç.";
+                string hint1=Chapter<8?"Çantandaki yük seninle gelir.":"Uzun kılıç için bakır ve demir topla.";
+                string hint2=Chapter<8?"Depodaki malzeme atölyede kalır.":"Çantandakileri depoya aktardıktan sonra planı aç.";
+                if(page==Page.Store && Chapter<8)
+                    hint2=Chapter==1?"B ile kapat. Eren’e yaklaş ve R ile konuş.":"Depo atölyede kalır. İlk demiri çantanda tut.";
                 Label(x+559,top+291,440,hint1,linen,22,Face.Prose,Center);
                 Label(x+559,top+327,440,hint2,muted,18,Face.Prose,Center);
                 if(Press(x+650,top+384,260,44,Chapter<8?"Günlüğü oku":"Kılıç planını aç",true))
@@ -394,14 +398,17 @@ namespace ForgeAndLegacy
             if(page==Page.Plan && !Outside)hint="Tüccar yalnızca odun, kömür, deri ve kumaş satar. Madenleri kendin çıkar.";
             if(Story && !tale.quiet && page==Page.Store && !Outside)
             {
-                if(Chapter<8)hint="Eren’in hançeri için demiri çantanda tut. Yerdeki cevheri E ile al, ocakta F ile erit.";
+                if(Chapter==1)hint="Önce siparişini öğren. B ile kapat, Eren’e yaklaş ve R ile konuş.";
+                else if(Chapter<8)hint="Eren’in hançeri için demiri çantanda tut. Yerdeki cevheri E ile al, ocakta F ile erit.";
                 else if(Chapter==9)hint="Depoya aktar, sonra Üretim planı sekmesinden uzun kılıcı seç.";
                 else if(Chapter==10)hint="Uzun kılıcı rafa koy ve Satış rafı sekmesini aç.";
             }
             if(page==Page.Merchant && !Outside)hint="Madenler tüccardan satın alınamaz. Cevher kaynaklarını katalogda bulabilirsin.";
             if(page==Page.Requests && !Outside)hint="Günün üç talebi gece yarısında yenilenir. Üretirken süreyi hesaba kat.";
+            var local=CityCalendar.ForIssue(CityCalendar.IssueAt(hud.Clock.Events.Minute));
+            if(local.Extra>0 && (page==Page.Shelf || page==Page.Requests))hint=local.Title+"    •    "+Catalog.Get(local.Product).Name+" satışına sabah yediye kadar "+local.Extra+" gümüş eklenir.";
             Label(x+20,y+626,862,Time.unscaledTime<receiptUntil?receipt:hint,Time.unscaledTime<receiptUntil?gold:muted,16,Face.Prose);
-            Label(x+847,y+626,170,"CADIA    /    0.7.2",gold,15,Face.Hud,Right);
+            Label(x+847,y+626,170,"CADIA    /    "+Cadia.Build,gold,15,Face.Hud,Right);
         }
     }
 }

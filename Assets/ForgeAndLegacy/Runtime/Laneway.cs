@@ -50,6 +50,7 @@ namespace ForgeAndLegacy
             if(smith)
             {
                 ForgeSign(y,b);
+                PostBoard(y,b);
                 // A roadside display beside the door. The threshold is kept clear.
                 float x=2.024f;
                 y.Box(oak,x,.399f,b+.852f,1.46f,.193f,.919f,true);
@@ -70,12 +71,12 @@ namespace ForgeAndLegacy
                 StreetLantern(t,U(1.243f,2.317f,b+1.251f));
                 for(int i=0;i<3;i++)
                 {
-                    float u=-2.71f+i*.297f;
+                    float u=-3.27f+i*.297f;
                     Prop("Axe",t,U(u,.708f,b+.824f),1.38f,U(-17,83,0));
                 }
-                y.Box(oak,-2.41f,.956f,b+.687f,1.051f,.098f,.303f);
+                y.Box(oak,-2.97f,.956f,b+.687f,1.051f,.098f,.303f);
                 for(int i=-1;i<=1;i+=2)
-                    y.Box(joist,-2.41f+i*.49f,.49f,b+.615f,.079f,.973f,.161f);
+                    y.Box(joist,-2.97f+i*.49f,.49f,b+.615f,.079f,.973f,.161f);
                 for(int s=-1;s<=1;s+=2)
                 {
                     float u=s*1.82f;
@@ -95,6 +96,14 @@ namespace ForgeAndLegacy
             y.Beam(ironBand,U(x,3.65f,b+.21f),U(x,3.65f,z+.817f),.08f);
             y.Beam(ironBand,U(x,3.035f,b+.21f),U(x,3.65f,z+.067f),.068f);
             for(int j=-1;j<=1;j+=2)y.Box(ironBand,x,3.389f,z+j*.295f,.034f,.529f,.042f);
+            var artwork=GameIdentity.Current.workshopSign;
+            if(artwork)
+            {
+                var mount=Group("Workshop sign",y.P(x,2.692f,z),y.land);
+                mount.localRotation=y.rot*Quaternion.Euler(0,90,0);
+                UnityEngine.Object.Instantiate(artwork,mount,false);
+                return;
+            }
             var p=y.pos;
             var q=y.rot;
             y.pos=y.P(x,2.692f,z);

@@ -99,8 +99,9 @@ namespace ForgeAndLegacy
                 flare.localScale*=1.51f;
                 wickLights.Add(Glow(U(2.403f*sign,h-.22f,z-.05f),new Color(1,.495f,.185f),3.65f,2f));
             }
-            Glow(U(1.016f,2.36f,-.74f),new Color(.86f,.83f,.81f),4.35f,2.19f);
-            Glow(U(-1.54f,2.72f,-2.775f),new Color(.73f,.835f,1),5.165f,4.2f);
+            float indoor=GameIdentity.Current.ambience.interiorLights;
+            Glow(U(1.016f,2.36f,-.74f),new Color(.86f,.83f,.81f),4.35f,2.19f*indoor);
+            Glow(U(-1.54f,2.72f,-2.775f),new Color(.73f,.835f,1),5.165f,4.2f*indoor);
             TimeOfDay(720,false,false);
         }
         public void TimeOfDay(double seconds,bool outside,bool iso)
@@ -120,29 +121,30 @@ namespace ForgeAndLegacy
             if(dustBox.gameObject.activeSelf!=shafts)dustBox.gameObject.SetActive(shafts);
             sun.transform.rotation=Quaternion.LookRotation(outside ? U(-dir*1.15f,-.52f-1.1f*(1-dir*dir),-.53f) : U(-beamSlope.x,-beamSlope.y,-1),Vector3.up);
             sun.shadowStrength=outside?Mathf.Lerp(.70f,.79f,daylight):1;
-            sun.intensity=outside?Mathf.Lerp(.37f,2.49f,daylight):iso?1.3f:Mathf.Lerp(.59f,5.9f,daylight);
-            sun.color=Color.Lerp(new Color(.46f,.61f,1),Color.Lerp(new Color(1,.93f,.81f),new Color(1,.7f,.395f),orange),daylight);
-            var warm=Color.Lerp(new Color(.255f,.293f,.398f),new Color(.557f,.582f,.66f),daylight);
-            RenderSettings.ambientLight=outside?Color.Lerp(new Color(.235f,.297f,.398f),new Color(.86f,.906f,.98f),daylight):warm;
+            var mood=GameIdentity.Current.ambience;
+            sun.intensity=mood.sunlight*(outside?Mathf.Lerp(.37f,2.49f,daylight):iso?1.3f:Mathf.Lerp(.59f,5.9f,daylight));
+            sun.color=Color.Lerp(mood.sunNight,Color.Lerp(mood.sunDay,mood.sunset,orange),daylight);
+            var warm=Color.Lerp(mood.interiorNight,mood.interiorDay,daylight);
+            RenderSettings.ambientLight=outside?Color.Lerp(mood.exteriorNight,mood.exteriorDay,daylight):warm;
             if(outside)
             {
                 float distance=(eyePoint.position-Cadia.Point(-46,18,0)).magnitude;
-                RenderSettings.fogDensity=Mathf.Lerp(.0083f,.00151f,Mathf.SmoothStep(0,1,(distance-16f)/27f));
+                RenderSettings.fogDensity=mood.fogDensity*Mathf.Lerp(.0083f,.00151f,Mathf.SmoothStep(0,1,(distance-16f)/27f));
             }
-            if(outside)RenderSettings.fogColor=Color.Lerp(new Color(.055f,.086f,.15f),new Color(.59f,.674f,.72f),daylight);
+            if(outside)RenderSettings.fogColor=Color.Lerp(mood.fogNight,mood.fogDay,daylight);
             for(int i=0;i<streetLights.Count;i++)
             {
                 var lamp=streetLights[i];
-                lamp.intensity=Mathf.Lerp(6.8f,1.34f,daylight)*(.96f+.04f*Mathf.Sin(9*t+4*i));
+                lamp.intensity=mood.streetLights*Mathf.Lerp(6.8f,1.34f,daylight)*(.96f+.04f*Mathf.Sin(9*t+4*i));
             }
-            fill.intensity=4.6f+daylight*2.13f;
-            doorlight.intensity=1.65f+daylight*3.5f;
+            fill.intensity=mood.interiorLights*(4.6f+daylight*2.13f);
+            doorlight.intensity=mood.interiorLights*(1.65f+daylight*3.5f);
             for(int i=0;i<candleCount;i++)
-                candles[i].intensity=.46f+.06f*Mathf.Sin(t*18+i)+.14f*Mathf.Sin(t*7.5f+i*4);
+                candles[i].intensity=mood.interiorLights*(.46f+.06f*Mathf.Sin(t*18+i)+.14f*Mathf.Sin(t*7.5f+i*4));
             for(int i=0;i<lanterns.Count;i++)
             {
                 lanterns[i].localRotation=Quaternion.Euler(.94f*Mathf.Cos(t*1.25f+i),0,1.95f*Mathf.Sin(t*1.51f+i*4));
-                wickLights[i].intensity=(2.65f-.83f*daylight)*(.97f+.038f*Mathf.Sin(t*10.43f+i)+.082f*Mathf.Sin(t*6.54f));
+                wickLights[i].intensity=mood.interiorLights*(2.65f-.83f*daylight)*(.97f+.038f*Mathf.Sin(t*10.43f+i)+.082f*Mathf.Sin(t*6.54f));
             }
         }
         // Group the fixed components by finish. Moving parts stay independent.

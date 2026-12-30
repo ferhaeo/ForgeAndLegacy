@@ -28,6 +28,7 @@ namespace ForgeAndLegacy
 
         void Awake()
         {
+            roster=LoadTown();
             view = Camera.main;
             room = new WorkshopArt(transform);
             room.Build();
@@ -121,7 +122,7 @@ namespace ForgeAndLegacy
             Aim();
         }
 
-        void LateUpdate() { if(InTour){PanoramaAt(tourTime);return;} room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric); if(Underground>=0)room.UndergroundLight();else if(Outside)room.ValleyFrame(view);room.Flicker(Time.time); UpdateTools(); }
+        void LateUpdate() { if(InTour){PanoramaAt(tourTime);return;} room.DisplayPost(hud.Clock.Events);room.TimeOfDay(hud.Clock.Elapsed,Outside,Isometric); if(Underground>=0)room.UndergroundLight();else if(Outside)room.ValleyFrame(view);room.Flicker(Time.time); UpdateTools(); }
         int lastAction = -5;
         public void HandleOreKey(KeyCode key)
         {

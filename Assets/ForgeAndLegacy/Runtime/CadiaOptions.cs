@@ -26,7 +26,7 @@ namespace ForgeAndLegacy
             "İleri","Geri","Sola git","Sağa git","Koş","Eğil","Zıpla / örste vur","Etkileşim",
             "Vur / kaz","Fareyi yakala","Aleti incele","Dinlen","Cevher al","Cevher bırak","Ocağı kullan","Külçe bırak",
             "Isıt / maşa","Körük","İptal et","Kazmayı değiştir","Yük arabası","Yönetim görünümü","Usta Defteri","Harita",
-            "Sonraki hedef","Hikâye günlüğü","İlişki Defteri","Haberler","Menü","Arayüzü gizle","Hızlı kayıt","Hızlı yükle",
+            "Sonraki hedef","Günlük ve hikâye","Soylu haneler","Kronikler","Menü","Arayüzü gizle","Hızlı kayıt","Hızlı yükle",
             "Admin paneli","Uçuş","Karakterler","Onay / hikâye","Önceki portre","Sonraki portre"
         };
         public static readonly int[] Caps={-1,30,45,60,75,90,120,144,165,240};

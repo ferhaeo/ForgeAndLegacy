@@ -92,13 +92,14 @@ namespace ForgeAndLegacy
                 if(Story && tale.payment==0)
                 {
                     tale.payment=amount;
+                    Remember("Eren’e av hançerini verdim. İlk işimden "+amount+" gümüş kazandım.","dagger");
                     if(!tale.quiet)
                     {
                         headingIndex=3;
                         ShowSheet(Sheet.Hunter);
                     }
                 }
-                Sound("Ring");Tell("Avcı  •  İşte ödemen!   +"+amount+" gümüş"+(bond?"   •   Maceracılar +10":""));
+                Sound("Ring");Tell("Avcı  •  İşte ödemen!   +"+amount+" gümüş"+(bond?"   •   Eren sana güveniyor":""));
                 if(!Testing) Save("auto");
                 return true;
             }
@@ -146,6 +147,7 @@ namespace ForgeAndLegacy
             {
                 if(Story)
                 {
+                    if(!tale.mined)Remember("İlk cevherimi kendi kazmamla çıkardım.","mine");
                     tale.mined=true;
                     if(!tale.quiet && Chapter==9)
                     {
@@ -222,7 +224,7 @@ namespace ForgeAndLegacy
                     if(Down(KeyCode.X))Ores.Cancel();
                     else if(Down(KeyCode.V) && Ores.Forge.Pump()){BreathSound();room.Blow();}
                 }
-                if(Down(KeyCode.R)){Interact();if(Blocked)return true;}
+                if(Down(KeyCode.R)){UseAction();if(Blocked)return true;}
                 if(Down(KeyCode.H) && !HeatIron()) Tell("Ocakta boş kalıp ve külçe gerekiyor");
                 bool space=Down(KeyCode.Space);
                 bool striking=Anvil && Journey.stage==Stage.Anvil;
@@ -245,9 +247,10 @@ namespace ForgeAndLegacy
                 if(Underground>=0)return Position.z<=3.25f?"R   Çıkış     •     B   Sandık":Cadia.Names[Gallery.Waypoint(Underground)]+"    /    Galeri";
                 if(Entrance()>=0)return "R   Galeriye gir     •     B   Sandık";
                 if(Door) return "R   Atölyeye gir     •     Doğuda pazar";
+                if(townTarget>=0)return "R    "+Guilds.Name(townTarget)+" ile konuş";
                 return District();
             }
-            if(Buyer && Story && !tale.accepted)return "R   Eren ile konuş";
+            if((Buyer && Story && !tale.accepted) || CanAskEren)return "R   Eren ile konuş";
             if(Buyer && c.stage==Stage.Finished) return $"R   {Grade} hançeri sat   •   {c.Price} gümüş";
             if(Buyer && Ores.Bag.Copper>0) return "R   Bakır sat   •   12 gümüş";
             if(c.stage==Stage.Heating) return c.heat>=1 ? "H   Ocaktan maşayla al" : $"Isınıyor   {c.heat:P0}";

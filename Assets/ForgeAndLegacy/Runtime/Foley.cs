@@ -17,16 +17,17 @@ namespace ForgeAndLegacy
             effect.playOnAwake=false;
             footAudio=gameObject.AddComponent<AudioSource>();
             footAudio.playOnAwake=false;
-            AudioSource Loop(string id,float level)
+            var mix=GameIdentity.Current;
+            AudioSource Loop(string id,float level,GameIdentity.SoundLayer layer=null)
             {
                 var a=gameObject.AddComponent<AudioSource>();
-                a.clip=Resources.Load<AudioClip>("Cadia/"+id);
-                a.volume=level;a.loop=true;a.Play();return a;
+                a.clip=layer!=null && layer.clip?layer.clip:Resources.Load<AudioClip>("Cadia/"+id);
+                a.volume=level*(layer?.gain??1);a.loop=true;a.Play();return a;
             }
-            hearthLoop=Loop("Hearth",.15f);
-            outdoorLoop=Loop("Wind",0);
-            birds=Loop("Swallows",0);
-            waterLoop=Loop("Brook",0);
+            hearthLoop=Loop("Hearth",.15f,mix.fire);
+            outdoorLoop=Loop("Wind",0,mix.wind);
+            birds=Loop("Swallows",0,mix.birds);
+            waterLoop=Loop("Brook",0,mix.brook);
             score=Loop("Ballad",.18f);
         }
         void Sound(string id,float volume=.55f)
@@ -45,11 +46,12 @@ namespace ForgeAndLegacy
         float brookLevel, songLevel=.18f;
         void Mix(CadiaOptions o)
         {
+            var mix=GameIdentity.Current;
             float ambient=o.environment*.01f;
-            hearthLoop.volume=ambient*(Outside?0:Mathf.Clamp(.41f-Vector3.Distance(Position,new Vector3(0,0,2.4f))*.054f,.05f,.37f));
-            outdoorLoop.volume=ambient*(Underground>=0?.032f:Outside?.2f:.024f);
-            waterLoop.volume=ambient*brookLevel;
-            birds.volume=ambient*(Underground>=0?0:room.Daylight*(Outside?.13f:.039f));
+            hearthLoop.volume=ambient*mix.fire.gain*(Outside?0:Mathf.Clamp(.41f-Vector3.Distance(Position,new Vector3(0,0,2.4f))*.054f,.05f,.37f));
+            outdoorLoop.volume=ambient*mix.wind.gain*(Underground>=0?.032f:Outside?.2f:.024f);
+            waterLoop.volume=ambient*mix.brook.gain*brookLevel;
+            birds.volume=ambient*mix.birds.gain*(Underground>=0?0:room.Daylight*(Outside?.13f:.039f));
             score.volume=songLevel*o.music*.01f;
         }
         public void Effects(float dt)

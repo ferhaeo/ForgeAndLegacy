@@ -101,6 +101,16 @@ namespace ForgeAndLegacy
                 }
             }
         }
-        public void Dispose() { DisposeLand(); foreach(var avatar in avatars) Object.Destroy(avatar); if(grading) Object.Destroy(grading); foreach(var mesh in generated) Object.Destroy(mesh); foreach(var mat in paints.Values) Object.Destroy(mat); }
+        public void Dispose()
+        {
+            DisposeLand();
+            // Imported textures belong to the theme and can be reused by the next scene.
+            for(int i=0;i<insignia.Length;i++)
+                if(generatedInsignia[i] && insignia[i])Object.Destroy(insignia[i]);
+            foreach(var avatar in avatars)Object.Destroy(avatar);
+            if(grading)Object.Destroy(grading);
+            foreach(var mesh in generated)Object.Destroy(mesh);
+            foreach(var mat in paints.Values)Object.Destroy(mat);
+        }
     }
 }

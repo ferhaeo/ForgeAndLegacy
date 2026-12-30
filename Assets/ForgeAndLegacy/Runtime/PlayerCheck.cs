@@ -38,6 +38,10 @@ namespace ForgeAndLegacy
             Testing=true;
             Application.runInBackground=true;
             string output=Path.GetDirectoryName(Application.consoleLogPath);
+            if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-introCheck"))
+            {
+                yield return CheckIntro(output);yield break;
+            }
             if(System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-worldCheck"))
             {
                 yield return CheckWorld(output);yield break;

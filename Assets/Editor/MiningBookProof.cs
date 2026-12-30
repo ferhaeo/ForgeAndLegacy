@@ -44,7 +44,8 @@ static class MiningBookProof
                     float scale=Mathf.Min(height/720f,width/1100f);
                     float k=scale/EditorGUIUtility.pixelsPerPoint;
                     GUI.matrix=Matrix4x4.Scale(new Vector3(k,k,1));
-                    GUI.BeginGroup(new Rect(-mouse.x,-mouse.y,width/scale,height/scale));
+                    float clip=extraPanel?.Name=="Folio"?Mathf.Min(width/scale/1672f,height/scale/1009f):1f;
+                    GUI.BeginGroup(new Rect(-mouse.x/clip,-mouse.y/clip,width/scale/clip,height/scale/clip));
                     if(worldPanel)(extraPanel??(social?socialPanel:adminPanel)).Invoke(w,new object[]{width/scale,height/scale});
                     else w.LedgerView(width/scale,height/scale);
                     GUI.EndGroup();
@@ -108,6 +109,15 @@ static class MiningBookProof
                 "set waypoint");
             w.OpenLedger(false);
 #if !CADIA_NO_ADMIN
+            const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
+            object Field(string name)=>typeof(Workshop).GetField(name,hidden).GetValue(w);
+            object Act(string name,params object[] values)=>typeof(Workshop).GetMethod(name,hidden).Invoke(w,values);
+            void PageView(string method)=>extraPanel=typeof(Workshop).GetMethod(method,hidden);
+            void ClosePage()
+            {
+                extraPanel=null;
+                Act("ShowSheet",Enum.Parse(Field("sheet").GetType(),"None"));
+            }
             var clock=w.GetComponent<PrototypeHud>().Clock;
             clock.Restore(720);
             worldPanel=true;
@@ -115,6 +125,13 @@ static class MiningBookProof
             Click(935,208);
             Verify((int)typeof(Workshop).GetField("adminTab",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w)==3,"world simulation tab");
             Snap("WorldTalks",Page.Store,Ware.Iron);
+            Click(550,249);
+            Verify(Field("sheet").ToString()=="Council","open pass explanation");
+            PageView("CouncilPage");
+            Snap("AdminHelp",Page.Store,Ware.Iron);
+            Click(338,560);
+            Verify(Field("sheet").ToString()=="Admin" && clock.Events.Relations.Pending,"return without simulation");
+            extraPanel=null;
             Click(326,443);
             Verify(clock.Events.Pass.Trust==-60 && !clock.Events.Pass.Blocked,"mediate");
             Click(518,443);
@@ -146,22 +163,31 @@ static class MiningBookProof
             Verify(clock.Events.Relations.Pending,"no mediation without delivery");
             clock.Events.Relations.RecordHunter();
             Click(560,449);
+            Verify(clock.Events.Relations.Pending && Field("sheet").ToString()=="Council","preview before committing");
+            PageView("CouncilPage");
+            Snap("Council",Page.Store,Ware.Iron);
+            Click(339,560);
+            Verify(clock.Events.Relations.Pending && Field("sheet").ToString()=="Relations","back preserves decision");
+            extraPanel=null;
+            Click(560,449);
+            PageView("CouncilPage");
+            Click(905,563);
+            ClosePage();
             Verify(clock.Events.Pass.Trust==-60 && !clock.Events.Relations.Pending,"normal mediation");
             Snap("SocialAccord",Page.Store,Ware.Iron,1920,1080);
             Click(944,516);
             Verify((int)typeof(Workshop).GetField("trustOffset",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w)==1,"older trust change");
             clock.Restore(720);
             Click(565,356);
+            PageView("CouncilPage");
+            Click(905,563);
+            ClosePage();
             Verify(clock.Events.Relations.Preview(2) && !clock.Events.Relations.Pending,"garrison unlocks early castle order");
             social=worldPanel=false;
             w.OpenLedger(true);
             Snap("Forecast",Page.Requests,Ledger.Request(clock.Day,2));
             w.OpenLedger(false);
             clock.Restore(720);
-            const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
-            object Field(string name)=>typeof(Workshop).GetField(name,hidden).GetValue(w);
-            object Act(string name,params object[] values)=>typeof(Workshop).GetMethod(name,hidden).Invoke(w,values);
-            void PageView(string method)=>extraPanel=typeof(Workshop).GetMethod(method,hidden);
             worldPanel=true;
             PageView("Title");
             w.AimForPreview();
@@ -210,11 +236,17 @@ static class MiningBookProof
             Click(744,628);
             Verify(Field("draft")==null && Time.timeScale==0,"return to paused game");
             Act("SetMenu",false);
-            PageView("NewsPanel");
+            void Turn(float x,float y)=>Click(43.45f+x*720f/1009,y*720f/1009);
+            void Read(string sheet)
+            {
+                Act("ShowSheet",Enum.Parse(Field("sheet").GetType(),sheet));
+                PageView("Folio");
+            }
+            Read("Dispatches");
             Snap("NoNews072",Page.Store,Ware.Iron);
             clock.Events.Relations.RecordDelivery(0);
             Snap("Order072",Page.Store,Ware.Iron);
-            Click(555,599);
+            Turn(970,763);
             Verify(clock.Events.News.Reports[0].Decision>0,"send original receipt");
             clock.Advance(240);
             Verify(clock.Events.Relations.Value(Party.Aldren,Party.Smith)==12,"arrival affects correct house");
@@ -222,16 +254,193 @@ static class MiningBookProof
             clock.Restore(720);
             clock.Advance(2*2880+240);
             Snap("Rumor072",Page.Store,Ware.Iron);
-            Click(600,598);
+            Turn(970,763);
             clock.Advance(180);
             Verify(clock.Events.News.Reports[0].Corrected,"resolve unverified rumor");
             Snap("Cleared072",Page.Store,Ware.Iron);
             clock.Restore(720);
             clock.Events.Relations.RecordDelivery(2);
-            Click(993,596);
+            Turn(1230,763);
             Verify(clock.Events.News.Reports.Count==2 && clock.Events.News.Reports[1].Kind==NewsKind.Secret,"covert copy via news panel");
             Snap("Secret072",Page.Store,Ware.Iron);
             clock.Restore(720);
+            Act("StartTale");
+            PageView("Letter");
+            Snap("Arrival",Page.Store,Ware.Iron);
+            Click(830,572);
+            Verify(Field("sheet").ToString()=="None","read father's letter");
+            w.Warp(w.BuyerPosition+Vector3.left*1.1f,90,0);
+            Verify((bool)Act("UseAction") && Field("sheet").ToString()=="Hunter","speak with Eren");
+            PageView("Dialogue");
+            Snap("Eren",Page.Store,Ware.Iron);
+            Click(233,462);
+            Verify((int)Field("erenTopic")==1,"kingdom background");
+            Snap("Kingdom",Page.Store,Ware.Iron);
+            Click(238,418);
+            Click(230,515);
+            Verify((int)Field("erenTopic")==2,"current road dispatch");
+            Snap("Dispatch",Page.Store,Ware.Iron);
+            Click(236,418);
+            Click(217,410);
+            Verify((int)typeof(Workshop).GetProperty("Chapter",hidden).GetValue(w)==2,"bag after first job");
+            Act("OpenCity");
+            PageView("Folio");
+            Snap("Guide",Page.Store,Ware.Iron);
+            Turn(464,436);
+            Verify((int)Field("guideIndex")==1,"recognise miner banner");
+            Turn(973,766);
+            Verify((bool)typeof(Workshop).GetProperty("SeekingGuild",hidden).GetValue(w),"follow standard");
+            Act("OpenCity");
+            Verify((int)Field("guideIndex")==1,"return to tracked standard");
+            ClosePage();
+            var town=(WorkshopArt)Field("room");
+            var inside=w.Position;
+            void OutsideTalk(int id,Vector3 dir)
+            {
+                w.Warp(town.MemberPoint(id)+dir*2.1f+Vector3.up*.04f,Quaternion.LookRotation(-dir).eulerAngles.y,5);
+                town.TimeOfDay(1440,true,false);
+                w.PrepareValleyShot();
+                Act("MeetMember",id);
+                Act("UpdateTools");
+                PageView("MemberPage");
+            }
+            void BackInside()
+            {
+                w.Warp(inside,0,12);
+                town.TimeOfDay(clock.Elapsed,false,false);
+                Act("UpdateTools");
+            }
+            OutsideTalk(Guilds.FirstHost,Vector3.right);
+            Verify((bool)typeof(Workshop).GetProperty("SeekingGuild",hidden).GetValue(w),"other introductions keep target");
+            PageView("MemberPage");
+            Snap("Rauf",Page.Store,Ware.Iron);
+            Click(814,454);
+            Verify(Field("question").ToString()=="History","ask Rauf about history");
+            Click(1080,454);
+            Verify(Field("question").ToString()=="Plan","ask Rauf about hopes");
+            Click(814,504);
+            Verify(Field("question").ToString()=="Friend" && (int)Field("referral")==9,"Rauf introduces Kaya");
+            Snap("RaufBag",Page.Store,Ware.Iron);
+            Click(802,392);
+            Verify((int)Field("referral")!=9,"continue to another acquaintance");
+            Click(1080,504);
+            Verify(Field("question").ToString()=="Guild","guild advice is still accessible");
+            Snap("RaufLonca",Page.Store,Ware.Iron);
+            Click(831,626);
+            Verify(Field("sheet").ToString()=="City","view learned guild");
+            BackInside();
+            PageView("Folio");
+            Snap("Known",Page.Store,Ware.Iron);
+            Read("Relations");
+            Snap("Haneler",Page.Store,Ware.Iron);
+            Read("StoryBook");
+            Snap("Hikaye",Page.Store,Ware.Iron);
+            Read("Press");
+            Snap("IlkIlan",Page.Store,Ware.Iron);
+            clock.Advance(120);
+            ClosePage();
+            Act("ReadPost");
+            PageView("Folio");
+            Snap("Sabah",Page.Store,Ware.Iron);
+            Turn(165,832);
+            Verify(Field("sheet").ToString()=="Journal","copy lead into private journal");
+            Snap("Gunluk",Page.Store,Ware.Iron,1920,1080);
+            var position=(int)Field("leaf");
+            Verify(position==Math.Max(0,((System.Collections.IList)Field("lines")).Count-3),"latest page contains both newspaper notes");
+            Turn(372,764);
+            Verify((int)Field("leaf")<position,"turn back in diary");
+            Turn(692,764);
+            Verify((int)Field("leaf")==position,"turn forward in diary");
+            var notes=(System.Collections.IList)Field("lines");
+            int copied=notes.Count;
+            Turn(173,973);
+            Turn(165,832);
+            Verify(Field("sheet").ToString()=="Journal" && copied==notes.Count,"read clipping without duplicate notes");
+            Turn(1240,764);
+            Verify((bool)Field("writing"),"activate quill");
+            typeof(Workshop).GetField("draftNote",hidden).SetValue(w,"İlk notum. Şehirde bir anlaşmazlık var.");
+            Turn(1235,765);
+            Verify(!(bool)Field("writing") && Field("draftNote").ToString().StartsWith("İlk"),"save Turkish handwriting");
+            Turn(1281,974);
+            Verify(Field("sheet").ToString()=="News","open chronicles tab");
+            Snap("Kronikler",Page.Store,Ware.Iron);
+            Turn(980,478);
+            Verify((Deed)Field("offer")==Deed.Garrison && clock.Events.Relations.Pending,"preview before committing");
+            Snap("Karar",Page.Store,Ware.Iron);
+            Turn(971,758);
+            Verify((Deed)Field("offer")==Deed.None && clock.Events.Relations.Pending,"cancel without decision");
+            Turn(980,548);
+            Turn(1214,764);
+            Verify(!clock.Events.Relations.Pending && !clock.Events.Pass.Blocked,"seal on agreed toll");
+            Read("Press");
+            Verify(((Gazette)Field("edition")).Head.Contains("kavgası"),"issued news survives a sealed decision");
+            clock.Advance(2880);
+            ClosePage();
+            Act("ReadPost");
+            PageView("Folio");
+            Verify(((Gazette)Field("edition")).Head.Contains("kabul etti"),"next issue contains the decision");
+            Snap("ErtesiSabah",Page.Store,Ware.Iron);
+            clock.Restore(720);
+            clock.Advance(5880);
+            ClosePage();
+            Act("ReadPost");
+            PageView("Folio");
+            Snap("Arbede",Page.Store,Ware.Iron);
+            var unattended=(Gazette)Field("edition");
+            Verify(unattended.Day==3 && unattended.Local.Extra==6 && clock.Events.Pass.Blocked,"unattended city, simultaneous events");
+            ClosePage();
+            OutsideTalk(10,Vector3.left);
+            Click(815,554);
+            Verify(Field("question").ToString()=="Bridge" && (string)Field("answer")==Workshop.LoadTown()[10].lines[2],"Cem hears the public rumor");
+            Click(1088,554);
+            Verify(Field("question").ToString()=="Quay","independent dockside news");
+            Snap("Cem",Page.Store,Ware.Iron);
+            Click(967,391);
+            Verify(Field("question").ToString()=="Local" && ((string)Field("answer")).Contains("6 gümüş"),"Cem quotes the live supplement");
+            ClosePage();
+            OutsideTalk(25,Vector3.forward);
+            Click(815,554);
+            Verify(((string)Field("caption")).Contains("tanık"),"Narin gives a first-hand account");
+            Snap("Narin",Page.Store,Ware.Iron);
+            ClosePage();
+            var raufSpot=town.MemberPoint(8);
+            var walkingSpot=town.MemberPoint(0);
+            town.TimeOfDay(1440,true,false);
+            w.Warp(raufSpot+Vector3.forward*210f,0,0);
+            w.PrepareValleyShot();
+            Verify(!town.MemberPresent(8) && town.Meetable(raufSpot,Vector3.forward)==-1,
+                "remote market sleeps and cannot be addressed");
+            Verify((walkingSpot-town.MemberPoint(0)).sqrMagnitude<.001f,"distant route remains addressable at the same tick");
+            w.Warp(raufSpot+Vector3.right*2f,270,5);
+            w.PrepareValleyShot();
+            Verify(town.MemberPresent(8),"market wakes on the first frame after a warp");
+            // Try real, unobstructed player-height interaction rays, including non-hosts.
+            for(int id=0;id<town.MemberCount;id++)
+            {
+                var target=town.MemberPoint(id);
+                bool found=false;
+                for(int i=0;i<16 && !found;i++)
+                {
+                    var feet=target+Quaternion.Euler(0,i*22.5f,0)*Vector3.forward*1.55f;
+                    var eye=feet+Vector3.up*1.65f;
+                    if(Physics.CheckCapsule(feet+Vector3.up*.42f,feet+Vector3.up*1.44f,.31f,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))continue;
+                    found=town.Meetable(eye,(target+Vector3.up*1.37f-eye).normalized)==id;
+                }
+                Verify(found,"clear talking position for "+Guilds.Name(id));
+            }
+            BackInside();
+            clock.Restore(720);
+            Act("MeetMember",Guilds.FirstHost+1);
+            Verify(!(bool)typeof(Workshop).GetProperty("SeekingGuild",hidden).GetValue(w),"meet target clears tracking");
+            ClosePage();
+            w.Ores.Bag.Restore(0,0,0,false);
+            w.Ores.Bag.Pack(new Parcel(Ware.Copper,2010));
+            Verify((bool)Act("UseAction") && Field("sheet").ToString()=="Hunter" && w.Ores.Bag.Copper==1,"talk without selling copper");
+            PageView("Dialogue");
+            long beforeCopper=money.Balance;
+            Click(253,621);
+            Verify(w.Ores.Bag.Copper==0 && money.Balance==beforeCopper+12,"explicit copper sale");
+            ClosePage();
 #endif
         }
         finally {cam.targetTexture=null;RenderTexture.active=old;Event.current=ev;}

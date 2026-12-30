@@ -40,6 +40,7 @@ namespace ForgeAndLegacy
                 int place=Gallery.Waypoint(i);
                 if(Press(x+15,y+323+46*i,201,39,Cadia.Names[place],headingIndex==place))
                 {
+                    seekPost=false;tale.tracking=0;
                     headingIndex=place;
                     Report("Hedef   /   "+Cadia.Names[place]+"    •    Vadide M ile haritayı aç.");
                 }

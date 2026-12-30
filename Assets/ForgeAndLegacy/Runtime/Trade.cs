@@ -96,6 +96,7 @@ namespace ForgeAndLegacy
                 $"{amount} × {Catalog.Get(id).Name} depoya eklendi    /    {Catalog.Get(id).Minutes} dk geçti.");
             float seconds=Catalog.Get(id).Minutes*2;
             hud.Clock.Advance(seconds);
+            if(amount>0)Remember("Tezgâhtan "+amount+" adet "+Catalog.Get(id).Name+" çıktı.");
             Journey.Tick(seconds);Ores.Tick(seconds);
             RefreshVeins();
             Sound("Strike",.26f);
@@ -126,23 +127,24 @@ namespace ForgeAndLegacy
             Report(Catalog.Get(id).Name+(list?" satış rafına kondu.":" depoya geri alındı."));
             RefreshBook();
         }
+        int MarketPrice(Ware id,bool contract=false)=>CityCalendar.Price(hud.Clock.Events.Minute,id,contract);
         bool DeliverOffer(Ware id)
         {
             int slot=Book.Demand(id,hud.Clock.Day);
-            if(Outside || slot<0 || !Book.Deliver(id,hud.Clock.Day,hud.Purse))return false;
+            if(Outside || slot<0 || !Book.DeliverNow(id,hud.Clock,hud.Purse))return false;
             StorySale(id);
-            int previous=hud.Clock.Events.Relations.Value(Fellowship.Buyer(slot),Party.Smith);
             bool bond=hud.Clock.Events.Relations.RecordDelivery(slot);
-            Report(Catalog.Get(id).Name+" teslim edildi.    /    +"+Ledger.Quote(id)+" gümüş"+(bond?"    •    "+Fellowship.Name(Fellowship.Buyer(slot))+" "+Signed(hud.Clock.Events.Relations.Value(Fellowship.Buyer(slot),Party.Smith)-previous):""));
+            Remember(GameIdentity.NameFor(Fellowship.Buyer(slot))+" için "+Catalog.Get(id).Name+" teslim ettim. "+MarketPrice(id,true)+" gümüş aldım.");
+            Report(Catalog.Get(id).Name+" teslim edildi.    /    +"+MarketPrice(id,true)+" gümüş"+(bond?"    •    Alıcının güvenini kazandın":""));
             return true;
         }
         void SellOffer(Ware id)
         {
-            if(Outside || !Book.Sell(id,hud.Purse))return;
+            if(Outside || !Book.SellNow(id,hud.Clock,hud.Purse))return;
             StorySale(id);
-            int previous=hud.Clock.Events.Relations.Value(Party.People,Party.Smith);
+            Remember("Raftan bir ürün sattım. "+Catalog.Get(id).Name+" için "+MarketPrice(id)+" gümüş aldım.");
             bool bond=hud.Clock.Events.Relations.RecordSale();
-            Report($"{Catalog.Get(id).Name} satıldı    /    +{Catalog.Get(id).Value} gümüş"+(bond?"    •    Halk "+Signed(hud.Clock.Events.Relations.Value(Party.People,Party.Smith)-previous):""));
+            Report($"{Catalog.Get(id).Name} satıldı    /    +{MarketPrice(id)} gümüş"+(bond?"    •    Halkın güveni arttı":""));
             RefreshBook();
         }
     }

@@ -257,7 +257,7 @@ public static class WorkshopPlay
         h.Clock.Restore(720);h.Purse.Restore(95);
         Check(w.TakeOre() && w.TakeOre(),"collect two for helmet");
         Check(w.Save("test"),"schema 4 save");
-        string old=System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path),@"""version""\s*:\s*7","\"version\":2");
+        string old=System.Text.RegularExpressions.Regex.Replace(File.ReadAllText(path),@"""version""\s*:\s*\d+","\"version\":2");
         File.WriteAllText(path,old);
         Check(w.Load("test") && w.Ores.Bag.Count==2 && w.Book.Valid() && w.Book.made==0,"0.4.0 valley ledger migration");
         w.OpenLedger(true);
@@ -559,7 +559,7 @@ public static class WorkshopPlay
             Check(w.Ride(0) && w.Ride(2) && w.AimVein()==0,"return to active deposit");
             var filePath="Logs/TestRun.json";
             string data=File.ReadAllText(filePath);
-            string v1=System.Text.RegularExpressions.Regex.Replace(data,@"""version""\s*:\s*7","\"version\":1");
+            string v1=System.Text.RegularExpressions.Regex.Replace(data,@"""version""\s*:\s*\d+","\"version\":1");
             v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""position""\s*:\s*\{[^}]*\}","\"position\":{\"x\":107,\"y\":5,\"z\":27}");
             v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""hits""\s*:\s*\[[^\]]*\]","\"hits\":[2,1,0,2,0,0]");
             v1=System.Text.RegularExpressions.Regex.Replace(v1,@"""returns""\s*:\s*\[[^\]]*\]","\"returns\":[0,0,0,0,0,0]");

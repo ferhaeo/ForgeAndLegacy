@@ -112,12 +112,19 @@ namespace ForgeAndLegacy
             GUI.DrawTexture(new Rect(0,0,width,height),curtain);
             float x=width*.074f,y=height*.5f-282;
             Panel(x,y+12,47,1,rule);Gem(x+56,y+12,6,gold);
-            Label(x+75,y-2,320,"C A D I A     /     D E M İ R C İ",gold,15);
-            Label(x-2,y+10,510,"Forge",linen,95,Face.Logo);
-            Label(x,y+115,510,"& Legacy",gold,73,Face.Logo);
+            var identity=GameIdentity.Current;
+            Label(x+75,y-2,320,identity.subtitle,gold,15,Face.Prose);
+            if(identity.logo)
+                GUI.DrawTexture(new Rect(x,y+35,440,185),identity.logo,ScaleMode.ScaleToFit,true);
+            else
+            {
+                bool single=string.IsNullOrWhiteSpace(identity.secondLine);
+                Label(x-2,y+(single?58:10),510,identity.firstLine,linen,95,Face.Logo);
+                if(!single)Label(x,y+115,510,identity.secondLine,gold,73,Face.Logo);
+            }
             Panel(x,y+241,320,1,rule);Gem(x+322,y+241,5,gold);
-            Label(x,y+255,450,"Cadia    /    Usta Defteri",linen,20,Face.Prose);
-            if(Btn(x,y+303,296,"Hikâye   /   Sönmeyen Köz",true)) StartTale();
+            Label(x,y+255,450,"İlk kez oynuyorsan Hikâye’yi seç.",linen,20,Face.Prose);
+            if(Btn(x,y+303,296,"Hikâye   /   "+identity.chapterTitle,true)) StartTale();
             if(Btn(x,y+352,144,"Serbest oyun")) Begin();
             if(Btn(x+152,y+352,144,"Vadiye çık")) EnterValley();
             if(Btn(x,y+401,296,"Kayıtları yükle")) SetMenu(true);
@@ -125,7 +132,7 @@ namespace ForgeAndLegacy
             if(Btn(x+152,y+450,144,"Vadi turu"))StartTour();
             if(Btn(x,y+499,144,"Ayarlar"))OpenSettings();
             if(Btn(x+152,y+499,144,"Çıkış")) Application.Quit();
-            Label(x,height-51,420,"PRE-ALPHA     /     0.7.2",muted,14,Face.Hud);
+            Label(x,height-51,420,BuildCaption,muted,14,Face.Hud);
         }
         void Destination(float width)
         {
@@ -134,6 +141,23 @@ namespace ForgeAndLegacy
             string title;
             if(Underground>=0)
             { goal=Gallery.Origin(Underground);title="Çıkış"; }
+            else if(seekPost && !Hitched)
+            {
+                goal=Outside?room.PostPoint:new Vector3(0,0,-3.5f);
+                title=Outside?"Sabah ilanı":"Atölyeden çık";
+            }
+            else if(SeekingGuild && !Hitched && (!Outside || headingIndex==1))
+            {
+                if(Outside)
+                {
+                    int guild=tale.tracking-1;
+                    int targetId=tale.contacts.follow>0?tale.contacts.follow-1:Guilds.FirstHost+guild;
+                    goal=room.MemberPoint(targetId);
+                    title=room.MemberPresent(targetId) || Range(1)>40
+                        ?(tale.contacts.follow>0?Guilds.Name(targetId):GameIdentity.Current.Group(guild).sign):"Gündüz gel";
+                }
+                else {goal=new Vector3(0,0,-3.5f);title="Pazara çıkış";}
+            }
             else if(Outside)
             {
                 if(target>=0 || headingIndex<0 || (headingIndex==0 && Door))return;
@@ -147,8 +171,11 @@ namespace ForgeAndLegacy
                     goal=Cadia.Point(pt.x,0,pt.y);title=Cadia.Names[headingIndex];
                 }
             }
-            else if(Story && !tale.quiet && Chapter==2)
+            else if(Story && !tale.quiet && Chapter==1)
             {goal=BuyerPosition;title="Eren";}
+            else if(Story && !tale.quiet && Chapter==3 && Book.Count(Ware.IronBar)==0 &&
+                Book.Count(Ware.Iron)==0 && Ores.FirstStock(Position,out var stock,out bool bar))
+            {goal=stock;title=bar?"Külçe":"Demir cevheri";}
             else if(Story && !tale.quiet && (Chapter==8 || (Chapter==9 && !HasSwordCargo && NeedOre)))
             {goal=new Vector3(0,0,-3.5f);title="Çıkış";}
             else if(Journey.stage==Stage.Tongs || Journey.stage==Stage.Anvil)
@@ -199,7 +226,7 @@ namespace ForgeAndLegacy
             Label(r+14,62,238,$"Yük    {bag.Weight/1000} / {bag.Capacity/1000} kg",gold,16);
             Panel(r+130,74,120,4,rule);Panel(r+130,74,120*bag.Weight/bag.Capacity,4,gold);
             Panel(r,104,268,35,ink);
-            Label(r+14,108,247,Book.pinned>=0?"B   /   "+Catalog.All[Book.pinned].Name+"    •    "+Book.stock[Book.pinned]:"B Defter   U İlişki   P Haber",gold,17);
+            Label(r+14,108,247,Book.pinned>=0?"B   /   "+Catalog.All[Book.pinned].Name+"    •    "+Book.stock[Book.pinned]:Story && !tale.readEnding?"B   Çanta     /     L   Günlük":"B   Defter     /     L   Günlük",gold,17);
             if(bag.Silver+bag.Gold+bag.Diamond>0)
             {
                 Panel(r,142,268,32,ink);
@@ -209,8 +236,8 @@ namespace ForgeAndLegacy
             {
                 Panel(r,bag.Silver+bag.Gold+bag.Diamond>0?181:146,268,62,ink);
                 float line=bag.Silver+bag.Gold+bag.Diamond>0?184:149;
-                Label(r+14,line,244,"İlk satış    /    B ile talepleri aç",linen,17);
-                Label(r+14,line+26,244,"Çantanı atölye deposuna aktar.",muted,16);
+                Label(r+14,line,244,"İlk işin    /    Eren’le konuş",linen,17);
+                Label(r+14,line+26,244,"L ile şehir rehberine bak.",muted,16);
             }
             if(energy<99)
             {
@@ -221,6 +248,8 @@ namespace ForgeAndLegacy
                 Gem(width/2,height/2,5,ink);Gem(width/2,height/2,3,linen);
             }
             float x=width/2-246,y=height-102;
+            townTarget=captured?ContactNow():-1;
+            MemberHint(width,height);
             string guide=Guide();
             if(!captured && !Isometric) guide="Sağ tık    •    Fareyi yakala";
             else if(Journey.stage==Stage.Empty && !Isometric && Ores.Pickup(Position)!="" && bag.Count==0)
@@ -228,14 +257,17 @@ namespace ForgeAndLegacy
             if(AtStool && captured && Journey.stage==Stage.Empty)guide=Guide();
             if(captured && Story && !tale.quiet && !Outside && Journey.stage==Stage.Empty)
             {
-                if(Chapter==1)guide="B   Usta Defteri’ni aç";
-                else if(Chapter==2)guide="Avcı Eren’e yaklaş";
+                if(Chapter==1)guide="Avcı Eren’e yaklaş";
+                else if(Chapter==2)guide="B    Çantanı kontrol et";
                 else if(Chapter==8)guide=Door?"R   Vadiye çık":"Atölye kapısına git";
                 else if(Chapter==9 || Chapter==10)guide=Door?"R   Vadiye çık     /     B   Usta Defteri":"B   Usta Defteri";
             }
-            if(captured && Story && !tale.accepted && Buyer)guide="R   Eren ile konuş";
+            if(captured && !Isometric && ((Story && !tale.accepted && Buyer) || CanAskEren))guide=Story && Chapter==2?"B    Çantanı kontrol et     /     R    Eren":"R   Eren ile konuş";
+            if(captured && !Isometric && SeekingGuild && !Outside)guide=Door?"R    Pazara çık":"Atölye kapısından dışarı çık";
             if(Ores.AtForge(Position) && Ores.Forge.State==HeatState.Smelting)
                 guide=$"{Ores.Forge.Temperature} °C   •   {Ores.Forge.Remaining:0.0} sn    V  Körük {Ores.Forge.Air}/5    X  İptal";
+            if(LookingAtPost)guide=LatestIssue>0?"R    Sabah ilanını oku":"İlk ilan saat 07.00’de asılacak";
+            else if(seekPost && !Outside)guide=Door?"R    İlana bakmak için dışarı çık":"Atölye kapısına git";
             Panel(x,y,492,70,ink);
             Panel(x+12,y,468,1,rule);Gem(x+246,y,7,gold);
             Label(x,y+8,492,guide,linen,20,Face.Prose,TextAnchor.MiddleCenter);
@@ -265,7 +297,8 @@ namespace ForgeAndLegacy
             float x=width/2-300,y=height/2-247;
             Panel(x,y,600,494,new Color(.069f,.057f,.044f,.98f));
             Panel(x,y,600,2,gold);Gem(x+300,y,10,gold);
-            Label(x+26,y+18,230,admin?"Test kayıtları":"Forge & Legacy",gold,26,Face.Logo);
+            Label(x+26,y+18,230,admin?"Test kayıtları":GameIdentity.Current.Title,gold,26,Face.Logo);
+            if(!intro && Btn(x+237,y+17,141,"Amacım ne?")){SetMenu(false);ShowSheet(Sheet.StoryBook);return;}
             if(Btn(x+384,y+17,190,"Ayarlar"))OpenSettings();
             Label(x+27,y+67,564,"E   Al     F   Erit     H   Isıt / Maşa     R   Etkileşim     Sol tık   Vur",linen);
             Label(x+27,y+94,555,"Q   Cevher bırak      G   Külçe bırak      F5   Kaydet      F9   Yükle",muted,17);
