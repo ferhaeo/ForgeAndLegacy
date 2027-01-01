@@ -204,7 +204,7 @@ namespace ForgeAndLegacy
             Verify(!seven.Contains("\"contacts\"") && Load("test") && tale.contacts.met==1<<8 && tale.contacts.stories==0 &&
                    tale.contacts.wishes==0,"Migrate only known v7 meetings");
             // An early v7 save has no notes or lastIssue fields.
-            var legacy=JsonUtility.ToJson(SnapshotNow()).Replace("\"version\":9,","\"version\":7,");
+            var legacy=JsonUtility.ToJson(SnapshotNow()).Replace("\"version\":10,","\"version\":7,");
             int start=legacy.IndexOf("\"story\":",System.StringComparison.Ordinal);
             int end=legacy.IndexOf("},\"world\":",start,System.StringComparison.Ordinal);
             Verify(start>=0 && end>start,"Locate v7 story");
@@ -214,6 +214,65 @@ namespace ForgeAndLegacy
                 File.WriteAllText(Slot("test"),legacy);
                 Verify(Load("test") && tale.lastIssue==0 && tale.notes.Count==0 && tale.accepted && hud.Clock.Day==2,"Load v7 without diary fields");
             }
+            var previousShop=SnapshotNow();
+            previousShop.version=9;
+            previousShop.visitors=null;
+            File.WriteAllText(Slot("test"),JsonUtility.ToJson(previousShop));
+            Verify(Load("test") && !shop.open && shop.Count==0,"v9 migration starts with empty closed shop");
+            hud.Clock.Restore(1200);
+            SetMode(false);
+            Warp(new Vector3(.28f,.025f,-1.62f),150,3);
+            view.transform.LookAt(room.BoardPoint(false));
+            Capture(true);
+            Verify(AtShopSign && UseAction() && shop.open,"sign opens workshop indoors");
+            yield return null;
+            CaptureFrame(Path.Combine(output,"Tabela.png"));
+            hud.Clock.Advance((shop.next-minuteNow+4)*2);
+            ShopFrame();
+            int aisle=System.Array.FindIndex(shop.guests,g=>g.Present);
+            Verify(shop.Count==1 && shop.guests[aisle].Phase(minuteNow)==VisitStage.Browsing,"guest walks to sales rack");
+            if(shop.Count==1)
+            {
+                var targetGuest=room.GuestPosition(aisle);
+                Warp(targetGuest+(aisle==0?new Vector3(-1.51f,.025f,-.62f):aisle==1?new Vector3(1.51f,.025f,-.53f):new Vector3(.69f,.025f,1.47f)),67,9);
+                view.transform.LookAt(targetGuest+Vector3.up*1.35f);
+                Verify(CustomerInView()==aisle && UseAction() && sheet==Sheet.Customer && Time.timeScale==0,"meet a visible guest");
+                yield return null;
+                CaptureFrame(Path.Combine(output,"Ziyaret.png"));
+                ShowSheet(Sheet.None);
+                shop.Extend(aisle,minuteNow);
+                var expectedShop=JsonUtility.ToJson(shop);
+                Verify(Save("test") && Load("test") && JsonUtility.ToJson(shop)==expectedShop && shop.ring==-1 && shop.callout==-1,"restore current shopper and exact patience without bell");
+                Verify(Save("test"),"visitor backup");
+                var broken=SnapshotNow();
+                broken.visitors.guests[(aisle+1)%3]=broken.visitors.guests[aisle];
+                File.WriteAllText(Slot("test"),JsonUtility.ToJson(broken));
+                Verify(Load("test") && shop.Count==1 && shop.guests[aisle].delayed,"duplicate visitor rejected and backup recovered");
+                Warp(new Vector3(-3.84f,.025f,-2.06f),0,0);
+                Verify(!TakeBreak() && !Resting && shop.open,"no sleeping through an active customer");
+                Warp(new Vector3(0,.025f,-2.6f),180,0);
+                Verify(!Travel() && sheet==Sheet.Closing && !Outside,"door offers a choice");
+                ShowSheet(Sheet.None);
+                Verify(shop.open && shop.Count==1,"cancel leaves customer in place");
+                Travel();
+                CloseForDay();
+                Verify(Outside && !shop.open && shop.Count==0,"farewell and exit");
+            }
+            Warp(Cadia.Start,180,0);
+            view.transform.LookAt(room.BoardPoint(true));
+            Capture(true);
+            Verify(AtShopSign && UseAction() && shop.open && shop.away,"sign opens from street");
+            Warp(new Vector3(post.x,17.07f,post.z+2f),180,3);
+            hud.Clock.Advance(240);
+            Verify(LookingAtPost && !AtShopSign && shop.open && shop.Count==0,"newspaper remains readable without unattended visitors");
+            Warp(Cadia.Start,180,0);
+            Verify(Travel() && !Outside && shop.open && !shop.away,"return to staffed shop");
+            Warp(Gallery.Origin(0)+new Vector3(.45f,.06f,1.58f),0,8);
+            Verify(Underground==0 && !shop.open && shop.Count==0,"gallery travel closes shop");
+            Warp(Cadia.Start,180,0);
+            shop.Open(minuteNow);
+            Warp(Cadia.Start+Vector3.forward*15,0,0);
+            Verify(!shop.open && shop.Count==0,"leaving the street closes shop");
             Debug.Log("CADIA INTRO CHECK "+success);
             Application.Quit(success?0:1);
         }

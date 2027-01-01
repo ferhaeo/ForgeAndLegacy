@@ -282,3 +282,4 @@ GazetteTests.Run(Check);
 TownTests.Run(Check);
 
 PersonalTests.Run(Check);
+ShopTests.Run(Check);

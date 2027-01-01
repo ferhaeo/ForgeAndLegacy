@@ -1,4 +1,12 @@
-# Forge & Legacy · 0.7.5
+# Forge & Legacy · 0.7.6
+
+## Kapı Zili
+
+Kapının yanındaki **KAPALI** tabelasına bak ve **R** ile dükkânını aç. Zili duyunca müşteriye yaklaş. Cadia sakinleriyle sipariş konuşabilir, yolculara raftan ürün satabilirsin. Tabelayı kapattığında veya madene gittiğinde verdiğin sözler devam eder.
+
+[Oynanış ve kayıtlar](Docs/Dukkan-076.md) · [Doğrulama ve performans](Docs/Dukkan-076-Test.md)
+
+## Arşiv · 0.7.5
 
 ## Ustanın Sözü
 

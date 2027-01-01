@@ -12,6 +12,9 @@ namespace ForgeAndLegacy
         void PostBoard(Yard y,float b)
         {
             var timber=Surface("Timber","73452D",.12f);
+            for(int side=-1;side<=1;side+=2)
+                y.Box(ironBand,2.024f+.401f*side,1.99f,b+.85f,.05f,.074f,.794f);
+            outerSign=ShopBoard(y.land,y.P(2.024f,1.70f,b+1.23f),y.rot);
             float x=-1.94f,z=b+.46f;
             y.Box(timber,x,1.52f,z,1.19f,1.54f,.12f);
             for(int s=-1;s<=1;s+=2)

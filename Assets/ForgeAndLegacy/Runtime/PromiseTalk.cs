@@ -109,6 +109,8 @@ namespace ForgeAndLegacy
             if(!offer.Open || offer.accepted!=proposal.accepted || offer.payment!=proposal.payment ||
                offer.due!=proposal.due || offer.item!=proposal.item || offer.amount!=proposal.amount ||
                !personal.Commit(who,hud.Clock.Events,proposed)){DiscussWork();return;}
+            int slot=shop.Find(speaker);
+            if(slot>=0)shop.Dismiss(slot,minuteNow,true);
             var state=personal[speaker];
             if(state.order.Open)
             {

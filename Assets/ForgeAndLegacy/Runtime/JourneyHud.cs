@@ -268,6 +268,8 @@ namespace ForgeAndLegacy
                 guide=$"{Ores.Forge.Temperature} °C   •   {Ores.Forge.Remaining:0.0} sn    V  Körük {Ores.Forge.Air}/5    X  İptal";
             if(LookingAtPost)guide=LatestIssue>0?"R    Sabah ilanını oku":"İlk ilan saat 07.00’de asılacak";
             else if(seekPost && !Outside)guide=Door?"R    İlana bakmak için dışarı çık":"Atölye kapısına git";
+            if(AtShopSign)guide=shop.open?"R    Dükkânı kapat":"R    Dükkânı aç";
+            else {int customer=CustomerInView();if(customer>=0)guide="R    "+VisitorName(shop.guests[customer]) + " ile konuş";}
             Panel(x,y,492,70,ink);
             Panel(x+12,y,468,1,rule);Gem(x+246,y,7,gold);
             Label(x,y+8,492,guide,linen,20,Face.Prose,TextAnchor.MiddleCenter);
@@ -280,6 +282,8 @@ namespace ForgeAndLegacy
             else
             {
                 string detail=Time.unscaledTime<noticeTime ? notice : Ores.Message;
+                if(detail=="" && Door && !AtShopSign && !LookingAtPost)
+                    detail=shop.open?"Dükkân açık   ·   Uzaklaşırsan kapanır":"Dükkân kapalı   ·   Kapının yanındaki tabelaya bak";
                 if(detail=="" && Outside && Underground<0 && Range(0)<6 && !CartNear)
                     detail="B   Madencilik    /    J   Arabaya yaklaş";
                 if(detail=="" && Outside)detail=$"Z   Kazma {Mine.active+1}   {Mine.Life}/{Mine.Capacity}    •    B   Yük    •    "+(Underground>=0?"M   Harita":Hitched?"J   Bırak":CartNear?"J   Arabayı çek":"M   Harita");

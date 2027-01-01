@@ -23,6 +23,8 @@ namespace ForgeAndLegacy
                 Tell("Dinlenmeden önce ocaktaki işi bitir");
                 return false;
             }
+            if(shop.Count>0){Tell("Dinlenmek için önce müşterileri uğurla");return false;}
+            if(shop.open){shop.Close();Tell("Dinlenirken dükkânı kapattın");}
             startTime=hud.Clock.Elapsed;
             endTime=startTime-startTime%2880+(AfterDark?720:2400);
             if(endTime<=startTime)endTime+=2880;

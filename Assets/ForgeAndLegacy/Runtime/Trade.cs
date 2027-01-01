@@ -139,14 +139,15 @@ namespace ForgeAndLegacy
             Report(Catalog.Get(id).Name+" teslim edildi.    /    +"+MarketPrice(id,true)+" gümüş"+(bond?"    •    Alıcının güvenini kazandın":""));
             return true;
         }
-        void SellOffer(Ware id)
+        bool SellOffer(Ware id)
         {
-            if(Outside || !Book.SellNow(id,hud.Clock,hud.Purse))return;
+            if(Outside || !Book.SellNow(id,hud.Clock,hud.Purse))return false;
             StorySale(id);
             Remember("Raftan bir ürün sattım. "+Catalog.Get(id).Name+" için "+MarketPrice(id)+" gümüş aldım.");
             bool bond=hud.Clock.Events.Relations.RecordSale();
             Report($"{Catalog.Get(id).Name} satıldı    /    +{MarketPrice(id)} gümüş"+(bond?"    •    Halkın güveni arttı":""));
             RefreshBook();
+            return true;
         }
     }
 }

@@ -87,7 +87,11 @@ namespace ForgeAndLegacy
             Label(x+67,y+26,395,"Eren",linen,41,Face.Menu);
             Panel(x,y+93,440,1,rule);Gem(x+441,y+93,6,gold);
             string[] words;
-            if(erenTopic==1)
+            if(erenTopic==3)
+                words=new[]{"Kapının yanındaki tabelayı gördün mü?","Yaklaş, ona bak ve R ile çevir. Zili duyunca",
+                    "raflara bak. Müşteriye R ile ne aradığını sor.","Yolcuya raftan satış yapabilirsin. Cadialılar",
+                    "sipariş de verir. B ile Sözlerim’e bak.","Madene gidersen dükkân kapanır."};
+            else if(erenTopic==1)
                 words=new[]{"Krallığın yönetimi Valen Hanesi’nde.","Kayıtları tutar, anlaşmazlıklara bakarlar.",
                     "Draven kaleyi korur. Ravencroft madenlerden","çıkan yüklerin geçişini yönetir. Aldren ise","kervanları yola çıkarır. Biz lonca üyeleriyiz.","Ben yolları gezer, duyduklarımı getiririm."};
             else if(erenTopic==2)
@@ -139,7 +143,11 @@ namespace ForgeAndLegacy
                 if(Press(x,y+531,441,42,"1 bakır sat    /    +12 gümüş")){ShowSheet(Sheet.None);Interact();}
                 return;
             }
-            Label(x,y+543,457,job?"Esc    Sonra konuşalım. R ile tekrar gelebilirsin.":"Esc    Hoşça kal. Yeni haberler için yine gel.",muted,16,Face.Prose);
+            if(Press(x,y+531,441,42,"Dükkâna nasıl müşteri çekerim?"))
+            {
+                erenTopic=3;
+                Remember("Eren kapının yanındaki tabelayı gösterdi. Dükkânı açıp satış rafını dolduracağım. Zili duyunca müşteriye ne aradığını sormalıyım.","shopDoor");
+            }
         }
         void ChapterTracker()
         {
@@ -177,6 +185,8 @@ namespace ForgeAndLegacy
                 case Sheet.Epilogue:Finale(w,h);break;
                 case Sheet.Admin:AdminPanel(w,h);break;
                 case Sheet.Graph:SocialPanel(w,h);break;
+                case Sheet.Customer:CustomerPage(w,h);break;
+                case Sheet.Closing:ClosingPage(w,h);break;
                 case Sheet.Member:MemberPage(w,h);break;
                 case Sheet.Council:CouncilPage(w,h);break;
             }

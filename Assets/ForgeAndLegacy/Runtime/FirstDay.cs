@@ -14,6 +14,7 @@ namespace ForgeAndLegacy
         }
         bool UseAction()
         {
+            if(UseShop())return true;
             if(LookingAtPost){ReadPost();return true;}
             int id=ContactNow();
             if(id>=0)
@@ -42,6 +43,7 @@ namespace ForgeAndLegacy
             personal.Hear(id,false,minuteNow);
             ShowSheet(Sheet.Member);
             if(Outside && room.MemberPresent(id))room.FrameTalk(view,id);
+            else if(!Outside && guestSlot>=0)room.FrameGuest(view,guestSlot);
         }
         void OpenCity()
         {

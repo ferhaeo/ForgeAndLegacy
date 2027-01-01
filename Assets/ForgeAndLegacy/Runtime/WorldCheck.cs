@@ -123,7 +123,7 @@ namespace ForgeAndLegacy
                 ChooseTerms(Terms.Gift);
                 ConfirmWork();
                 Expect(personal[9].order.Open && personal[9].order.payment==0,"admin made its own promise");
-                Expect((tale.contacts.stories&(1<<9))!=0 && Slot("quick").Contains("Admin075"),"isolated test encounter");
+                Expect((tale.contacts.stories&(1<<9))!=0 && Slot("quick").Contains("Admin076"),"isolated test encounter");
                 adminTab=3;
                 ShowSheet(Sheet.Admin);
                 Expect(admin && sheet==Sheet.Admin && Time.timeScale==0,"isolated admin panel");
@@ -172,7 +172,7 @@ namespace ForgeAndLegacy
                 Expect(!admin && autoTime==42 && original==clock.Elapsed && before==JsonUtility.ToJson(clock.Events.Capture()),"admin rollback restores clock and journal");
                 Expect(hud.Purse.Balance==balance && Book.Count(Ware.LongSword)==stock,"rollback restores money and items");
                 Expect(Save(slot) && Load(slot) && before==JsonUtility.ToJson(clock.Events.Capture()),"normal round trip");
-                Expect(Slot("quick").Contains("Promises") && Slot("quick",8).Contains("Townfolk") && Slot("quick",7).Contains("Couriers") && Slot("quick",6).Contains("Bonds") && Slot("quick",5).Contains("Chronicles"),"old slots preserved");
+                Expect(Slot("quick").Contains("Shop") && Slot("quick",9).Contains("Promises") && Slot("quick",8).Contains("Townfolk") && Slot("quick",7).Contains("Couriers") && Slot("quick",6).Contains("Bonds") && Slot("quick",5).Contains("Chronicles"),"old slots preserved");
                 Expect(clock.Events.Relations.Value(Party.Miners,Party.Smith)==0,"admin trust rolled back");
                 var legacy=SnapshotNow();
                 legacy.version=5;

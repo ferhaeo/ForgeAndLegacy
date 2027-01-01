@@ -33,6 +33,8 @@ namespace ForgeAndLegacy
             var whole=new Stopwatch();
             var sites=new (string name,Vector3 pos,float yaw,float pitch,int hour)[]{
                 ("Forge",new Vector3(0,.03f,-2.65f),0,12,10),
+                ("ShopEmpty",new Vector3(2.55f,.025f,2.32f),215,9,10),
+                ("ShopFull",new Vector3(2.55f,.025f,2.32f),215,9,10),
                 ("Road",Cadia.Point(-60,17.065f,-1),88,1,9),
                 ("Market",Cadia.Point(-50,17.065f,0),90,2,12),
                 ("Seller",Cadia.Point(-48.44f,17.065f,-2.58f),178,7,11),
@@ -43,6 +45,15 @@ namespace ForgeAndLegacy
             {
                 hud.Clock.Restore(site.hour*120);
                 Warp(site.pos,site.yaw,site.pitch);
+                // Same light, lens and position, with and without three visible guests.
+                if(site.name=="ShopFull")
+                {
+                    shop.Open(minuteNow);
+                    shop.next=minuteNow+60;
+                    for(int slot=0;slot<3;slot++)
+                        shop.guests[slot]=new ShopGuest{local=slot==0?-1:slot+8,appearance=slot,wanted=Ware.Dagger,
+                            arrived=minuteNow-9,call=minuteNow+16,depart=minuteNow+34,budget=85,units=1};
+                }
                 const int count=240;
                 double[] frame=new double[count], render=new double[count];
                 for(int f=-45;f<count;f++)

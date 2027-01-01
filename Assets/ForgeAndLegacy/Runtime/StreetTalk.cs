@@ -20,7 +20,7 @@ namespace ForgeAndLegacy
         string answer,caption,description,aside,referralName;
         StreetTopic bridgeTopic;
         bool fightToday;
-        internal bool Talking=>sheet==Sheet.Member;
+        internal bool Talking=>sheet==Sheet.Member || sheet==Sheet.Customer;
         void BeginTalk(bool first)
         {
             workTalk=quoting=false;
@@ -196,9 +196,9 @@ namespace ForgeAndLegacy
         Quaternion beforeTalk,previousFacing;
         float previousLens;
 
-        public void FrameTalk(Camera cam,int id)
+        public void FrameTalk(Camera cam,int id)=>FramePerson(cam,townfolk[id].root);
+        void FramePerson(Camera cam,Transform t)
         {
-            var t=townfolk[id].root;
             var gap=cam.transform.position-t.position;
             gap.y=0;
             if(gap.sqrMagnitude<.42f*.42f || gap.sqrMagnitude>12)return;

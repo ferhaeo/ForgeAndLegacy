@@ -8,7 +8,7 @@ namespace ForgeAndLegacy
         public void StepVisitor(float dt)
         {
             if(!Outside && !Resting && !Intro && !menu)
-                room.Visit(Position,Journey.stage!=Stage.Empty || Ores.Bag.Copper>0,dt);
+                room.Visit(Position,shop.open || Journey.stage!=Stage.Empty || Ores.Bag.Copper>0,dt);
         }
     }
 

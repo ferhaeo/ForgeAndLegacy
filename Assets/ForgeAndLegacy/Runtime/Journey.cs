@@ -25,7 +25,9 @@ namespace ForgeAndLegacy
         {
             hud=GetComponent<PrototypeHud>();
             // Start the fixture at the first playable minute, also for a loaded legacy world.
-            _=hud.Clock.Events;
+            hud.Clock.BindShop(roster,Book);
+            hud.Clock.Shop.seed=new System.Random().Next(1,int.MaxValue);
+            room.ShopFittings();
             intro=!Application.isEditor && !System.Array.Exists(System.Environment.GetCommandLineArgs(),a=>a=="-cadiaCheck");
             RenderSettings.fog=false;
             SoundSetup();
@@ -40,6 +42,7 @@ namespace ForgeAndLegacy
             player.transform.rotation=Quaternion.Euler(0,heading,0);
             yaw=heading; pitch=tilt;
             Underground=Gallery.Index(pos);
+            CheckShopDistance();
             room.SwitchGallery(Underground);
             bool open=Outside && Underground<0;
             RenderSettings.fog=Outside;
@@ -60,6 +63,7 @@ namespace ForgeAndLegacy
             if(Isometric || !Door) return false;
             if(Hitched){Tell("J   Arabayı kapının önünde bırak");return false;}
             if(Journey.stage==Stage.Tongs) { Tell("Önce sıcak demiri örse bırak"); return false; }
+            if(!Outside && shop.Count>0){AskToClose(true);return false;}
             if(Outside) Warp(new Vector3(0,.025f,-2.65f),0,16);
             else Warp(ClearLanding(Cadia.Start),84,3);
             hud.Clock.Advance(10);

@@ -14,7 +14,7 @@ namespace ForgeAndLegacy
             public System.Collections.Generic.List<Memo> notes=new();
         }
         Legacy tale=new Legacy();
-        enum Sheet { None, Letter, Hunter, Journal, Epilogue, Admin, Relations, News, City, Member, Council, Press, StoryBook, Dispatches, Graph }
+        enum Sheet { None, Letter, Hunter, Journal, Epilogue, Admin, Relations, News, City, Member, Council, Press, StoryBook, Dispatches, Graph, Customer, Closing }
         Sheet sheet;
         bool Blocked => sheet!=Sheet.None || flying;
         bool Story => tale.started;
@@ -62,7 +62,8 @@ namespace ForgeAndLegacy
         void ShowSheet(Sheet next)
         {
             if(LedgerOpen)OpenLedger(false);
-            if(sheet==Sheet.Member)room.EndTalk(view);
+            if(Talking)room.EndTalk(view);
+            if(next!=Sheet.Customer && next!=Sheet.Member)guestSlot=-1;
             if(sheet==Sheet.Hunter)
             {
                 ShowPortrait(-1);
@@ -107,6 +108,11 @@ namespace ForgeAndLegacy
             bool journal=Down(KeyCode.L);
             if(sheet!=Sheet.None)
             {
+                if(sheet==Sheet.Customer || sheet==Sheet.Closing)
+                {
+                    if(esc)ShowSheet(Sheet.None);
+                    return true;
+                }
                 if(IsBook(sheet))
                 {
                     if(writing)

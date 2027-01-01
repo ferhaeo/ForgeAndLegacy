@@ -63,6 +63,7 @@ static class MiningBookProof
                 var mouse=new Vector2(x,y);
                 foreach(var kind in new[]{EventType.MouseDown,EventType.MouseUp,EventType.Repaint})
                 {
+                    if(extraPanel?.Name=="CustomerPage" && typeof(Workshop).GetField("sheet",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w).ToString()!="Customer")break;
                     if(extraPanel?.Name=="SettingsPanel" && typeof(Workshop).GetField("draft",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(w)==null)break;
                     Snap(null,Page.Store,Ware.Hammer,1280,720,kind,mouse);
                 }
@@ -506,6 +507,108 @@ static class MiningBookProof
             long beforeCopper=money.Balance;
             Click(253,621);
             Verify(w.Ores.Bag.Copper==0 && money.Balance==beforeCopper+12,"explicit copper sale");
+            ClosePage();
+            Act("ShowSheet",Enum.Parse(Field("sheet").GetType(),"Hunter"));
+            PageView("Dialogue");
+            Click(253,621);
+            Verify((int)Field("erenTopic")==3,"Eren teaches how to open for visitors");
+            ClosePage();
+            // Walk in, read the sign, meet a stranger, then speak to a resident.
+            clock.Restore(1200);
+            w.SetMode(false);
+            void LookAt(Vector3 feet,Vector3 point)
+            {
+                w.Warp(feet,0,0);
+                cam.transform.LookAt(point);
+                Act("Capture",true);
+            }
+            Vector3 inDoor=new Vector3(.13f,.025f,-2.48f);
+            LookAt(new Vector3(.3f,.025f,-1.65f),town.BoardPoint(false));
+            Verify((bool)Act("UseAction") && clock.Shop.open,"wooden sign opens store");
+            Act("ShopFrame");
+            void Scene(string name)
+            {
+                var texture=RenderTexture.GetTemporary(1280,720,24);
+                var frame=new Texture2D(1280,720,TextureFormat.RGB24,false);
+                cam.targetTexture=texture;cam.Render();RenderTexture.active=texture;
+                frame.ReadPixels(new Rect(0,0,1280,720),0,0);frame.Apply();
+                File.WriteAllBytes("Logs/Book"+name+".png",frame.EncodeToPNG());
+                cam.targetTexture=null;RenderTexture.active=old;
+                RenderTexture.ReleaseTemporary(texture);UnityEngine.Object.Destroy(frame);
+            }
+            Scene("Tabela");
+            var visitors=clock.Shop;
+            var visit=new ShopGuest{local=-1,appearance=1,wanted=Ware.Dagger,units=1,budget=84,arrived=592,call=606,depart=625};
+            visitors.guests[0]=visit;
+            visitors.next=623;
+            Act("ShopFrame");
+            void TalkTo(int slot)
+            {
+                var customer=town.GuestPosition(slot);
+                var stand=slot==0?new Vector3(-1.52f,.025f,-.65f):slot==1?new Vector3(1.48f,.025f,-.54f):new Vector3(.69f,.025f,1.47f);
+                LookAt(customer+stand,customer+Vector3.up*1.38f);
+                Verify((bool)Act("UseAction") && Field("sheet").ToString()=="Customer","greet in shop "+slot);
+                PageView("CustomerPage");
+            }
+            TalkTo(0);
+            Snap("Visitor",Page.Store,Ware.Iron);
+            Click(820,570);
+            Verify(visitors.guests[0].delayed && visitors.guests[0].depart==640 && Field("sheet").ToString()=="None","extend patience from conversation");
+            TalkTo(0);
+            Click(1080,570);
+            Verify(visitors.guests[0].served && visitors.guests[0].depart==600,"bid farewell to a stranger");
+            clock.Advance(8);
+            var shelfLedger=w.Book;
+            shelfLedger.stock[(int)Ware.Dagger]=1;
+            Verify(shelfLedger.Move(Ware.Dagger,true),"stock the sales shelf");
+            long purseBefore=money.Balance;
+            int remainingStock=shelfLedger.Offered(Ware.Dagger);
+            int salePrice=CityCalendar.Price(clock.Events.Minute,Ware.Dagger,false);
+            visit.budget=1;
+            visitors.guests[0]=visit;
+            Act("ShopFrame");
+            TalkTo(0);
+            Verify(!(bool)Act("ServeTraveller") && money.Balance==purseBefore && shelfLedger.Offered(Ware.Dagger)==remainingStock,"unaffordable item stays on shelf");
+            ClosePage();
+            visitors.guests[0].budget=salePrice;
+            TalkTo(0);
+            Snap("RaftanSatis",Page.Store,Ware.Dagger);
+            Click(934,513);
+            Verify(visitors.guests[0].served && !(bool)Act("ServeTraveller") && money.Balance==purseBefore+salePrice &&
+                shelfLedger.Offered(Ware.Dagger)==remainingStock-1,"explicit traveller sale pays once");
+            clock.Advance(8);
+            visit.local=9;visit.wanted=Ware.Pick;
+            var offer=clock.Personal.Offer(Workshop.LoadTown()[visit.local],clock.Events);
+            visit.budget=offer.payment;
+            visitors.guests[1]=visit;
+            var escort=visit;
+            escort.local=-1;escort.appearance=5;escort.wanted=Ware.Round;
+            visitors.guests[2]=escort;
+            var scout=escort;
+            scout.appearance=0;scout.wanted=Ware.Dagger;
+            visitors.guests[0]=scout;
+            Act("ShopFrame");
+            LookAt(new Vector3(2.55f,.025f,2.32f),new Vector3(0,1.08f,-1.28f));
+            Scene("Dukkan");
+            TalkTo(2);
+            ClosePage();
+            TalkTo(1);
+            Snap("Resident",Page.Store,Ware.Iron);
+            Click(934,513);
+            Verify(Field("sheet").ToString()=="Member" && (int)Field("speaker")==9,"visitor opens the right personal order");
+            ClosePage();
+            LookAt(inDoor,Vector3.back*3.6f+Vector3.up*1.6f);
+            Verify(!w.Travel() && Field("sheet").ToString()=="Closing","exit asks about customers");
+            PageView("ClosingPage");
+            Snap("Closing",Page.Store,Ware.Iron);
+            Click(793,431);
+            Verify(clock.Shop.open && clock.Shop.Count==3 && !w.Outside,"cancel keeps all three visitors");
+            w.Travel();
+            Click(531,432);
+            Verify(w.Outside && !clock.Shop.open && clock.Shop.Count==0,"confirm closes and exits");
+            Act("ShopFrame");
+            LookAt(Cadia.Start,town.BoardPoint(true));
+            Scene("DisTabela");
             ClosePage();
 #endif
         }
