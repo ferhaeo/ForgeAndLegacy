@@ -39,6 +39,7 @@ namespace ForgeAndLegacy
             if(tale.tracking==guideIndex+1 && (tale.contacts.follow==0 || tale.contacts.follow==id+1))
                 tale.tracking=tale.contacts.follow=0;
             BeginTalk(first);
+            personal.Hear(id,false,minuteNow);
             ShowSheet(Sheet.Member);
             if(Outside && room.MemberPresent(id))room.FrameTalk(view,id);
         }

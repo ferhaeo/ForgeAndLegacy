@@ -1,4 +1,12 @@
-# Forge & Legacy · 0.7.4
+# Forge & Legacy · 0.7.5
+
+## Ustanın Sözü
+
+Gündüz pazarda birine yaklaş, **R** ile konuş ve **İşin var mı?** diye sor. Ücreti ve teslim saatini onayladıysan **B → Sözlerim** üzerinden üretim planını incele ve atölye deposundan teslim et. Sonra aynı kişiye uğrayıp verdiğin sözü nasıl hatırladığını dinle.
+
+[Oynanış ve kayıtlar](Docs/Sozler-075.md) · [Doğrulama ve performans](Docs/Sozler-075-Test.md)
+
+## Arşiv · 0.7.4
 
 ## Meydanın insanları
 

@@ -119,7 +119,11 @@ namespace ForgeAndLegacy
                 EnableTools();
                 MeetMember(9);
                 Ask(Question.History);
-                Expect((tale.contacts.stories&(1<<9))!=0 && Slot("quick").Contains("Admin074"),"isolated test encounter");
+                DiscussWork();
+                ChooseTerms(Terms.Gift);
+                ConfirmWork();
+                Expect(personal[9].order.Open && personal[9].order.payment==0,"admin made its own promise");
+                Expect((tale.contacts.stories&(1<<9))!=0 && Slot("quick").Contains("Admin075"),"isolated test encounter");
                 adminTab=3;
                 ShowSheet(Sheet.Admin);
                 Expect(admin && sheet==Sheet.Admin && Time.timeScale==0,"isolated admin panel");
@@ -163,11 +167,12 @@ namespace ForgeAndLegacy
                 hud.Purse.Credit(1000);
                 Grant(Ware.LongSword,1);
                 ExitTools();
+                Expect(!personal[9].order.Open && !personal[9].HasHistory && personal[9].trust==0,"admin promise and penalty rolled back");
                 Expect(tale.contacts.met==0 && tale.contacts.stories==0 && !tale.notes.Exists(m=>m.key=="past9"),"admin encounters rolled back");
                 Expect(!admin && autoTime==42 && original==clock.Elapsed && before==JsonUtility.ToJson(clock.Events.Capture()),"admin rollback restores clock and journal");
                 Expect(hud.Purse.Balance==balance && Book.Count(Ware.LongSword)==stock,"rollback restores money and items");
                 Expect(Save(slot) && Load(slot) && before==JsonUtility.ToJson(clock.Events.Capture()),"normal round trip");
-                Expect(Slot("quick").Contains("Townfolk") && Slot("quick",7).Contains("Couriers") && Slot("quick",6).Contains("Bonds") && Slot("quick",5).Contains("Chronicles"),"old slots preserved");
+                Expect(Slot("quick").Contains("Promises") && Slot("quick",8).Contains("Townfolk") && Slot("quick",7).Contains("Couriers") && Slot("quick",6).Contains("Bonds") && Slot("quick",5).Contains("Chronicles"),"old slots preserved");
                 Expect(clock.Events.Relations.Value(Party.Miners,Party.Smith)==0,"admin trust rolled back");
                 var legacy=SnapshotNow();
                 legacy.version=5;

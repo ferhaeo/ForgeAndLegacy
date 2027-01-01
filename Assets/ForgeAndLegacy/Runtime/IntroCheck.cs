@@ -154,6 +154,47 @@ namespace ForgeAndLegacy
             int all=(1<<Guilds.People)-1;
             Verify(Save("test") && Load("test") && tale.contacts.met==all && tale.contacts.stories==all &&
                 tale.contacts.wishes==all,"All 28 personal histories round trip");
+            var v8=SnapshotNow();
+            v8.version=8;
+            v8.people=null;
+            File.WriteAllText(Slot("test"),JsonUtility.ToJson(v8));
+            Verify(Load("test") && tale.contacts.met==all && personal[9].trust==0 &&
+                !personal[9].order.Open && personal[9].recent.Count==0,"v8 contacts kept, personal state starts empty");
+            MeetMember(9);
+            DiscussWork();
+            ChooseTerms(Terms.Gift);
+            ConfirmWork();
+            ShowSheet(Sheet.None);
+            long expires=personal[9].order.due;
+            Verify(Save("test") && Load("test") && personal[9].order.Open && personal[9].order.payment==0 &&
+                personal[9].order.due==expires,"restore a sealed gift with deadline");
+            hud.Clock.Advance((expires-minuteNow)*2);
+            Verify(personal[9].order.Open && Save("test") && Load("test"),"deadline still open at the promised minute");
+            hud.Clock.Advance(2);
+            Verify(!personal[9].order.Open && personal[9].missed==1 && personal[9].trust<0 && personal[8].trust==0,
+                "late gift affects Kaya only");
+            Verify(Save("test") && Load("test") && personal[9].missed==1 && personal[9].past.Count==1 &&
+                personal[9].Last.what==Impression.Missed,"missed deadline round trip without second penalty");
+            MeetMember(9);
+            Verify(answer.Contains("Vardiya"),"Kaya reacts to broken promise");
+            ShowSheet(Sheet.None);
+            MeetMember(8);
+            DiscussWork();ChooseTerms(Terms.Standard);ConfirmWork();
+            ShowSheet(Sheet.None);
+            var insideForDelivery=new Vector3(0,.03f,-2.65f);
+            Warp(insideForDelivery,0,0);
+            Grant(Ware.Hammer,1);
+            long beforeMoney=hud.Purse.Balance;
+            int price=personal[8].order.payment;
+            Verify(price>0 && SendOrder(8) && !SendOrder(8) && Save("test") && Load("test") &&
+                hud.Purse.Balance==beforeMoney+price && personal[8].kept==1 && !SendOrder(8),
+                "workshop pays once through repeated load");
+            Verify(Save("test"),"personal backup");
+            var invalid=SnapshotNow();
+            invalid.people[8].trust=120;
+            File.WriteAllText(Slot("test"),JsonUtility.ToJson(invalid));
+            Verify(Load("test") && personal[8].trust<100 && personal[8].kept==1,"invalid memory falls back to healthy backup");
+            hud.Clock.Restore(3720);
             // Real v7 shape with journal notes but no separate contacts.
             var old=SnapshotNow();
             old.version=7;
@@ -163,7 +204,7 @@ namespace ForgeAndLegacy
             Verify(!seven.Contains("\"contacts\"") && Load("test") && tale.contacts.met==1<<8 && tale.contacts.stories==0 &&
                    tale.contacts.wishes==0,"Migrate only known v7 meetings");
             // An early v7 save has no notes or lastIssue fields.
-            var legacy=JsonUtility.ToJson(SnapshotNow()).Replace("\"version\":8,","\"version\":7,");
+            var legacy=JsonUtility.ToJson(SnapshotNow()).Replace("\"version\":9,","\"version\":7,");
             int start=legacy.IndexOf("\"story\":",System.StringComparison.Ordinal);
             int end=legacy.IndexOf("},\"world\":",start,System.StringComparison.Ordinal);
             Verify(start>=0 && end>start,"Locate v7 story");

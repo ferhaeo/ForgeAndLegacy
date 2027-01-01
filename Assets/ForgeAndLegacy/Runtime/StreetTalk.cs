@@ -23,6 +23,7 @@ namespace ForgeAndLegacy
         internal bool Talking=>sheet==Sheet.Member;
         void BeginTalk(bool first)
         {
+            workTalk=quoting=false;
             var person=roster[speaker];
             description=person.job+"    ·    "+person.age+" yaşında";
             var world=hud.Clock.Events;
@@ -38,7 +39,24 @@ namespace ForgeAndLegacy
             // Give a returning visitor news without suppressing the second, concurrent topic.
             if(!first)
             {
-                if(bridgeTopic!=StreetTopic.Greeting)Ask(Question.Bridge);
+                var state=personal[speaker];
+                if(state.order.Open)
+                {
+                    caption="Verdiğin söz";
+                    answer="Hani bana söz vermiştin. Yetiştirebilecek misin?";
+                }
+                else if(state.HasHistory)
+                {
+                    caption="Son karşılaşmanız";
+                    answer=Recollection(state);
+                }
+                else if(state.RecentlyAsked(minuteNow))
+                {
+                    // The current city and bridge topics remain available on their own buttons.
+                    caption="Yarım kalan konuşma";
+                    answer="Geçen konuştuğumuz işi mi düşünüyorsun? "+person.work.want;
+                }
+                else if(bridgeTopic!=StreetTopic.Greeting)Ask(Question.Bridge);
                 else if(fightToday)Ask(Question.Quay);
                 else if(aside!=null)Ask(Question.Local);
             }
@@ -128,6 +146,7 @@ namespace ForgeAndLegacy
             Fit(x+132,y+104,409,26,description,muted,19);
             Panel(left,y+150,516,1,rule);
             Gem(x+287,y+150,7,gold);
+            if(workTalk){WorkDialogue(left,y);return;}
             Fit(left,y+166,516,29,caption,gold,19,Face.Book,Center);
             Fit(left+9,y+201,498,120,answer,linen,question==Question.Guild?19:24,Face.Prose,Center);
             if(question==Question.Friend)
@@ -163,8 +182,11 @@ namespace ForgeAndLegacy
             if(!bridge && !fightToday)
                 Fit(left,y+489,516,43,"Sancak    ·    "+banner.sign,muted,18,Face.Prose,Center);
             Panel(left,y+547,516,1,rule);
-            if(Press(left,y+559,254,40,"Loncalar    L"))ShowSheet(Sheet.City);
-            if(Press(left+262,y+559,254,40,"Hoşça kal    Esc"))ShowSheet(Sheet.None);
+            if(Press(left,y+559,148,40,"Loncalar    L")){ShowSheet(Sheet.City);return;}
+            var resident=personal[speaker];
+            if(Press(left+156,y+559,197,40,resident.order.Open?"Verdiğim söz":resident.CanAsk(minuteNow)?"İşin var mı?":"Bir eksiğin var mı?",true))
+                {DiscussWork();return;}
+            if(Press(left+361,y+559,155,40,"Hoşça kal    Esc"))ShowSheet(Sheet.None);
         }
     }
 

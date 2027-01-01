@@ -280,3 +280,5 @@ NewsTests.Run(Check);
 GazetteTests.Run(Check);
 
 TownTests.Run(Check);
+
+PersonalTests.Run(Check);

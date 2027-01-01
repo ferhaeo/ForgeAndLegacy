@@ -146,6 +146,13 @@ namespace ForgeAndLegacy
             if(InTour){TourUpdate();return;}
             if(admin)frameSeconds=Mathf.Lerp(frameSeconds,Time.unscaledDeltaTime,.1f);
             if(SpecialInput())return;
+            if(!intro && !menu && !Testing && !LedgerOpen && !AtlasOpen && !Resting && !Blocked &&
+                Time.unscaledTime>=noticeTime && personal.PopReminder(out int client,out bool late))
+            {
+                Tell(Guilds.Name(client)+(late?" için verdiğin sözün süresi geçti.":
+                    " için son iki saat    ·    B   Sözlerim"));
+                noticeTime=Time.unscaledTime+4;
+            }
             if(LedgerOpen)
             {
                 if(Down(KeyCode.B)||Down(KeyCode.Escape))OpenLedger(false);

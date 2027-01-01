@@ -9,6 +9,7 @@ namespace ForgeAndLegacy
         public int id,g,age;
         public string name,job,story,wish,again;
         public string[] lines;
+        public WorkProfile work;
         public string Say(StreetTopic topic)=>lines[(int)topic];
     }
 
@@ -50,6 +51,8 @@ namespace ForgeAndLegacy
                     throw new FormatException("Sakin kartı geçersiz: "+p?.name);
                 foreach(string s in p.lines)
                     if(Blank(s) || !sayings.Add(s))throw new FormatException("Eksik veya yinelenen söz: "+p.name);
+                if(p.work==null)throw new FormatException("Eksik iş tanımı: "+p.name);
+                p.work.Index();
                 index[p.id]=p;
                 near[p.id]=new List<Connection>();
             }

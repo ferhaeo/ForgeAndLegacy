@@ -14,7 +14,16 @@
         "İskele karışmış. Yaralı taşıyanlar için batı yolunu boş bırakalım.",
         "Köprüde araba görmüşler. İçinde ne var, onu söyleyen yok.",
         "Sicile göre bekleyen kale yüküymüş. Patika aramana gerek kalmadı."
-      ]
+      ],
+      "work": {
+        "first": "Dagger",
+        "second": "Gloves",
+        "count": 1,
+        "hours": 48,
+        "rest": 4,
+        "want": "Sis bastığında kılavuz ipi buz tutar. Tek elle kesebileceğim bir hançer gerek.",
+        "later": "Dönüşte ellerim dondu. Şimdi önden giden çocuğa eldiven arıyorum."
+      }
     },
     {
       "id": 1,
@@ -30,7 +39,16 @@
         "İki yaralı diyorlar. Bizimkilerden mi, isimlerini yazmışlar mı?",
         "İşe gelmeyen üç taşıyıcı var. Yükle ilgisi var mı bilmem.",
         "Demir bekliyorsa adamları da geri çağıralım. Boşuna nöbet tutmasınlar."
-      ]
+      ],
+      "work": {
+        "first": "Helmet",
+        "second": "Pick",
+        "count": 1,
+        "hours": 36,
+        "rest": 4,
+        "want": "Yeni vardiyaya bir oğlan yazdım. Miğferi gelmeden onu aşağı salmam.",
+        "later": "Bir kazma daha bulursam nöbet değişiminde vakit kaybetmeyiz."
+      }
     },
     {
       "id": 2,
@@ -46,7 +64,16 @@
         "Bir eksik dirhem yüzünden iki yaralı. Bu hesabı hangi sütuna geçireyim?",
         "Kayıp yazmak için çıkış kaydı lazım. Bana getirdiler mi? Hayır.",
         "Bekletilen malı zarardan düşüyorum. Şimdi iki sütun da tutuyor."
-      ]
+      ],
+      "work": {
+        "first": "Round",
+        "second": "Dagger",
+        "count": 1,
+        "hours": 60,
+        "rest": 5,
+        "want": "Kervanın artçısı ilk defa yola çıkıyor. Koluna hafif bir kalkan takalım.",
+        "later": "Hesap sandığının yanında bir hançer tutarım. Eskisini yolda çaldırdım."
+      }
     },
     {
       "id": 3,
@@ -62,7 +89,16 @@
         "Külçeye altı gümüş daha veriyorlar. Sen yine ateşin rengine bak.",
         "Ocakta alev var diye bütün şehir yanıyor sanma evlat.",
         "Köprü açılmadan da bizim ocak yanar. Kendi demirini getir."
-      ]
+      ],
+      "work": {
+        "first": "Hammer",
+        "second": "Grip",
+        "count": 1,
+        "hours": 72,
+        "rest": 4,
+        "want": "Eski çekicimin yüzü çöktü. Ocak soğumadan yenisini bulayım.",
+        "later": "Körüğün yanındaki bıçağın kabzası çatladı. Elde kıymık bırakıyor."
+      }
     },
     {
       "id": 4,
@@ -78,7 +114,16 @@
         "Revire kandil lazım mı acaba? İki tane dolu bıraktım.",
         "Yukarıda herkes demir diyor. Aşağıya yalnızca uğultusu geliyor.",
         "Demir oradaysa iyi. Benim derdim hâlâ şu sönüp duran lamba."
-      ]
+      ],
+      "work": {
+        "first": "Gloves",
+        "second": "CopperBar",
+        "count": 1,
+        "hours": 54,
+        "rest": 3,
+        "want": "Sıcak kandilleri toplarken avuçlarımın derisi kalktı. İyi bir çift eldiven lazım.",
+        "later": "Kandil askılarına ince bakır döveceğim. Külçeyi sen hazırlayabilir misin?"
+      }
     },
     {
       "id": 5,
@@ -94,7 +139,16 @@
         "İki kişi yaralanmış. Kaç kişinin koştuğunu yerdeki izlerden çıkarırım.",
         "Yol çamur. Yüklü bir araba buradan geçse iz bırakırdı.",
         "Sicil de aynı şeyi söylüyor. Teker dönmemiş, mal yerinde."
-      ]
+      ],
+      "work": {
+        "first": "Dagger",
+        "second": "Greaves",
+        "count": 1,
+        "hours": 36,
+        "rest": 5,
+        "want": "Sık çalıda iz ararken uzun bıçak takılıyor. Kısa bir hançer iş görür.",
+        "later": "Dikenli yamaç için bacaklık arıyorum. Bileğime kadar çizik içindeyim."
+      }
     },
     {
       "id": 6,
@@ -110,7 +164,16 @@
         "Yaralı taşıyan varsa öne buyursun. Çan bugün bekler.",
         "Köprü başka nöbet, burası başka. Benim mührüm o arabada yok.",
         "Sicili gördüm. Kendi cevherinle geçebilirsin, usta."
-      ]
+      ],
+      "work": {
+        "first": "Spear",
+        "second": "Helmet",
+        "count": 1,
+        "hours": 48,
+        "rest": 4,
+        "want": "Kapıdaki mızrağın sapı boydan boya yarılmış. Nöbetçiye yenisini vereceğim.",
+        "later": "Gece devriyesine yeni bir miğfer gerek. Yedekte hiç kalmadı."
+      }
     },
     {
       "id": 7,
@@ -126,7 +189,16 @@
         "Kavga çıktı diye bileme taşını sakladılar. Ben pansuman bezi kesebilirim.",
         "Çelik de mi kayıp? Yok, dur, onu ben ekledim galiba.",
         "Demir yerindeymiş. Ustam benden önce duyduysa vay hâlime!"
-      ]
+      ],
+      "work": {
+        "first": "Grip",
+        "second": "Guard",
+        "count": 1,
+        "hours": 72,
+        "rest": 3,
+        "want": "İlk bıçağımı tamamlayacağım. Elime oturacak bir kabza eksik.",
+        "later": "Ustam elimi korumamı tembihledi. Bu kez bir balçak takayım."
+      }
     },
     {
       "id": 8,
@@ -142,7 +214,16 @@
         "Demirin pahası arttı. Dün verdiğin sözün pahası da arttı mı?",
         "Kale bir yük kaybetmiş diyorlar. Peki kim saymış o yükü?",
         "Sicile bakmakla iyi etmişsin. Bir ustanın alnına da böyle leke sürülür."
-      ]
+      ],
+      "work": {
+        "first": "Hammer",
+        "second": "Blade",
+        "count": 1,
+        "hours": 48,
+        "rest": 3,
+        "want": "Tan’a çekici doğru tutmayı öğreteceğim. Benimki eline ağır geliyor.",
+        "later": "Bugün çıraklara kabza takmayı göstereceğim. Düz bir kılıç namlusu hazırlayabilir misin?"
+      }
     },
     {
       "id": 9,
@@ -158,7 +239,16 @@
         "Külçeye altı gümüş daha. Yatan adamın yevmiyesini kim verecek?",
         "Kardeşimi de önce kayıp yazmışlardı. Kâğıda hemen inanma.",
         "Demir güvendeymiş. Güzel. Şimdi bir de işçilerin adını sor."
-      ]
+      ],
+      "work": {
+        "first": "Pick",
+        "second": "Chisel",
+        "count": 1,
+        "hours": 36,
+        "rest": 3,
+        "want": "Kazmanın ağzı ikiye ayrıldı. Taşı yoklamadan adam indirmem. Yenisini yetiştirir misin?",
+        "later": "Eski bacanın taşından örnek almam gerek. İnce bir keski iş görür."
+      }
     },
     {
       "id": 10,
@@ -174,7 +264,16 @@
         "Bugün külçeyi getiren kazanır. Yarın bu sözü benden duymamış ol.",
         "Kayıp yükü bekleyeceğine benim stokuma bak. Beklemenin de bedeli var.",
         "Mal yerinde ama yolda değil. Beklemenin bedelini konuşmaya devam edelim."
-      ]
+      ],
+      "work": {
+        "first": "IronBar",
+        "second": "Round",
+        "count": 2,
+        "hours": 36,
+        "rest": 2,
+        "want": "Kervan yükünü iki kefeye pay edeceğim. İki demir külçesi ayır bana.",
+        "later": "Artçılara iki ahşap kalkan gerek. Araba kalkmadan ikisini de beklerim."
+      }
     },
     {
       "id": 11,
@@ -190,7 +289,16 @@
         "İskeleyi boşaltın. Önce yaralılar geçecek, sonra ifadeler alınacak.",
         "Kim gördü? Bir isim söyle. Aynı lafı beş ağızdan duymak yetmez.",
         "Suçlama düştü. İlanı asın, gereksiz nöbeti de kaldırın."
-      ]
+      ],
+      "work": {
+        "first": "Helmet",
+        "second": "Shield",
+        "count": 1,
+        "hours": 24,
+        "rest": 3,
+        "want": "Devriyede bir miğfer ezildi. Teslim saatini deftere kendi elimle yazacağım.",
+        "later": "Kapıda artık iki sıra tutuyoruz. Öndekine sağlam bir kalkan gerek."
+      }
     },
     {
       "id": 12,
@@ -206,7 +314,16 @@
         "İskeleden revire en kestirme yol çeşmenin kuzeyi. Çarşıyı dolaşma.",
         "Köprüye iki yol çıkar. Haberi getiren hangisinden gelmiş?",
         "Yük durmuş, yol değil. Haritadaki çizgiyi silmeme gerek yok."
-      ]
+      ],
+      "work": {
+        "first": "Dagger",
+        "second": "ShortSword",
+        "count": 1,
+        "hours": 48,
+        "rest": 4,
+        "want": "Yol işareti kazırken kullandığım hançeri suya düşürdüm. Hafif bir tane arıyorum.",
+        "later": "Dar geçitte uzun kılıç dönmez. Bana kısa bir kılıç hazırlar mısın?"
+      }
     },
     {
       "id": 13,
@@ -222,7 +339,16 @@
         "İskeledekilere iki tas ayırdım. Kazanın dibini sen sıyırırsın artık.",
         "Akşamdan beri üçüncü kayıp araba hikâyesi. Hepsinin sürücüsü başka.",
         "Bir araba yerinde, üç hikâye çöpe. Çorba ister misin?"
-      ]
+      ],
+      "work": {
+        "first": "Grip",
+        "second": "Gloves",
+        "count": 1,
+        "hours": 72,
+        "rest": 4,
+        "want": "Handaki eski bıçağın kabzası dağıldı. Sapını yenilesem yeter.",
+        "later": "Aşçım tencereyi indirirken elini yaktı. Ona bir çift eldiven ayır."
+      }
     },
     {
       "id": 14,
@@ -238,7 +364,16 @@
         "İki kişi revirdeyse iki kişi eksik demektir. O vardiya içeri girmez.",
         "Köprüde durmuş olabilir. Ağırlık binince tahtanın ne dediğini dinlemek gerek.",
         "Demir bekler. Kiriş beklemez. Şu ölçüye bir bak."
-      ]
+      ],
+      "work": {
+        "first": "Hammer",
+        "second": "Chisel",
+        "count": 1,
+        "hours": 36,
+        "rest": 3,
+        "want": "Tahkimatı sıkıştırmak için sağlam bir çekiç lazım. Kirişin sesi iyi değil.",
+        "later": "Çatlağın ucuna işaret çakacağım. Bir keski getir."
+      }
     },
     {
       "id": 15,
@@ -254,7 +389,16 @@
         "Bugün gülmek yok. İki kısa çağrı, sedyeye yol açın.",
         "Ben hırsızlık çağrısı çalmadım. Kim çaldı diyorlar?",
         "İyi ki beklemişim. Bu kez mahalle rahat uyur."
-      ]
+      ],
+      "work": {
+        "first": "Guard",
+        "second": "Grip",
+        "count": 1,
+        "hours": 54,
+        "rest": 4,
+        "want": "Nöbet kılıcımın balçağı oynuyor. Talimden önce değiştirmem gerek.",
+        "later": "Islak havada kabza elimden kayıyor. Sıkı bir yenisini arıyorum."
+      }
     },
     {
       "id": 16,
@@ -270,7 +414,16 @@
         "Kavgayı izleyecek çok kişi bulunur. Sedye tutan eksikse beni çağır.",
         "Sandığın başında ben yoktum. İçindekine kefil olmam.",
         "Köprüde kalan arabanın sürücüsü de kayda girmiş mi?"
-      ]
+      ],
+      "work": {
+        "first": "Kite",
+        "second": "Spear",
+        "count": 1,
+        "hours": 48,
+        "rest": 5,
+        "want": "Yük arabasının yanında yürüyorum. Bir demirli kalkan lazım.",
+        "later": "Dağ yolunda öndeki sürücüye uzun bir mızrak verelim."
+      }
     },
     {
       "id": 17,
@@ -286,7 +439,16 @@
         "İki yaralı yazıldı. Kavgayı kimin başlattığı hanesi hâlâ boş.",
         "Kayıp dedikleri hangi saatin kaydı? İlk satırı bulalım.",
         "İlk söz yerinde kalacak. Yanına düzeltmeyi düşerim."
-      ]
+      ],
+      "work": {
+        "first": "CopperBar",
+        "second": "Dagger",
+        "count": 1,
+        "hours": 60,
+        "rest": 5,
+        "want": "Kayıt sandığına yeni bir mühür döveceğim. Bir bakır külçesi arıyorum.",
+        "later": "Kalın sicim kesmekten bıçağım tükendi. Bir hançer ayır."
+      }
     },
     {
       "id": 18,
@@ -302,7 +464,16 @@
         "Yaralılar dönünce ağır sap kullanamaz. İnce bir çift sap ayırdım.",
         "Kayıp yük diye fiyatı artıracağına şu kırık demiri kullan.",
         "Gecikmiş iş yine iştir. Mengene hazır oluncaya kadar zaman kazandık."
-      ]
+      ],
+      "work": {
+        "first": "Hammer",
+        "second": "Grip",
+        "count": 1,
+        "hours": 72,
+        "rest": 3,
+        "want": "Tek elimle perçin çakıyorum. Bana dengeli bir çekiç bulur musun?",
+        "later": "Tutarken elimi yormayan bir kabza gerek. Uzun sürecek bir iş aldım."
+      }
     },
     {
       "id": 19,
@@ -318,7 +489,16 @@
         "Külçeye zam geldi diye şu taşı da demir sayacak değiller ya.",
         "Hangi damarın malıymış? Kırığından bizimki mi anlarım.",
         "Bekliyorsa örneği duruyordur. Bir bakmama izin çıkar mı?"
-      ]
+      ],
+      "work": {
+        "first": "Chisel",
+        "second": "Gloves",
+        "count": 1,
+        "hours": 48,
+        "rest": 3,
+        "want": "Yeni damarın rengini görmek için ince keski gerek. Kabuğunu soymalıyım.",
+        "later": "Keskin cevher ellerimi kesti. Bu kez eldivenle ayıklayacağım."
+      }
     },
     {
       "id": 20,
@@ -334,7 +514,16 @@
         "Terazi taş yemiş de ben duymamışım. İki yaralıyı hangi kefe kaldırır?",
         "Demir eksikse önce tartan kimmiş diye sorarım.",
         "Tamam, demir tam. Şimdi biri benim dirhemlerimi saysın."
-      ]
+      ],
+      "work": {
+        "first": "CopperBar",
+        "second": "IronBar",
+        "count": 1,
+        "hours": 48,
+        "rest": 4,
+        "want": "Terazinin kefesini yenileyeceğim. Saf bakırı külçe olarak getir.",
+        "later": "Yeni ağırlıklar döveceğim. Bir demir külçesi yetecek."
+      }
     },
     {
       "id": 21,
@@ -350,7 +539,16 @@
         "Revirden hane kapılarına koştum. İsimleri ailelerinden önce benden duyamazsın.",
         "Mektup bende ama mühür kapalı. Söylentiyi bana yazma.",
         "İki satır düzeltme için üç sokak koştum. Bari şimdi doğru anlatsınlar."
-      ]
+      ],
+      "work": {
+        "first": "Gloves",
+        "second": "Dagger",
+        "count": 1,
+        "hours": 36,
+        "rest": 4,
+        "want": "Dizgini tutarken parmaklarım uyuşuyor. Eldiven arıyorum.",
+        "later": "Ulak çantamın kayışı sıkıştı. Yolda yanıma hançer almalıyım."
+      }
     },
     {
       "id": 22,
@@ -366,7 +564,16 @@
         "İki yaralının masrafını ayırdım. Eksik tartının hesabı hâlâ açık.",
         "Daha kayıp tutanağı yok. Bu söylentiye dayanıp avans kesmem.",
         "Bekleme zararını ayrı yazacağım. Artık mala kayıp diyemeyiz."
-      ]
+      ],
+      "work": {
+        "first": "IronBar",
+        "second": "CopperBar",
+        "count": 1,
+        "hours": 54,
+        "rest": 4,
+        "want": "Kasa kilidini yenileteceğim. Ustası demiri benden bekliyor.",
+        "later": "Defter sandığına bakır köşebent gerek. Önce külçesini bulmalıyım."
+      }
     },
     {
       "id": 23,
@@ -382,7 +589,16 @@
         "Teraziyi ben mühürlettim. Yaralılara bakmak da benim işim. Önce revir.",
         "Demir ocaktan çıktı. Köprüden sonrasını görmedim, Orven’e sor.",
         "Kayıt işçilerimi aklıyor. İlk iş bunu vardiyaya okuyacağım."
-      ]
+      ],
+      "work": {
+        "first": "IronBar",
+        "second": "Pick",
+        "count": 2,
+        "hours": 48,
+        "rest": 3,
+        "want": "Galerinin bağlarını güçlendireceğiz. İki külçe demir olmadan sesi düzelmez o kirişin.",
+        "later": "İki vardiyayı da yeniden kuruyorum. Her vardiyaya bir kazma gerek."
+      }
     },
     {
       "id": 24,
@@ -398,7 +614,16 @@
         "Revire iki kişi götürülmüş. Birinin ailesine ben haber vereyim.",
         "Yük kayıp diyen çok. Sürücüyü soran oldu mu?",
         "Yük bulunmuş sayılır. Sürücü de eve dönebildi mi?"
-      ]
+      ],
+      "work": {
+        "first": "Gloves",
+        "second": "Dagger",
+        "count": 1,
+        "hours": 48,
+        "rest": 4,
+        "want": "Revire dikenli ot taşıyorum. Bir çift eldiven bulabilir misin?",
+        "later": "Yol üstünde sargı kesmek için keskin bir hançer lazım."
+      }
     },
     {
       "id": 25,
@@ -414,7 +639,16 @@
         "İkisini de revire ben götürdüm. İlk yumruğu görmedim.",
         "El kondu demedim. Benim gördüğüm arabalar hâlâ köprüde.",
         "Mühür geldi. Şimdi benim gördüğümü bütün çarşı okuyabilir."
-      ]
+      ],
+      "work": {
+        "first": "Round",
+        "second": "Guard",
+        "count": 1,
+        "hours": 36,
+        "rest": 3,
+        "want": "Köprüde yükün altında kaldı kalkanım. Nöbet için yenisini arıyorum.",
+        "later": "Balçağın bir ucu kırıldı. Sicile yazmadan önce bir yenisini bulayım."
+      }
     },
     {
       "id": 26,
@@ -430,7 +664,16 @@
         "Yeni külçeye altı gümüş fazla mı? Bugün eski demirin de yüzü güler.",
         "Bana gelen hurdayı kayıp yüke sayma. Benimki kaleden yaşlı.",
         "Güzel. Öyleyse kimse örsümün altını kazmaz artık."
-      ]
+      ],
+      "work": {
+        "first": "IronBar",
+        "second": "Hammer",
+        "count": 1,
+        "hours": 72,
+        "rest": 4,
+        "want": "Hurdayı sağlam demirle kaynatacağım. Temiz bir külçe isterim.",
+        "later": "Eski menteşeleri düzelteceğim. Şöyle yüzü düz bir çekiç gerek."
+      }
     },
     {
       "id": 27,
@@ -446,7 +689,16 @@
         "O kavgada iki el incindiyse iki evin ocağı yavaş yanar.",
         "Yükü kaybetmek kolay. Son gördüğün yeri unutmamak zor.",
         "Sicil de kazma sapı gibi. Çatlak olsaydı şimdi anlardık."
-      ]
+      ],
+      "work": {
+        "first": "Chisel",
+        "second": "Pick",
+        "count": 1,
+        "hours": 60,
+        "rest": 5,
+        "want": "Çırağa taşın damarını göstereceğim. İnce ağızlı bir keski arıyorum.",
+        "later": "Torunum ilk kazmasını hak etti. Onu senin ocaktan almak isterim."
+      }
     }
   ],
   "links": [

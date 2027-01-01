@@ -12,6 +12,7 @@ namespace ForgeAndLegacy
             public int version,discovered;
             public Legacy story;
             public WorldMemory world;
+            public PersonalWork people;
             [NonSerialized] public WorldEvents restored;
             public bool trial,expanded;
             public float bodyHeight;
@@ -37,7 +38,7 @@ namespace ForgeAndLegacy
             public double[] returns;
         }
         public bool Testing;
-        const int SaveGeneration=8;
+        const int SaveGeneration=9;
 #if CADIA_FIRST_DAY
         const string SaveFolder="Cadia-IlkGun";
         const string BuildCaption="0.7.2     /     İLK GÜN ÖNİZLEMESİ";
@@ -51,15 +52,15 @@ namespace ForgeAndLegacy
                 throw new ArgumentException();
             return name=="test" ? Path.GetFullPath("Logs/TestRun.json") :
                 Path.Combine(Testing?Path.GetFullPath("Logs"):Application.persistentDataPath,SaveFolder,
-                    admin?(generation==8?"Admin074":generation==7?"Admin072":generation==6?"Admin071":generation==5?"Admin070":"Admin"):
-                    generation==8?"Townfolk":generation==7?"Couriers":generation==6?"Bonds":generation==5?"Chronicles":generation==4?"Foundry":
+                    admin?(generation==9?"Admin075":generation==8?"Admin074":generation==7?"Admin072":generation==6?"Admin071":generation==5?"Admin070":"Admin"):
+                    generation==9?"Promises":generation==8?"Townfolk":generation==7?"Couriers":generation==6?"Bonds":generation==5?"Chronicles":generation==4?"Foundry":
                     generation==3?"Trade":generation==2?"Valley":"",name+".json");
         }
         Snapshot SnapshotNow()
         {
             var bag=Ores.Bag;
             return new Snapshot {
-                version=SaveGeneration,world=hud.Clock.Events.Capture(),story=tale,trial=admin,expanded=bag.Expanded,bodyHeight=player.height,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
+                version=SaveGeneration,people=hud.Clock.Personal,world=hud.Clock.Events.Capture(),story=tale,trial=admin,expanded=bag.Expanded,bodyHeight=player.height,mine=Mine,pack=bag.Cargo,groundGrades=Ores.GroundGrades(),
                 fine=Ores.Forge.Fine,air=Ores.Forge.Air,wagon=Wagon,orientation=room.Handcart.rotation,
                 hitched=Hitched,ledger=Book,silver=bag.Silver,gold=bag.Gold,diamond=bag.Diamond,
                 veins=Array.ConvertAll(Cadia.Mines,m=>m.id),discovered=discovered,position=Position,yaw=yaw,pitch=pitch,energy=energy,iso=Isometric,
@@ -178,6 +179,9 @@ namespace ForgeAndLegacy
             new WorldClock().Restore(r.elapsed);
             long minute=(long)(r.elapsed/2);
             if(r.version>=5 && r.world?.schema!=Math.Min(7,r.version)-4)throw new InvalidDataException("Missing relationship journal");
+            if(r.version<9)r.people=PersonalWork.New();
+            if(r.people==null)throw new InvalidDataException("Kişisel geçmiş eksik");
+            r.people.Restore(minute);
             r.restored=r.version<5 ? new WorldEvents(minute) : WorldEvents.Restore(r.world,minute);
             return r;
         }
@@ -240,7 +244,8 @@ namespace ForgeAndLegacy
             Ores.Bag.Expanded=r.expanded;
             Book=r.ledger; Journey=r.craft; discovered=r.discovered|1; headingIndex=SeekingGuild?1:0;
             hits=r.hits; returns=r.returns; energy=r.energy;
-            hud.Clock.Restore(r.elapsed,r.restored ?? WorldEvents.Restore(r.world,(long)(r.elapsed/2)));
+            hud.Clock.Restore(r.elapsed,r.restored ?? WorldEvents.Restore(r.world,(long)(r.elapsed/2)),r.people);
+            promisesOpen=false;
             pendingRecovery=null;
             newsOffset=trustOffset=eventOffset=0; hud.Purse.Restore(r.money);
             Ores.Bag.Restore(r.ore,r.bars,r.copper,Journey.stage!=Stage.Empty,r.silver,r.gold,r.diamond);

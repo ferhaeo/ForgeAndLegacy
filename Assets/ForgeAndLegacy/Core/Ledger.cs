@@ -80,6 +80,17 @@ namespace ForgeAndLegacy
         }
         public bool Sell(Ware id,Wallet purse)=>TransferSale(id,Catalog.Get(id).Value,purse);
         public bool SellNow(Ware id,WorldClock clock,Wallet purse)=>TransferSale(id,CityCalendar.Price(clock.Events.Minute,id,false),purse);
+        // Personal commissions leave the workshop directly from storage. A display item
+        // cannot also pay out for a promise, and a partial consignment never leaves.
+        internal bool Dispatch(Ware item,int amount,int price,Wallet purse)
+        {
+            if(!PersonalWork.Product(item) || amount<1 || amount>Count(item) || price<0 ||
+               receipts>long.MaxValue-price || purse.Balance>long.MaxValue-price ||
+               price>0 && sold>long.MaxValue-amount)return false;
+            stock[(int)item]-=amount;
+            if(price>0){receipts+=price;sold+=amount;purse.Credit(price);}
+            return true;
+        }
         bool TransferSale(Ware id,int price,Wallet purse)
         {
             if(Offered(id)<=0 || Catalog.Get(id).Supplied)return false;

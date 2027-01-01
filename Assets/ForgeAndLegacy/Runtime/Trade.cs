@@ -22,6 +22,7 @@ namespace ForgeAndLegacy
         {
             if(open==LedgerOpen || (open && (intro || menu || InTour || AtlasOpen || Resting)))return;
             LedgerOpen=open;
+            promisesOpen=false;
             if(open)
             {
                 if(Story)tale.opened=true;

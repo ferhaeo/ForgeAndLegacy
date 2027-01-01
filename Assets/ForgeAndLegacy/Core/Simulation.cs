@@ -6,12 +6,15 @@ namespace ForgeAndLegacy
     {
         private double elapsed;
         public double Elapsed => elapsed;
+        public PersonalWork Personal {get;private set;}=PersonalWork.New();
         public WorldEvents Events { get; private set; } = new WorldEvents(0);
 
-        public void Restore(double time, WorldEvents restored = null)
+        public void Restore(double time, WorldEvents restored = null, PersonalWork people=null)
         {
             if (!(time >= 0 && time < long.MaxValue) || (restored!=null && restored.Minute!=(long)(time/2)))
                 throw new ArgumentOutOfRangeException(nameof(time));
+            people?.Restore((long)(time/2));
+            Personal=people??PersonalWork.New();
             elapsed=time;
             Events=restored ?? new WorldEvents(Minutes);
         }
@@ -26,7 +29,7 @@ namespace ForgeAndLegacy
                 throw new ArgumentOutOfRangeException(nameof(seconds));
             long before=Minutes;
             elapsed += seconds;
-            if(Minutes!=before)Events.AdvanceTo(Minutes);
+            if(Minutes!=before){Events.AdvanceTo(Minutes);Personal.Advance(Minutes);}
         }
     }
 

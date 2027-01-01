@@ -337,9 +337,16 @@ namespace ForgeAndLegacy
             Gem(x+33,y+36,17,gold);Gem(x+33,y+36,11,charcoal);Gem(x+33,y+36,5,gold);
             Label(x+58,y+14,Story?158:345,"Usta Defteri",linen,28,Face.Book);
             if(Story && Press(x+227,y+16,105,36,"Günlük",false,true,16)){ShowSheet(Sheet.Journal);return;}
-            Label(x+340,y+22,330,$"Gün {hud.Clock.Day}    /    {hud.Clock.Hour:00}.{hud.Clock.Minute:00}     •     "+(Outside?"Cadia Vadisi":"Demirci Atölyesi"),muted,18);
-            Label(x+697,y+20,196,hud.Purse.Balance+" gümüş",gold,20,Face.Hud,Right);
+            Label(x+340,y+22,242,$"Gün {hud.Clock.Day}    /    {hud.Clock.Hour:00}.{hud.Clock.Minute:00}     •     "+(Outside?"Cadia":"Atölye"),muted,18);
+            if(Press(x+591,y+16,147,36,promisesOpen?"Deftere dön":"Sözlerim",promisesOpen,true,17))
+            {
+                if(promisesOpen)promisesOpen=false;
+                else OpenPromises();
+                return;
+            }
+            Label(x+748,y+20,145,hud.Purse.Balance+" gümüş",gold,20,Face.Hud,Right);
             if(Press(x+913,y+16,110,36,"Kapat   B",false,true,16)){OpenLedger(false);return;}
+            if(promisesOpen){PromisesPage(x,y);return;}
             for(int i=0;i<pages.Length;i++)
                 if(Press(x+16+i*145,y+68,141,41,pages[i],i==(int)page))
                 {
